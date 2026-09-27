@@ -4,6 +4,9 @@ data/
 # VS Code Settings
 .vscode/
 
+# generated reports
+reports/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
