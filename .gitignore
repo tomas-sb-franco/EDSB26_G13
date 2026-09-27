@@ -1,3 +1,9 @@
+# Folder with dataset
+data/
+
+# VS Code Settings
+.vscode/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
