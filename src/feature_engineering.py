@@ -1,0 +1,168 @@
+import pandas as pd
+from src.config import ENGINEERED_DATA_DIR
+
+
+# Binning Age into categories
+def bin_age(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Age' column into categories: 'Under 30', '30-65', and 'Over 65'.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Age' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Age Category' column.
+    """
+    bins = [0, 30, 65, float("inf")]
+    labels = ["Under 30", "30-65", "Over 65"]
+    df["Age Category"] = pd.cut(df["Age"], bins=bins, labels=labels, right=False)
+    return df
+
+
+# Binning Number of Referrals into categories
+def bin_referrals(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Referral Count' column into categories: 'No Referrals', '1-5 Referrals', and '6 or More Referrals'.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Referral Count' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Referral Category' column.
+    """
+    bins = [-1, 1, 6, float("inf")]
+    labels = ["No Referrals", "1-5 Referrals", "6 or More Referrals"]
+    df["Referral Category"] = pd.cut(
+        df["Number of Referrals"], bins=bins, labels=labels, right=False
+    )
+    return df
+
+
+# Binning Tenure in Months into categories
+def bin_tenure(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Tenure' column into categories: '0-6 months', '7-24 months', and '25+ months'.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Tenure' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Tenure Category' column.
+    """
+    bins = [0, 7, 25, float("inf")]
+    labels = ["0-6 months", "7-24 months", "25+ months"]
+    df["Tenure Category"] = pd.cut(
+        df["Tenure in Months"], bins=bins, labels=labels, right=False
+    )
+    return df
+
+
+# Core Services Score
+def core_services_score(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Calculate the Core Services Score based on the presence of phone and internet services.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing service-related columns.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Core Services Score' column.
+    """
+    service_columns = [
+        "Phone Service",
+        "Internet Service",
+    ]
+
+    df["Core Services Score"] = df[service_columns].sum(
+        axis=1
+    )  # Calculate the Core Services Score as the sum of all service columns
+
+    return df
+
+
+# Add-on Services Score
+def add_on_services_score(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Calculate the Add-on Services Score based on the presence of various add-on services.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing service-related columns.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Add-on Services Score' column.
+    """
+    service_columns = [
+        "Multiple Lines",
+        "Online Security",
+        "Online Backup",
+        "Device Protection Plan",
+        "Premium Tech Support",
+        "Streaming TV",
+        "Streaming Movies",
+        "Streaming Music",
+        "Unlimited Data",
+    ]
+
+    df["Add-on Services Score"] = df[service_columns].sum(
+        axis=1
+    )  # Calculate the Add-on Services Score as the sum of all service columns
+
+    return df
+
+
+# Charge per Tenure
+def charge_per_tenure(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Calculate the Charge per Tenure as the ratio of Total Charges to Tenure in Months.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing 'Total Charges' and 'Tenure' columns.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Charge per Tenure' column.
+    """
+    df["Charge per Tenure"] = df["Total Charges"] / df["Tenure in Months"]
+    return df
+
+
+# Run all feature engineering functions
+def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Executes all feature engineering steps sequentially.
+
+    Parameters:
+    - df (pd.DataFrame): The cleaned DataFrame.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with all new engineered features.
+    """
+    print("Starting feature engineering...")
+
+    # Define the path to the cleaned data directory
+    engineered_data_path = ENGINEERED_DATA_DIR
+
+    # Create a copy from df_cleaned to avoid modifying the original DataFrame
+    df_engineered = df.copy()
+
+    # Run each feature engineering function
+    df_engineered = (
+        df_engineered.pipe(bin_age)
+        .pipe(bin_referrals)
+        .pipe(bin_tenure)
+        .pipe(core_services_score)
+        .pipe(add_on_services_score)
+        .pipe(charge_per_tenure)
+    )
+
+    # Save the cleaned DataFrame to a CSV file
+    engineered_data_path.mkdir(
+        parents=True, exist_ok=True
+    )  # Ensure the engineered data directory exists
+
+    df_engineered.to_csv(
+        engineered_data_path / "Telco_customer_churn_engineered.csv",
+        index=False,
+        sep=";",
+    )
+
+    return df_engineered

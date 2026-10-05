@@ -21,8 +21,32 @@ def clean_data(df_merged):
     # Copy the merged DataFrame to avoid modifying the original
     df_cleaned = df_merged.copy()
 
-    # Drop 'Country', 'State', 'Quarter_x' and 'Quarter_y' columns because they are constant and not useful for analysis
-    df_cleaned = df_cleaned.drop(columns=["Country", "State", "Quarter_x", "Quarter_y"])
+    # Set 'Customer ID' as the index
+    df_cleaned = df_cleaned.set_index("Customer ID")
+
+    # Drop constant, leakage and multi-colinear columns
+    columns_to_drop = [
+        "Quarter_x",  # Constant value
+        "Quarter_y",  # Constant value
+        "Country",  # Constant value
+        "State",  # Constant value
+        "Churn Label",  # Leakage column
+        "Churn Value",  # Leakage column
+        "Churn Score",  # Leakage column
+        "Churn Category",  # Leakage column
+        "Churn Reason",  # Leakage column
+        "Satisfaction Score",  # Leakage column
+        "ID",  # 100% redundant with 'ZIP Code'
+        "Lat Long",  # 100% redundant with 'Latitude' and 'Longitude'
+        "Under 30",  # 100% redundant with 'Age'
+        "Senior Citizen",  # 100% redundant with 'Age'
+        "Number of Dependents",  # 100% redundant with 'Dependents'
+        "Referred a Friend",  # 100% redundant with 'Referral Count'
+    ]
+
+    df_cleaned = df_cleaned.drop(columns=columns_to_drop)
+
+    # CLTV column is not dropped because it may be useful for analysis and modeling, but it can be dropped if needed.
 
     # Filter 'Customer Status' by 'Churned' and 'Stayed'
     df_cleaned = df_cleaned[df_cleaned["Customer Status"].isin(["Churned", "Stayed"])]
@@ -35,13 +59,19 @@ def clean_data(df_merged):
         "Total Refunds",
         "Total Long Distance Charges",
         "Total Revenue",
+        "Latitude",
+        "Longitude",
+        "Population",
     ]
 
     for col in float_columns:
         df_cleaned[col] = (
-            df_cleaned[col].astype(str).str.replace(",", ".").astype(float)
-        )  # Replace commas with dots for decimal conversion
-        # df_cleaned[col] = pd.to_numeric(df_cleaned[col], errors="coerce")
+            df_cleaned[col]
+            .astype(str)
+            .str.replace(" ", "")
+            .str.replace(",", ".")
+            .astype(float)
+        )  # Delete spaces and replace commas with dots for decimal conversion
 
     # Binary conversions
     # A- Target conversion: Convert 'Customer Status' to binary values (1 for 'Churned', 0 for 'Stayed')
@@ -51,14 +81,9 @@ def clean_data(df_merged):
 
     # B- Binary conversion: Convert 'Yes'/'No' columns to binary values (1 for 'Yes', 0 for 'No')
     yes_no_columns = [
-        "Under 30",
-        "Senior Citizen",
         "Married",
         "Dependents",
-        "Referred a Friend",
-        "Phone Service",
         "Multiple Lines",
-        "Internet Service",
         "Online Security",
         "Online Backup",
         "Device Protection Plan",
@@ -68,14 +93,15 @@ def clean_data(df_merged):
         "Streaming Music",
         "Unlimited Data",
         "Paperless Billing",
-        "Churn Label",
+        "Phone Service",
+        "Internet Service",
     ]
 
     for col in yes_no_columns:
         df_cleaned[col] = df_cleaned[col].map({"Yes": 1, "No": 0})
 
-    # C- Binary conversion: Convert 'Gender' column to binary values (1 for 'Female', 0 for 'Male')
-    df_cleaned["Gender"] = df_cleaned["Gender"].map({"Female": 1, "Male": 0})
+    # C- Binary conversion: Convert 'Gender' column to binary values (1 for 'Female', 0 for 'Male') in a new column 'Female'
+    df_cleaned["Female"] = df_cleaned.pop("Gender").map({"Female": 1, "Male": 0})
 
     # Save the cleaned DataFrame to a CSV file
     cleaned_data_path.mkdir(
