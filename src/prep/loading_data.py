@@ -24,8 +24,6 @@ def load_data(data_dir=None):
     # Define the path to the merged data directory
     merged_data_path = MERGED_DATA_DIR
 
-    print(f"Loading data from: {raw_data_path}")
-
     # Load the CSV files into DataFrames
     df_demo = pd.read_csv(
         f"{raw_data_path}/Telco_customer_churn_demographics.csv", delimiter=";"
@@ -60,6 +58,9 @@ def load_data(data_dir=None):
 
     # On 'ZIP Code'
     df_merged = df_merged.merge(df_pop, on="Zip Code", how="left")
+
+    # Check for duplicates in the merged DataFrame
+    print(f"Merge DataFrame has {df_merged.duplicated().sum()} duplicate rows.")
 
     # Save the merged DataFrame to a CSV file
     merged_data_path.mkdir(

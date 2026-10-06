@@ -121,7 +121,7 @@ def charge_per_tenure(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
     - df (pd.DataFrame): The DataFrame with an additional 'Charge per Tenure' column.
     """
-    df["Charge per Tenure"] = df["Total Charges"] / df["Tenure in Months"]
+    df["Revenue per Tenure"] = df["Total Revenue"] / df["Tenure in Months"]
     return df
 
 
@@ -136,7 +136,6 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
     - df (pd.DataFrame): The DataFrame with all new engineered features.
     """
-    print("Starting feature engineering...")
 
     # Define the path to the cleaned data directory
     engineered_data_path = ENGINEERED_DATA_DIR

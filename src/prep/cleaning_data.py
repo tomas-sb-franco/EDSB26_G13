@@ -16,8 +16,6 @@ def clean_data(df_merged):
     # Define the path to the cleaned data directory
     cleaned_data_path = CLEANED_DATA_DIR
 
-    print("Cleaning data...")
-
     # Copy the merged DataFrame to avoid modifying the original
     df_cleaned = df_merged.copy()
 
@@ -37,7 +35,9 @@ def clean_data(df_merged):
         "Churn Reason",  # Leakage column
         "Satisfaction Score",  # Leakage column
         "ID",  # 100% redundant with 'ZIP Code'
-        "Lat Long",  # 100% redundant with 'Latitude' and 'Longitude'
+        "Lat Long",  # Redundant with 'Zip Code' and 'City'
+        "Latitude",  # Redundant with 'Zip Code' and 'City'
+        "Longitude",  # Redundant with 'Zip Code' and 'City'
         "Under 30",  # 100% redundant with 'Age'
         "Senior Citizen",  # 100% redundant with 'Age'
         "Number of Dependents",  # 100% redundant with 'Dependents'
@@ -59,8 +59,6 @@ def clean_data(df_merged):
         "Total Refunds",
         "Total Long Distance Charges",
         "Total Revenue",
-        "Latitude",
-        "Longitude",
         "Population",
     ]
 

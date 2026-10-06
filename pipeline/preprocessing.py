@@ -1,26 +1,30 @@
-from src.loading_data import load_data
-from src.cleaning_data import clean_data
-from src.profiling_data import profile_data
-from src.feature_engineering import feature_engineering
+from src.prep.loading_data import load_data
+from src.prep.cleaning_data import clean_data
+from src.prep.feature_engineering import feature_engineering
 
 
-def main():
+def preprocessing():
+    """
+    Orchestrates the preprocessing steps: loading, cleaning, profiling, and feature engineering.
+    """
+
     # Load data
+    print("Loading data from raw data directory...")
+
     df_merged = load_data()
 
     print("Data loaded successfully.")
 
     # Clean data
+    print("Cleaning data...")
+
     df_cleaned = clean_data(df_merged)
 
     print("Data cleaned successfully.")
 
-    # Profile the cleaned data
-    profile_data(df_cleaned)
-
-    print("Profile generated successfully.")
-
     # Feature engineering (pre profiling)
+    print("Applying feature engineering...")
+
     df_engineered = feature_engineering(df_cleaned)
 
     print("Feature engineering completed successfully.")
@@ -31,4 +35,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    preprocessing()

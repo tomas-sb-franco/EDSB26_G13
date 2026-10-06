@@ -3,19 +3,19 @@ from ydata_profiling import ProfileReport
 from src.config import REPORTS_DIR
 
 
-def profile_data(df_cleaned):
+def profile_data(df):
     """
     Generate a profiling report (exploratory data analysis) using ydata-profiling.
 
     Parameters:
-    - df_cleaned (pd.DataFrame): The cleaned DataFrame to be profiled.
+    - df (pd.DataFrame): The DataFrame to be profiled.
 
     Returns:
     - The profiling report is saved as an HTML file in the reports directory.
     """
 
     # Copy the cleaned DataFrame to avoid modifying the original
-    df_profiling = df_cleaned.copy()
+    df_profiling = df.copy()
 
     # Generate a profiling report
     profile = ProfileReport(
