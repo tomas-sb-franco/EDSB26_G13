@@ -125,6 +125,23 @@ def charge_per_tenure(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Months Until Contract Expiry
+def months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
+
+    contract_duration = {"Month-to-Month": 1, "One Year": 12, "Two Year": 24}
+
+    duration = df["Contract"].map(contract_duration)
+
+    remainder = df["Tenure in Months"] % duration
+
+    df["Months Until Expiry"] = duration - remainder
+
+    # Set 'Months Until Expiry' to 0 for customers whose tenure is equal to the contract duration
+    df.loc[remainder == 0, "Months Until Expiry"] = 0
+
+    return df
+
+
 # Run all feature engineering functions
 def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -151,6 +168,7 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
         .pipe(core_services_score)
         .pipe(add_on_services_score)
         .pipe(charge_per_tenure)
+        .pipe(months_until_expiry)
     )
 
     # Save the cleaned DataFrame to a CSV file
