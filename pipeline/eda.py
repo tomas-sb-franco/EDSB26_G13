@@ -1,8 +1,8 @@
-from src.eda.profiling_data import profile_data
-from src.prep.loading_data import load_data
-from src.prep.cleaning_data import clean_data
+from src.b_eda.profiling_data import profile_data
+from src.a_prep.loading_data import load_data
+from src.a_prep.cleaning_data import clean_data
 
-# from src.feature_engineering import feature_engineering
+# from src.a_prep.feature_engineering import feature_engineering
 
 
 def profiling(df=None):

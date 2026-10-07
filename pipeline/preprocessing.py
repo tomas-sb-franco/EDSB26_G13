@@ -1,6 +1,6 @@
-from src.prep.loading_data import load_data
-from src.prep.cleaning_data import clean_data
-from src.prep.feature_engineering import feature_engineering
+from src.a_prep.loading_data import load_data
+from src.a_prep.cleaning_data import clean_data
+from src.a_prep.feature_engineering import feature_engineering
 
 
 def preprocessing():
