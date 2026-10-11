@@ -1,0 +1,103 @@
+from sklearn.preprocessing import PowerTransformer
+import pandas as pd
+
+
+def fit_skewness(
+    x,
+    skew_threshold,
+    max_cardinality,
+    max_zero_ratio,
+) -> dict:
+    """
+    Fits a Yeo-Johnson PowerTransformer on numerical features exhibiting
+    moderately high to severe skewness, while excluding binary,
+    low-cardinality, and zero-inflated features.
+
+    Parameters
+    ----------
+    x : pd.DataFrame
+        Training dataset.
+
+    skew_threshold : float
+        Minimum skewness required to apply
+        the transformation.
+
+    max_cardinality : int
+        Maximum cardinality allowed for a feature to be considered
+        eligible for transformation. Features with cardinality less
+        than or equal to this threshold are excluded.
+
+    max_zero_ratio : float
+        Maximum proportion of zero values allowed before a feature is
+        classified as zero-inflated and excluded from transformation.
+
+    Returns
+    -------
+    dict
+        Dictionary where:
+        - key = feature name
+        - value = fitted transformer or None
+    """
+
+    transformers = {}
+
+    for col in x.columns:
+
+        if pd.api.types.is_numeric_dtype(x[col]):
+            skew = x[col].skew()
+
+            # Ignores binary features
+            if x[col].nunique() <= 2:
+                transformers[col] = None
+                continue
+
+            # Ignores high cardinality
+            if x[col].nunique() <= max_cardinality:
+                transformers[col] = None
+                continue
+
+            # Zero-inflated
+            zero_ratio = (x[col] == 0).mean()
+
+            if zero_ratio >= max_zero_ratio:
+                transformers[col] = None
+                continue
+
+            if abs(skew) > skew_threshold:
+                pt = PowerTransformer(
+                    method="yeo-johnson",
+                    standardize=False,
+                )
+                pt.fit(x[[col]])
+                transformers[col] = pt
+
+            else:
+                transformers[col] = None
+
+    return transformers
+
+
+def apply_skewness(x, transformers):
+    """
+    Applies previously fitted Yeo-Johnson transformers.
+
+    Parameters
+    ----------
+    x : pd.DataFrame
+        Dataset to transform.
+
+    transformers : dict
+        Dictionary returned by fit_power_transformer().
+
+    Returns
+    -------
+    pd.DataFrame
+        Transformed dataset.
+    """
+    x = x.copy()
+
+    for col, pt in transformers.items():
+        if pt is not None:
+            x[[col]] = pt.transform(x[[col]])
+
+    return x

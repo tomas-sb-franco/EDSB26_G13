@@ -1,4 +1,3 @@
-import pandas as pd
 from ydata_profiling import ProfileReport
 from src.config import REPORTS_DIR
 

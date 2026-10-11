@@ -2,61 +2,6 @@ import pandas as pd
 from src.config import ENGINEERED_DATA_DIR
 
 
-# Binning Age into categories
-def bin_age(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Bin the 'Age' column into categories: 'Under 30', '30-65', and 'Over 65'.
-
-    Parameters:
-    - df (pd.DataFrame): The DataFrame containing the 'Age' column.
-
-    Returns:
-    - df (pd.DataFrame): The DataFrame with an additional 'Age Category' column.
-    """
-    bins = [0, 30, 65, float("inf")]
-    labels = ["Under 30", "30-65", "Over 65"]
-    df["Age Category"] = pd.cut(df["Age"], bins=bins, labels=labels, right=False)
-    return df
-
-
-# Binning Number of Referrals into categories
-def bin_referrals(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Bin the 'Referral Count' column into categories: 'No Referrals', '1-5 Referrals', and '6 or More Referrals'.
-
-    Parameters:
-    - df (pd.DataFrame): The DataFrame containing the 'Referral Count' column.
-
-    Returns:
-    - df (pd.DataFrame): The DataFrame with an additional 'Referral Category' column.
-    """
-    bins = [-1, 1, 6, float("inf")]
-    labels = ["No Referrals", "1-5 Referrals", "6 or More Referrals"]
-    df["Referral Category"] = pd.cut(
-        df["Number of Referrals"], bins=bins, labels=labels, right=False
-    )
-    return df
-
-
-# Binning Tenure in Months into categories
-def bin_tenure(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Bin the 'Tenure' column into categories: '0-6 months', '7-24 months', and '25+ months'.
-
-    Parameters:
-    - df (pd.DataFrame): The DataFrame containing the 'Tenure' column.
-
-    Returns:
-    - df (pd.DataFrame): The DataFrame with an additional 'Tenure Category' column.
-    """
-    bins = [0, 7, 25, float("inf")]
-    labels = ["0-6 months", "7-24 months", "25+ months"]
-    df["Tenure Category"] = pd.cut(
-        df["Tenure in Months"], bins=bins, labels=labels, right=False
-    )
-    return df
-
-
 # Core Services Score
 def core_services_score(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -142,6 +87,80 @@ def months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Binning Age into categories
+def bin_age(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Age' column into categories: '0' for Under 30, '1' for 30-65 and '2' for Over 65.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Age' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Age Category' column.
+    """
+    bins = [0, 30, 65, float("inf")]
+    labels = ["0", "1", "2"]
+    df["Age Category"] = pd.cut(df["Age"], bins=bins, labels=labels, right=False)
+    return df
+
+
+# Binning Number of Referrals into categories
+def bin_referrals(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Referral Count' column into categories: '0' for No Referrals, '1' for 1-5 Referrals and '2' for 6 or More Referrals.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Referral Count' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Referral Category' column.
+    """
+    bins = [-1, 1, 6, float("inf")]
+    labels = ["0", "1", "2"]
+    df["Referral Category"] = pd.cut(
+        df["Number of Referrals"], bins=bins, labels=labels, right=False
+    )
+    return df
+
+
+# Binning Tenure in Months into categories
+def bin_tenure(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Tenure' column into categories: '0' for 0-6 months, '1' for 7-24 months and '2' for 25+ months.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Tenure' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Tenure Category' column.
+    """
+    bins = [0, 7, 25, float("inf")]
+    labels = ["0", "1", "2"]
+    df["Tenure Category"] = pd.cut(
+        df["Tenure in Months"], bins=bins, labels=labels, right=False
+    )
+    return df
+
+
+# Binning Months Until Expiry into categories
+def bin_months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Months Until Expiry' column into categories: '0' for 0 months, '1' for 1-3 months, '2' for 4-12 months and '3' for 13+ months.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Months Until Expiry' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Months Until Expiry Category' column.
+    """
+    bins = [-1, 0, 3, 12, float("inf")]
+    labels = ["0", "1", "2", "3"]
+    df["Months Until Expiry Category"] = pd.cut(
+        df["Months Until Expiry"], bins=bins, labels=labels, right=True
+    )
+    return df
+
+
 # Run all feature engineering functions
 def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -154,7 +173,7 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     - df (pd.DataFrame): The DataFrame with all new engineered features.
     """
 
-    # Define the path to the cleaned data directory
+    # Define the path to the engineered data directory
     engineered_data_path = ENGINEERED_DATA_DIR
 
     # Create a copy from df_cleaned to avoid modifying the original DataFrame
@@ -169,9 +188,10 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
         .pipe(add_on_services_score)
         .pipe(charge_per_tenure)
         .pipe(months_until_expiry)
+        .pipe(bin_months_until_expiry)
     )
 
-    # Save the cleaned DataFrame to a CSV file
+    # Save the engineered DataFrame to a CSV file
     engineered_data_path.mkdir(
         parents=True, exist_ok=True
     )  # Ensure the engineered data directory exists

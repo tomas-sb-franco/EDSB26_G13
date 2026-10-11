@@ -10,9 +10,18 @@ RAW_DATA_DIR = DATA_DIR / "raw"
 MERGED_DATA_DIR = DATA_DIR / "merged"
 CLEANED_DATA_DIR = DATA_DIR / "cleaned"
 ENGINEERED_DATA_DIR = DATA_DIR / "engineered"
+SPLIT_DATA_DIR = DATA_DIR / "split"
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
+
+# Define target column name
+TARGET_COLUMN = "Customer Status"  # Set this to the actual target column name, e.g., "Customer Status"
+
+# Define data transformation parameters for fitting function
+SKEW_THRESHOLD = 0.75  # Applied to features with moderately high to severe skewness
+CARDINALITY_THRESHOLD = 25  # Exclude low-cardinality numerical features
+ZERO_RATIO_THRESHOLD = 0.90  # Exclude zero-inflated features
 
 # Type of data columns
 
@@ -21,13 +30,23 @@ NOMINAL_COLUMNS = [
     "ZIP Code",
     "Offer",
     "Internet Type",
-    "Contract Type",
+    "Contract",
     "Payment Method",
+]
+
+ORDINAL_COLUMNS = [
+    "Age Category",  # Feature engineered from Age column
+    "Referral Category",  # Feature engineered from Number of Referrals column
+    "Tenure Category",  # Feature engineered from Tenure in Months column
+    "Months Until Expiry Category",  # Feature engineered from Months Until Expiry column
 ]
 
 BINARY_COLUMNS = [
     "Married",
+    "Dependents",
+    "Phone Service",
     "Multiple Lines",
+    "Internet Service",
     "Online Security",
     "Online Backup",
     "Device Protection Plan",
@@ -47,18 +66,18 @@ CONTINUOUS_COLUMNS = [
     "Total Refunds",
     "Total Long Distance Charges",
     "Total Revenue",
-    "Latitude",
-    "Longitude",
 ]
 
 INTEGER_COLUMNS = [
     "Age",
-    "Number of Dependents",
-    "Referral Count",
+    "Number of Referrals",
     "Tenure in Months",
     "Avg Monthly GB Download",
     "Total Extra Data Charges",
-    "Customer Status",
     "CLTV",
     "Population",
+    "Core Services Score",  # Feature engineered from the number of core services a customer has (Phone Service and Internet Service)
+    "Add-on Services Score",  # Feature engineered from the number of add-on services a customer has (Online Security, Online Backup, etc)
+    "Revenue per Tenure",  # Feature engineered from Total Revenue and Tenure in Months columns
+    "Months Until Expiry",  # Feature engineered from Contract and Tenure in Months columns
 ]

@@ -1,4 +1,3 @@
-import pandas as pd
 from src.config import CLEANED_DATA_DIR
 
 
@@ -61,6 +60,9 @@ def clean_data(df_merged):
         "Total Revenue",
         "Population",
     ]
+
+    # Transform 'Zip Code' into a categorical feature
+    df_cleaned["Zip Code"] = df_cleaned["Zip Code"].astype(str)
 
     for col in float_columns:
         df_cleaned[col] = (
