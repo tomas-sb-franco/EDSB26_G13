@@ -1,6 +1,8 @@
 from sklearn.preprocessing import PowerTransformer
 import pandas as pd
 
+from src.config import PWTRANSFORMED_DATA_DIR
+
 
 def fit_skewness(
     x,
@@ -41,6 +43,8 @@ def fit_skewness(
 
     transformers = {}
 
+    x = x.copy()
+
     for col in x.columns:
 
         if pd.api.types.is_numeric_dtype(x[col]):
@@ -51,7 +55,7 @@ def fit_skewness(
                 transformers[col] = None
                 continue
 
-            # Ignores high cardinality
+            # Ignores low cardinality
             if x[col].nunique() <= max_cardinality:
                 transformers[col] = None
                 continue
@@ -96,8 +100,22 @@ def apply_skewness(x, transformers):
     """
     x = x.copy()
 
+    # Define the path to the power transformed data directory
+    pwtransf_data_path = PWTRANSFORMED_DATA_DIR
+
     for col, pt in transformers.items():
         if pt is not None:
             x[[col]] = pt.transform(x[[col]])
+
+    # Save the Power Transformed DataFrame to a CSV file
+    pwtransf_data_path.mkdir(
+        parents=True, exist_ok=True
+    )  # Ensure the power transformed data directory exists
+
+    x.to_csv(
+        pwtransf_data_path / "Telco_customer_churn_power_transformed.csv",
+        index=False,
+        sep=";",
+    )
 
     return x

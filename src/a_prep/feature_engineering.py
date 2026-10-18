@@ -87,6 +87,30 @@ def months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Zip Code reclassification
+def reclassify_zip_code(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Reclassify the 'Zip Code' column into broader categories based on the first two digits.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Zip Code' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Zip Code Region' column.
+    - Drops the original 'Zip Code' column after reclassification.
+    """
+    df["Zip Code Region"] = (df["Zip Code"].str[:2]).astype(
+        "str"
+    )  # Aggregate ZIP Codes into broader geographic regions.
+
+    df.drop(
+        columns=["Zip Code"],
+        inplace=True,
+    )  # Drop the original 'Zip Code' column as it's no longer needed.
+
+    return df
+
+
 # Binning Age into categories
 def bin_age(df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -100,7 +124,11 @@ def bin_age(df: pd.DataFrame) -> pd.DataFrame:
     """
     bins = [0, 30, 65, float("inf")]
     labels = ["0", "1", "2"]
-    df["Age Category"] = pd.cut(df["Age"], bins=bins, labels=labels, right=False)
+    df["Age Category"] = pd.cut(
+        df["Age"], bins=bins, labels=labels, right=False
+    ).astype(
+        "int"
+    )  # Convert to integer type for consistency
     return df
 
 
@@ -119,7 +147,30 @@ def bin_referrals(df: pd.DataFrame) -> pd.DataFrame:
     labels = ["0", "1", "2"]
     df["Referral Category"] = pd.cut(
         df["Number of Referrals"], bins=bins, labels=labels, right=False
-    )
+    ).astype(
+        "int"
+    )  # Convert to integer type for consistency
+    return df
+
+
+# Binning Population into dimension categories
+def bin_population(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Bin the 'Population' column into three categories: '0' for Low Population, '1' for Medium Population and '2' for High Population.
+
+    Parameters:
+    - df (pd.DataFrame): The DataFrame containing the 'Population' column.
+
+    Returns:
+    - df (pd.DataFrame): The DataFrame with an additional 'Population Category' column.
+    """
+    bins = [-1, 10000, 50000, float("inf")]
+    labels = ["0", "1", "2"]
+    df["Population Category"] = pd.cut(
+        df["Population"], bins=bins, labels=labels, right=False
+    ).astype(
+        "int"
+    )  # Convert to integer type for consistency
     return df
 
 
@@ -138,7 +189,9 @@ def bin_tenure(df: pd.DataFrame) -> pd.DataFrame:
     labels = ["0", "1", "2"]
     df["Tenure Category"] = pd.cut(
         df["Tenure in Months"], bins=bins, labels=labels, right=False
-    )
+    ).astype(
+        "int"
+    )  # Convert to integer type for consistency
     return df
 
 
@@ -157,7 +210,9 @@ def bin_months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
     labels = ["0", "1", "2", "3"]
     df["Months Until Expiry Category"] = pd.cut(
         df["Months Until Expiry"], bins=bins, labels=labels, right=True
-    )
+    ).astype(
+        "int"
+    )  # Convert to integer type for consistency
     return df
 
 
@@ -181,13 +236,15 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
 
     # Run each feature engineering function
     df_engineered = (
-        df_engineered.pipe(bin_age)
-        .pipe(bin_referrals)
-        .pipe(bin_tenure)
-        .pipe(core_services_score)
+        df_engineered.pipe(core_services_score)
         .pipe(add_on_services_score)
         .pipe(charge_per_tenure)
         .pipe(months_until_expiry)
+        .pipe(reclassify_zip_code)
+        .pipe(bin_age)
+        .pipe(bin_referrals)
+        .pipe(bin_population)
+        .pipe(bin_tenure)
         .pipe(bin_months_until_expiry)
     )
 

@@ -41,6 +41,7 @@ def clean_data(df_merged):
         "Senior Citizen",  # 100% redundant with 'Age'
         "Number of Dependents",  # 100% redundant with 'Dependents'
         "Referred a Friend",  # 100% redundant with 'Referral Count'
+        "City",  # High cardinality, redundant with 'ZIP Code'
     ]
 
     df_cleaned = df_cleaned.drop(columns=columns_to_drop)

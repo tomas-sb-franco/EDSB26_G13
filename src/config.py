@@ -11,6 +11,9 @@ MERGED_DATA_DIR = DATA_DIR / "merged"
 CLEANED_DATA_DIR = DATA_DIR / "cleaned"
 ENGINEERED_DATA_DIR = DATA_DIR / "engineered"
 SPLIT_DATA_DIR = DATA_DIR / "split"
+PWTRANSFORMED_DATA_DIR = DATA_DIR / "power_transformed"
+ENCODED_DATA_DIR = DATA_DIR / "encoded"
+SCALED_DATA_DIR = DATA_DIR / "scaled"
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
@@ -23,6 +26,13 @@ SKEW_THRESHOLD = 0.75  # Applied to features with moderately high to severe skew
 CARDINALITY_THRESHOLD = 25  # Exclude low-cardinality numerical features
 ZERO_RATIO_THRESHOLD = 0.90  # Exclude zero-inflated features
 
+# Define parameters for encoding
+MAX_CARDINALITY = 10  # Maximum cardinality
+MIN_FREQUENCY = 0.03  # Minimum frequency
+
+# Define parameters for scaling
+SCALER_TYPE = "standard"  # Scaler type: "standard", "minmax" or "robust".
+
 # Type of data columns
 
 NOMINAL_COLUMNS = [
@@ -32,11 +42,13 @@ NOMINAL_COLUMNS = [
     "Internet Type",
     "Contract",
     "Payment Method",
+    "Zip Code Region",
 ]
 
 ORDINAL_COLUMNS = [
     "Age Category",  # Feature engineered from Age column
     "Referral Category",  # Feature engineered from Number of Referrals column
+    "Population Category",  # Feature engineered from Population column
     "Tenure Category",  # Feature engineered from Tenure in Months column
     "Months Until Expiry Category",  # Feature engineered from Months Until Expiry column
 ]
