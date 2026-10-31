@@ -38,9 +38,7 @@ def preprocessing():
     # Split the data into training, validation, and test sets
     print("Splitting data into training, validation, and test sets...")
 
-    x_train, x_val, x_test, y_train, y_val, y_test = split_data(
-        df_engineered, target=TARGET_COLUMN
-    )
+    x_train, x_test, y_train, y_test = split_data(df_engineered, target=TARGET_COLUMN)
 
     print("Data split completed successfully.")
 
