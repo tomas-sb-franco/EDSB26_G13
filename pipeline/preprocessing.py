@@ -53,6 +53,8 @@ def preprocessing():
 
     print("Data split completed successfully.")
 
+    return df_engineered
+
 
 if __name__ == "__main__":
     preprocessing()
