@@ -12,27 +12,29 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.b_eda.profiling_data import profile_data
 from src.a_prep.loading_data import load_data
 from src.a_prep.cleaning_data import clean_data
+from src.a_prep.feature_engineering import feature_engineering
 
-# from src.a_prep.feature_engineering import feature_engineering
 
-
-def profiling(df=None):
+def eda():
     """
-    Orchestrates the profiling step. Accepts any DataFrame.
-    If no DataFrame is passed, it loads and cleans the default dataset.
+    Orchestrates the exploratory data analysis (EDA) step. Loads, cleans, and profiles the data.
     """
 
-    # Load data if no DataFrame is provided
-    if df is None:
-        # Assuming you have a function to load the default dataset
-        df = clean_data(load_data())
-        # df = feature_engineering(clean_data(load_data()))  # Optional: Apply feature engineering if needed
+    # Clean data
+    print("Loading and cleaning data...")
+    df_cleaned = clean_data(load_data())
 
-    # Profile the cleaned data
-    profile_data(df)
+    # Feature engineering
+    print("Applying feature engineering...")
+    df_engineered = feature_engineering(df_cleaned)
 
-    print("Profile generated successfully.")
+    # Profile the cleaned and engineered data
+    profile_data(df_cleaned, "cleaned")
+    print("Profile generated for cleaned data.")
+
+    profile_data(df_engineered, "engineered")
+    print("Profile generated for feature-engineered data.")
 
 
 if __name__ == "__main__":
-    profiling()
+    eda()
