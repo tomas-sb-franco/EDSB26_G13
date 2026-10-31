@@ -1,3 +1,14 @@
+from pathlib import Path
+import sys
+
+# Get the parent directory of the current file's parent directory (i.e., the project root)
+# Not mandatory, but useful for using play button in VSCode
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
 from src.config import (
     SKEW_THRESHOLD,
     CARDINALITY_THRESHOLD,
