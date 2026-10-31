@@ -2,7 +2,7 @@ from ydata_profiling import ProfileReport
 from src.config import REPORTS_DIR
 
 
-def profile_data(df):
+def profile_data(df, report_title):
     """
     Generate a profiling report (exploratory data analysis) using ydata-profiling.
 
@@ -26,4 +26,6 @@ def profile_data(df):
         parents=True, exist_ok=True
     )  # Ensure the reports directory exists
 
-    profile.to_file(REPORTS_DIR / "Telco_customer_churn_profiling_report.html")
+    profile.to_file(
+        REPORTS_DIR / f"Telco_customer_churn_profiling_report_{report_title}.html"
+    )
