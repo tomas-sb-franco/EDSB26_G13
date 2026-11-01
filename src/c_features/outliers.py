@@ -81,7 +81,10 @@ def fit_outliers(
 
 
 def report_outliers(
-    x: pd.DataFrame, outlier_bounds: dict, iqr_factor: float = IQR_FACTOR
+    x: pd.DataFrame,
+    outlier_bounds: dict,
+    iqr_factor: float = IQR_FACTOR,
+    report_title: str | None = None,
 ) -> pd.DataFrame:
     """
     Generates outlier reports based on IQR detection and clipping bounds.
@@ -90,6 +93,7 @@ def report_outliers(
      - x (pd.DataFrame): Dataset used during fitting.
      - outlier_bounds (dict): Output from fit_outliers().
      - iqr_factor (float): The IQR factor used for outlier detection.
+     - report_title (str): The title of the outlier report.
 
     Returns:
      - pd.DataFrame: Outlier summary table and boxplots.
@@ -217,7 +221,9 @@ def report_outliers(
         plt.tight_layout()
 
         # Export graphs to a PNG file
-        output_file = reports_data_path / "Telco_churn_outliers_boxplots.png"
+        output_file = (
+            reports_data_path / f"Telco_churn_outliers_boxplots_{report_title}.png"
+        )
 
         fig.savefig(
             output_file,
@@ -229,7 +235,7 @@ def report_outliers(
 
     # Export to a CSV file
     outlier_summary.to_csv(
-        reports_data_path / "Telco_churn_outliers_table.csv",
+        reports_data_path / f"Telco_churn_outliers_table_{report_title}.csv",
         index=False,
         sep=";",
     )
@@ -266,6 +272,7 @@ print(outlier_bounds)
 
 report = report_outliers(
     x=df_engineered,
+    report_title="default",
     outlier_bounds=outlier_bounds,
 )
 
