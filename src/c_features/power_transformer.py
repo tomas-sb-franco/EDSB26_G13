@@ -1,14 +1,19 @@
 from sklearn.preprocessing import PowerTransformer
 import pandas as pd
 
-from src.config import PWTRANSFORMED_DATA_DIR
+from src.config import (
+    PWTRANSFORMED_DATA_DIR,
+    SKEW_THRESHOLD,
+    CARDINALITY_THRESHOLD,
+    ZERO_RATIO_THRESHOLD,
+)
 
 
 def fit_skewness(
     x,
-    skew_threshold,
-    max_cardinality,
-    max_zero_ratio,
+    skew_threshold=SKEW_THRESHOLD,
+    max_cardinality=CARDINALITY_THRESHOLD,
+    max_zero_ratio=ZERO_RATIO_THRESHOLD,
 ) -> dict:
     """
     Fits a Yeo-Johnson PowerTransformer on numerical features exhibiting

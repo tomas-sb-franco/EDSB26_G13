@@ -16,16 +16,19 @@ def profile_data(df, report_title):
     # Copy the cleaned DataFrame to avoid modifying the original
     df_profiling = df.copy()
 
+    # Define the path to the outlier summary data directory
+    reports_data_path = REPORTS_DIR / "yprofiling"
+
     # Generate a profiling report
     profile = ProfileReport(
         df_profiling, title="Telco Customer Churn Profiling Report", explorative=True
     )
 
     # Save the profiling report as an HTML file
-    REPORTS_DIR.mkdir(
+    reports_data_path.mkdir(
         parents=True, exist_ok=True
     )  # Ensure the reports directory exists
 
     profile.to_file(
-        REPORTS_DIR / f"Telco_customer_churn_profiling_report_{report_title}.html"
+        reports_data_path / f"Telco_churn_profiling_report_{report_title}.html"
     )
