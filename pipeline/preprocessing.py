@@ -42,10 +42,6 @@ def preprocessing():
 
     print("Feature engineering completed successfully.")
 
-    # Print the first 5 rows of the engineered DataFrame
-    print(df_engineered.head(5))
-    df_engineered.info()
-
     # Split the data into training, validation, and test sets
     print("Splitting data into training, validation, and test sets...")
 

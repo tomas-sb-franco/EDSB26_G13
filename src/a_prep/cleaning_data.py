@@ -51,7 +51,7 @@ def clean_data(df_merged):
     # Filter 'Customer Status' by 'Churned' and 'Stayed'
     df_cleaned = df_cleaned[df_cleaned["Customer Status"].isin(["Churned", "Stayed"])]
 
-    # Transform text columns to float or integer types where applicable
+    # Transform text columns to float types, removing spaces and replacing commas with dots for decimal conversion
     float_columns = [
         "Avg Monthly Long Distance Charges",
         "Monthly Charge",
@@ -62,9 +62,6 @@ def clean_data(df_merged):
         "Population",
     ]
 
-    # Transform 'Zip Code' into a categorical feature
-    df_cleaned["Zip Code"] = df_cleaned["Zip Code"].astype(str)
-
     for col in float_columns:
         df_cleaned[col] = (
             df_cleaned[col]
@@ -73,6 +70,9 @@ def clean_data(df_merged):
             .str.replace(",", ".")
             .astype(float)
         )  # Delete spaces and replace commas with dots for decimal conversion
+
+    # Transform 'Zip Code' into a categorical feature
+    df_cleaned["Zip Code"] = df_cleaned["Zip Code"].astype(str)
 
     # Binary conversions
     # A- Target conversion: Convert 'Customer Status' to binary values (1 for 'Churned', 0 for 'Stayed')
