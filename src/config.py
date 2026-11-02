@@ -98,3 +98,22 @@ INTEGER_COLUMNS = [
     "Revenue per Tenure",  # Feature engineered from Total Revenue and Tenure in Months columns
     "Months Until Expiry",  # Feature engineered from Contract and Tenure in Months columns
 ]
+
+
+# Define statistical fields for model evaluation
+MODEL_STATS = [
+    "date",
+    "model",
+    "dataset",
+    "accuracy",
+    "balanced_accuracy",
+    "precision",
+    "recall",
+    "f1",
+    "roc_auc",
+    "pr_auc",
+    "log_loss",
+    "brier",
+    "matthews_corrcoef",
+    "note",
+]
