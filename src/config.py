@@ -1,4 +1,6 @@
 from pathlib import Path
+import numpy as np
+from sklearn.model_selection import StratifiedKFold
 
 # Define the base directory and repository root
 SRC_DIR = Path(__file__).resolve().parent
@@ -14,6 +16,7 @@ SPLIT_DATA_DIR = DATA_DIR / "split"
 PWTRANSFORMED_DATA_DIR = DATA_DIR / "power_transformed"
 ENCODED_DATA_DIR = DATA_DIR / "encoded"
 SCALED_DATA_DIR = DATA_DIR / "scaled"
+CATEGORICAL_FEATURES = DATA_DIR / "categorical_features"  # ainda em teste
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
@@ -99,6 +102,12 @@ INTEGER_COLUMNS = [
     "Months Until Expiry",  # Feature engineered from Contract and Tenure in Months columns
 ]
 
+# Types of data columns for feature slection
+
+
+categorical_features = NOMINAL_COLUMNS + ORDINAL_COLUMNS
+
+binary_features = BINARY_COLUMNS
 
 # Define statistical fields for model evaluation
 MODEL_STATS = [
@@ -117,3 +126,16 @@ MODEL_STATS = [
     "matthews_corrcoef",
     "note",
 ]
+
+
+# We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational efficiency and the reliability of the performance estimates.
+
+# A fixed random seed is used to ensure reproducibility by keeping the data splits consistent across all experiments.
+
+RANDOM_SEED = 42
+FAST_MODE = False
+
+np.random.seed(RANDOM_SEED)
+print(f"Configured RANDOM_SEED={RANDOM_SEED} | FAST_MODE={FAST_MODE}")
+
+skf = StratifiedKFold(n_splits = 5, random_state = RANDOM_SEED, shuffle = True)

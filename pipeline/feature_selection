@@ -1,0 +1,114 @@
+# deste código inicial, é ver o que é preciso ficar.
+
+
+from pathlib import Path
+import sys
+
+
+# Get the parent directory of the current file's parent directory (i.e., the project root)
+# Not mandatory, but useful for using play button in VSCode
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.config import (
+    SKEW_THRESHOLD,
+    CARDINALITY_THRESHOLD,
+    ZERO_RATIO_THRESHOLD,
+    SPLIT_DATA_DIR,
+)
+
+from src.d_feat_select.categorical_features import apply_chisquare, select_best_cat_features, check_high_correlations, get_correlation_groups, redundant_features, get_best_features_by_group, select_best_features_dt_corr, fit_feature_selection
+from src.c_features.power_transformer import fit_skewness, apply_skewness
+from src.c_features.encoding import fit_encoder, apply_encoder
+from src.c_features.scaling import fit_scaler, apply_scaler
+import pandas as pd
+
+
+
+
+
+
+# Este foi o codigo que o Gepeto deu
+
+
+from pathlib import Path
+import sys
+
+# Get the project root directory
+# Useful for running the file directly in VS Code
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+import pandas as pd
+
+from src.config import SPLIT_DATA_DIR
+
+from src.d_feat_select.feature_selection import fit_feature_selection
+
+
+
+def feature_selection():
+    """
+    Orchestrates feature selection using Chi-Square,
+    Spearman correlation, Decision Tree, RFE and Lasso.
+
+    Returns
+    -------
+    tuple
+        Final selection matrix and lists of features
+        to keep, test or remove.
+    """
+
+    ######################################## LOAD DATA ########################################
+
+    print("Loading training dataset for feature selection...")
+
+    x_train = pd.read_csv(
+        SPLIT_DATA_DIR / "Telco_customer_X_train.csv",
+        sep=";"
+    )
+
+    y_train = pd.read_csv(
+        SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
+        sep=";"
+    ).squeeze("columns")
+
+    #################################### FEATURE SELECTION ####################################
+
+    print("Applying feature selection methods...")
+
+    final_matrix, keep_vars, maybe_vars, drop_vars = fit_feature_selection(
+        x_train,
+        y_train
+    )
+
+    print("Feature selection completed.")
+
+    ######################################## SAVE RESULTS #####################################
+
+    output_dir = PROJECT_ROOT / "data" / "feature_selection"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    final_matrix.to_csv(
+        output_dir / "feature_selection_summary.csv",
+        sep=";",
+        index=False
+    )
+
+    print("Feature selection summary saved.")
+
+    ######################################## SUMMARY ##########################################
+
+    print(f"Features to keep: {len(keep_vars)}")
+    print(f"Features to test: {len(maybe_vars)}")
+    print(f"Features to remove: {len(drop_vars)}")
+
+    return final_matrix, keep_vars, maybe_vars, drop_vars
+
+
+if __name__ == "__main__":
+    feature_selection()

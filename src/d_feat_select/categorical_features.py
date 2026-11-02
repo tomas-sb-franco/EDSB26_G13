@@ -5,8 +5,6 @@ import scipy.stats as stats
 from sklearn.model_selection import StratifiedKFold
 
 
-
-
 from sklearn.model_selection import train_test_split
 import scipy.stats as stats
 from sklearn.tree import DecisionTreeClassifier
@@ -16,13 +14,21 @@ from sklearn.linear_model import LogisticRegression, Lasso
 from sklearn.tree import DecisionTreeClassifier
 from itertools import combinations
 
-
-
-# Choose DataFrame, Random Seed and Number of Splits for Cross-Validation
-
-
 # Project root directory
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+from src.config import CATEGORICAL_FEATURES
+from src.config import MAX_CARDINALITY, MIN_FREQUENCY, ENCODED_DATA_DIR
+from src.config import NOMINAL_COLUMNS, ORDINAL_COLUMNS, BINARY_COLUMNS, CONTINUOUS_COLUMNS, INTEGER_COLUMNS
+from src.config import RANDOM_SEED, FAST_MODE, skf, categorical_features, binary_features
+
+
+
+from src.c_features.power_transformer import fit_skewness, apply_skewness
+from src.c_features.encoding import fit_encoder, apply_encoder
+from src.c_features.scaling import fit_scaler, apply_scaler
+
+
 
 # Data directory
 SPLIT_DATA_DIR = PROJECT_ROOT / "data" / "split"
@@ -40,424 +46,6 @@ x_train_fs = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_X_train.csv",
 y_train_fs = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
                          sep=";"
                          ).squeeze()
-
-
-
-
-# We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational efficiency and the reliability of the performance estimates.
-
-# A fixed random seed is used to ensure reproducibility by keeping the data splits consistent across all experiments.
-
-
-# Shared execution configuration
-RANDOM_SEED = 42
-FAST_MODE = False
-
-np.random.seed(RANDOM_SEED)
-print(f"Configured RANDOM_SEED={RANDOM_SEED} | FAST_MODE={FAST_MODE}")
-
-skf = StratifiedKFold(n_splits = 5, random_state = RANDOM_SEED, shuffle = True)
-
-
-
-
-# defining feature types
-
-categorical_features = x_train_fs.select_dtypes(exclude=['number']).columns.tolist()
-
-print(categorical_features)
-
-
-
-numeric_features = x_train_fs.select_dtypes(include=['number']).columns.tolist()
-
-print(numeric_features)
-
-
-
-binary_features = [
-    col for col in numeric_features
-    if set(x_train_fs[col].dropna().unique()).issubset({0, 1})
-]
-
-print(binary_features)
-
-
-
-
-
-
-
-
-
-
-
-
-#### para apagar porque está noutro lado
-
-
-
-def fit_skewness(
-    x,
-    skew_threshold,
-    max_cardinality,
-    max_zero_ratio,
-) -> dict:
-    """
-    Fits a Yeo-Johnson PowerTransformer on numerical features exhibiting
-    moderately high to severe skewness, while excluding binary,
-    low-cardinality, and zero-inflated features.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Training dataset.
-
-    skew_threshold : float
-        Minimum skewness required to apply
-        the transformation.
-
-    max_cardinality : int
-        Maximum cardinality allowed for a feature to be considered
-        eligible for transformation. Features with cardinality less
-        than or equal to this threshold are excluded.
-
-    max_zero_ratio : float
-        Maximum proportion of zero values allowed before a feature is
-        classified as zero-inflated and excluded from transformation.
-
-    Returns
-    -------
-    dict
-        Dictionary where:
-        - key = feature name
-        - value = fitted transformer or None
-    """
-
-    transformers = {}
-
-    x = x.copy()
-
-    for col in x.columns:
-
-        if pd.api.types.is_numeric_dtype(x[col]):
-            skew = x[col].skew()
-
-            # Ignores binary features
-            if x[col].nunique() <= 2:
-                transformers[col] = None
-                continue
-
-            # Ignores low cardinality
-            if x[col].nunique() <= max_cardinality:
-                transformers[col] = None
-                continue
-
-            # Zero-inflated
-            zero_ratio = (x[col] == 0).mean()
-
-            if zero_ratio >= max_zero_ratio:
-                transformers[col] = None
-                continue
-
-            if abs(skew) > skew_threshold:
-                pt = PowerTransformer(
-                    method="yeo-johnson",
-                    standardize=False,
-                )
-                pt.fit(x[[col]])
-                transformers[col] = pt
-
-            else:
-                transformers[col] = None
-
-    return transformers
-
-
-def apply_skewness(x, transformers):
-    """
-    Applies previously fitted Yeo-Johnson transformers.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Dataset to transform.
-
-    transformers : dict
-        Dictionary returned by fit_power_transformer().
-
-    Returns
-    -------
-    pd.DataFrame
-        Transformed dataset.
-    """
-    x = x.copy()
-
-    # Define the path to the power transformed data directory
-    pwtransf_data_path = PWTRANSFORMED_DATA_DIR
-
-    for col, pt in transformers.items():
-        if pt is not None:
-            x[[col]] = pt.transform(x[[col]])
-
-    # Save the Power Transformed DataFrame to a CSV file
-    pwtransf_data_path.mkdir(
-        parents=True, exist_ok=True
-    )  # Ensure the power transformed data directory exists
-
-    x.to_csv(
-        pwtransf_data_path / "Telco_customer_churn_power_transformed.csv",
-        index=False,
-        sep=";",
-    )
-
-    return x
-
-
-
-
-
-def fit_encoder(
-    x: pd.DataFrame, max_cardinality=MAX_CARDINALITY, frequency=MIN_FREQUENCY
-) -> tuple:
-    """
-    Fits a One-Hot Encoder on non-binary categorical features. Infrequent categories are binned into a single category.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Training dataset.
-    max_cardinality : int
-        Maximum cardinality for categorical features.
-    frequency : float
-        Minimum frequency for categories to be encoded.
-
-    Returns
-    -------
-    tuple
-        - fitted OneHotEncoder
-        - list of encoded columns
-    """
-
-    categorical_cols = []
-
-    x = x.copy()
-
-    for col in x.columns:
-
-        # Only categorical features
-        if x[col].dtype.name not in ["object", "category", "string"]:
-            continue
-
-        # Ignores binary features
-        if x[col].nunique() <= 2:
-            continue
-
-        # Skip high-cardinality features
-        if x[col].nunique() > max_cardinality:
-            continue
-
-        categorical_cols.append(col)
-
-    if not categorical_cols:
-        print("There are no columns to encode.")
-        return None, []
-
-    encoder = OneHotEncoder(
-        handle_unknown="infrequent_if_exist",  # bin unknown categories
-        min_frequency=frequency,  # bin categories with frequency < 3%
-        sparse_output=False,
-        dtype=int,  # Ensure the output is of integer type
-    )
-
-    encoder.fit(x[categorical_cols])
-
-    return (
-        encoder,
-        categorical_cols,
-    )
-
-
-def apply_encoder(
-    x: pd.DataFrame, encoder: OneHotEncoder, encoded_cols: list
-) -> pd.DataFrame:
-    """
-    Applies the fitted One-Hot Encoder to the dataset.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Dataset to transform.
-    encoder : OneHotEncoder
-        Fitted One-Hot Encoder.
-    encoded_cols : list
-        List of columns to encode.
-
-    Returns
-    -------
-    pd.DataFrame
-        Transformed dataset with one-hot encoded features.
-    """
-
-    x = x.copy()
-
-    # Define the path to the encoded data directory
-    encoded_data_path = ENCODED_DATA_DIR
-
-    if not encoded_cols:
-        print("There are no columns to encode.")
-        return x
-
-    # Transform the data using the fitted encoder
-    encoded_data = np.asarray(encoder.transform(x[encoded_cols]))
-
-    # Create encoded DataFrame
-    encoded_df = pd.DataFrame(
-        encoded_data,
-        columns=encoder.get_feature_names_out().tolist(),
-        index=x.index,
-    )
-
-    # Drop the original categorical columns from the dataset
-    x = x.drop(columns=encoded_cols)
-
-    # Concatenate the original dataset with the new one-hot encoded DataFrame
-    x = pd.concat([x, encoded_df], axis=1)
-
-    # Save the encoded DataFrame to a CSV file
-    encoded_data_path.mkdir(
-        parents=True, exist_ok=True
-    )  # Ensure the encoded data directory exists
-
-    x.to_csv(
-        encoded_data_path / "Telco_customer_churn_encoded.csv",
-        index=False,
-        sep=";",
-    )
-
-    return x
-
-
-
-
-from src.config import ORDINAL_COLUMNS, SCALER_TYPE, SCALED_DATA_DIR
-from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
-import pandas as pd
-
-
-def fit_scaler(x: pd.DataFrame, scaler_type: str = SCALER_TYPE) -> tuple:
-    """
-    Fits a scaler on numerical features.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Training dataset.
-    scaler_type : str
-        Type of scaler to use. Options are 'standard', 'minmax' or 'robust'.
-
-    Returns
-    -------
-    tuple
-        - fitted scaler
-        - list of numerical columns
-    """
-
-    scaled_cols = []
-
-    x = x.copy()
-
-    for col in x.columns:
-
-        # Only numeric features
-        if not pd.api.types.is_numeric_dtype(x[col]):
-            continue
-
-        # Skip binary features
-        if x[col].nunique() <= 2:
-            continue
-
-        # Skip ordinal engineered categories
-        if col in ORDINAL_COLUMNS:
-            continue
-
-        scaled_cols.append(col)
-
-    if not scaled_cols:
-        print("There are no columns to scale.")
-        return None, []
-
-    if scaler_type == "standard":
-        scaler = StandardScaler()
-
-    elif scaler_type == "minmax":
-        scaler = MinMaxScaler()
-
-    elif scaler_type == "robust":
-        scaler = RobustScaler()
-
-    else:
-        raise ValueError(
-            f"Invalid scaler_type '{scaler_type}'. Choose from 'standard', 'minmax', or 'robust'."
-        )
-
-    scaler.fit(x[scaled_cols])
-
-    return (
-        scaler,
-        scaled_cols,
-    )
-
-
-def apply_scaler(x: pd.DataFrame, scaler, scaled_cols: list) -> pd.DataFrame:
-    """
-    Applies the fitted scaler to the dataset.
-
-    Parameters
-    ----------
-    x : pd.DataFrame
-        Dataset to transform.
-    scaler : scaler object
-        Fitted scaler returned by fit_scaling().
-    scaled_cols : list
-        List of columns to scale.
-
-    Returns
-    -------
-    pd.DataFrame
-        Transformed dataset.
-    """
-
-    x = x.copy()
-
-    # Define the path to the scaled data directory
-    scaled_data_path = SCALED_DATA_DIR
-
-    if scaler is None or not scaled_cols:
-        return x
-
-    # Transform the data using the fitted scaler
-    x[scaled_cols] = scaler.transform(x[scaled_cols])
-
-    # Save the scaled DataFrame to a CSV file
-    scaled_data_path.mkdir(
-        parents=True, exist_ok=True
-    )  # Ensure the scaled data directory exists
-
-    x.to_csv(
-        scaled_data_path / "Telco_customer_churn_scaled.csv",
-        index=False,
-        sep=";",
-    )
-
-    return x
-
-
-
-## apagar para cima
-
-
-
 
 
 """ Function that applies the Chi-Square method to exclude 
@@ -965,6 +553,10 @@ def fit_feature_selection(X, y):
         X_train, X_val = X_reduced.iloc[train_index], X_reduced.iloc[val_index]
         y_train, y_val = y.iloc[train_index], y.iloc[val_index]
 
+    # encoding????
+
+
+    # outliers???
     
     # Fit skewness transformers only on training data
         #skew_params = fit_skewness(X_train, float, int, float)
@@ -1115,3 +707,4 @@ def fit_feature_selection(X, y):
 final_matrix, keep_vars, maybe_vars, drop_vars = fit_feature_selection(x_train_fs, y_train_fs)
 
 final_matrix
+
