@@ -156,7 +156,10 @@ def bin_referrals(df: pd.DataFrame) -> pd.DataFrame:
 # Binning Population into dimension categories
 def bin_population(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Bin the 'Population' column into three categories: '0' for Low Population, '1' for Medium Population and '2' for High Population.
+    Bin the 'Population' column into three categories based on terciles:
+    '0' -> Low Population
+    '1' -> Medium Population
+    '2' -> High Population
 
     Parameters:
     - df (pd.DataFrame): The DataFrame containing the 'Population' column.
@@ -164,13 +167,9 @@ def bin_population(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
     - df (pd.DataFrame): The DataFrame with an additional 'Population Category' column.
     """
-    bins = [-1, 10000, 50000, float("inf")]
-    labels = ["0", "1", "2"]
-    df["Population Category"] = pd.cut(
-        df["Population"], bins=bins, labels=labels, right=False
-    ).astype(
-        "int"
-    )  # Convert to integer type for consistency
+    df["Population Category"] = pd.qcut(
+        df["Population"], q=3, labels=[0, 1, 2], duplicates="drop"
+    ).astype(int)
     return df
 
 
