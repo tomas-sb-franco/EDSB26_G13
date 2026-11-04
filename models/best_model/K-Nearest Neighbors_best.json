@@ -1,0 +1,22 @@
+{
+    "model": "K-Nearest Neighbors",
+    "date": "2026-11-04",
+    "metric": "roc_auc",
+    "roc_auc": 0.903,
+    "validation_metrics": {
+        "accuracy": 0.849,
+        "balanced_accuracy": 0.811,
+        "precision": 0.74,
+        "recall": 0.721,
+        "f1": 0.731,
+        "roc_auc": 0.903,
+        "pr_auc": 0.759,
+        "log_loss": 0.79,
+        "brier": 0.109,
+        "matthews_corrcoef": 0.626
+    },
+    "hyperparameters": {
+        "n_neighbors": 5,
+        "weights": "uniform"
+    }
+}
