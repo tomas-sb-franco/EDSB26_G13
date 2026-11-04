@@ -1,6 +1,14 @@
 from pathlib import Path
 import numpy as np
+from sklearn.dummy import DummyClassifier
 from sklearn.model_selection import StratifiedKFold
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import (
+    RandomForestClassifier,
+    HistGradientBoostingClassifier,
+)
+from sklearn.neighbors import KNeighborsClassifier
 
 # Define the base directory and repository root
 SRC_DIR = Path(__file__).resolve().parent
@@ -20,6 +28,7 @@ CATEGORICAL_FEATURES = DATA_DIR / "categorical_features"  # ainda em teste
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
+BEST_MODEL_DIR = REPO_ROOT / "models" / "best_model"
 
 # Define target column name
 TARGET_COLUMN = "Customer Status"  # Set this to the actual target column name, e.g., "Customer Status"
@@ -103,8 +112,6 @@ INTEGER_COLUMNS = [
 ]
 
 # Types of data columns for feature slection
-
-
 categorical_features = NOMINAL_COLUMNS + ORDINAL_COLUMNS
 
 binary_features = BINARY_COLUMNS
@@ -129,7 +136,6 @@ MODEL_STATS = [
 
 
 # We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational efficiency and the reliability of the performance estimates.
-
 # A fixed random seed is used to ensure reproducibility by keeping the data splits consistent across all experiments.
 
 RANDOM_SEED = 42
@@ -138,4 +144,65 @@ FAST_MODE = False
 np.random.seed(RANDOM_SEED)
 print(f"Configured RANDOM_SEED={RANDOM_SEED} | FAST_MODE={FAST_MODE}")
 
-skf = StratifiedKFold(n_splits = 5, random_state = RANDOM_SEED, shuffle = True)
+skf = StratifiedKFold(n_splits=5, random_state=RANDOM_SEED, shuffle=True)
+
+
+# Selected models for training and evaluation
+MODELS_SELECTED = [
+    "Baseline (base rate)",
+    "Logistic Regression",
+    "Decision Tree",
+    "Random Forest",
+    "HistGradientBoosting",
+    "K-Nearest Neighbors",
+]
+
+
+# Define models hyperparameters
+MODEL_CONFIGS = {
+    "Baseline (base rate)": {
+        "class": DummyClassifier,
+        "params": {
+            "strategy": "prior",  # Predicts the class that has the highest prior probability in the training set
+        },
+    },
+    "Logistic Regression": {
+        "class": LogisticRegression,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "max_iter": 1000,
+        },
+    },
+    "Decision Tree": {
+        "class": DecisionTreeClassifier,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "max_depth": None,
+            "min_samples_split": 2,
+            "min_samples_leaf": 1,
+        },
+    },
+    "Random Forest": {
+        "class": RandomForestClassifier,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "n_estimators": 500,
+            "n_jobs": -1,
+        },
+    },
+    "HistGradientBoosting": {
+        "class": HistGradientBoostingClassifier,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "max_iter": 100,
+            "learning_rate": 0.1,
+        },
+    },
+    "K-Nearest Neighbors": {
+        "class": KNeighborsClassifier,
+        "params": {
+            "n_neighbors": 5,
+            "weights": "uniform",
+        },
+    },
+}
