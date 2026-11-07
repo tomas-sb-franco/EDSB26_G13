@@ -24,7 +24,9 @@ SPLIT_DATA_DIR = DATA_DIR / "split"
 PWTRANSFORMED_DATA_DIR = DATA_DIR / "power_transformed"
 ENCODED_DATA_DIR = DATA_DIR / "encoded"
 SCALED_DATA_DIR = DATA_DIR / "scaled"
-CATEGORICAL_FEATURES = DATA_DIR / "categorical_features"  # ainda em teste
+CATEGORICAL_FEATURES_DIR = DATA_DIR / "a_categorical_features"  # ainda em teste
+CORRELATION_DIR = DATA_DIR / "b_correlation"  # ainda em teste
+NUMERICAL_FEATURES_DIR = DATA_DIR / "c_numerical_features"  # ainda em teste
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
@@ -141,9 +143,6 @@ MODEL_STATS = [
 RANDOM_SEED = 42
 FAST_MODE = False
 
-np.random.seed(RANDOM_SEED)
-print(f"Configured RANDOM_SEED={RANDOM_SEED} | FAST_MODE={FAST_MODE}")
-
 skf = StratifiedKFold(n_splits=5, random_state=RANDOM_SEED, shuffle=True)
 
 
@@ -157,6 +156,14 @@ MODELS_SELECTED = [
     "K-Nearest Neighbors",
 ]
 
+MODEL_PREPROCESSING = {
+    "Baseline (base rate)": "none",
+    "Logistic Regression": "full",
+    "Decision Tree": "encoding",
+    "Random Forest": "encoding",
+    "HistGradientBoosting": "encoding",
+    "K-Nearest Neighbors": "full",
+}
 
 # Define models hyperparameters
 MODEL_CONFIGS = {

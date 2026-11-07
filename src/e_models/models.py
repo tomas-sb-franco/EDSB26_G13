@@ -15,6 +15,7 @@ def train_model(
     y_train,
     x_validation,
     y_validation,
+    feature_set="KEEP_ONLY",
 ):
     """
     Train and evaluate a model defined in MODEL_CONFIGS.
@@ -134,6 +135,8 @@ def train_model(
         best_run = {
             "model": model_name,
             "date": now,
+            "feature_set": feature_set,
+            "features": x_train.columns.tolist(),
             "metric": "roc_auc",
             "roc_auc": current_score,
             "validation_metrics": {

@@ -1,6 +1,7 @@
 from pipeline.preprocessing import preprocessing
 from pipeline.featuring import featuring
 from src.b_eda.profiling_data import profile_data
+from pipeline.feature_selection_ import feature_selection
 
 
 def main():
@@ -14,7 +15,10 @@ def main():
     # df = profile_data(df, "preprocessed")
 
     # Call the featuring function with the DataFrame returned from profiling
-    df = featuring()
+    # df = featuring()
+
+    # Call the featuring function with the DataFrame returned from profiling
+    df = feature_selection()
 
 
 if __name__ == "__main__":
