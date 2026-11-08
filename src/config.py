@@ -165,6 +165,84 @@ MODEL_PREPROCESSING = {
     "K-Nearest Neighbors": "full",
 }
 
+# define parameters for tuning
+
+MODEL_PARAM_GRIDS = {
+    "Logistic Regression": {
+    "C": [0.001, 0.01, 0.1, 1, 10, 100],
+    "class_weight": [None, "balanced"],
+    "solver": ["saga"],
+    "l1_ratio": [0.0, 0.5, 1.0],
+},
+
+    "Decision Tree": {
+        "max_depth": [3, 5, 10, 15, 20, None],
+        "min_samples_split": [2, 5, 10, 20],
+        "min_samples_leaf": [1, 2, 5, 10],
+        "max_features": [None, "sqrt", "log2"],
+        "class_weight": [None, "balanced"],
+        "ccp_alpha": [0.0, 0.001, 0.01],
+    },
+
+    # "Random Forest": {
+    #     "n_estimators": [100, 200, 300, 500],
+    #     "max_depth": [5, 10, 20, None],
+    #     "min_samples_split": [2, 5, 10],
+    #     "min_samples_leaf": [1, 2, 5],
+    #     "max_features": ["sqrt", "log2", None],
+    #     "class_weight": [None, "balanced", "balanced_subsample"],
+    #     "max_samples": [0.7, 0.85, None],
+    # },
+
+    # "Random Forest": {
+    #     "n_estimators": [200, 300, 500],
+    #     "max_depth": [5, 7, 10, 15],
+    #     "min_samples_split": [5, 10, 20],
+    #     "min_samples_leaf": [2, 5, 10, 15],
+    #     "max_features": ["sqrt", 0.5, 0.8],
+    #     "class_weight": [None, "balanced", "balanced_subsample"],
+    #     "max_samples": [0.7, 0.85, None],
+    # },
+
+    "Random Forest": {
+        "n_estimators": [200, 300, 500],
+        "max_depth": [5, 7, 10, 12],
+        "min_samples_split": [10, 20, 30, 40],
+        "min_samples_leaf": [5, 8, 10, 15, 20],
+        "max_features": [0.3, 0.5, 0.7],
+        "max_samples": [0.7, 0.85, None],
+        "class_weight": [None, "balanced", "balanced_subsample"],
+    },
+
+    # "HistGradientBoosting": {
+    #     "max_iter": [100, 200, 300],
+    #     "learning_rate": [0.01, 0.05, 0.1, 0.2],
+    #     "max_leaf_nodes": [15, 31, 63],
+    #     "max_depth": [3, 5, 10, None],
+    #     "min_samples_leaf": [5, 10, 20, 30],
+    #     "l2_regularization": [0, 0.1, 1.0],
+    # },
+
+    "HistGradientBoosting": {
+        "max_iter": [75, 100, 150, 200],
+        "learning_rate": [0.03, 0.05, 0.1, 0.15],
+        "max_leaf_nodes": [7, 10, 15, 20],
+        "max_depth": [2, 3, 4],
+        "min_samples_leaf": [10, 20, 30, 40],
+        "l2_regularization": [0.0, 0.1, 1.0, 5.0],
+    },
+
+
+    "K-Nearest Neighbors": {
+        "n_neighbors": [3, 5, 7, 11, 15, 21, 31],
+        "weights": ["uniform", "distance"],
+        "p": [1, 2],
+    },
+}
+
+
+
+
 # Define models hyperparameters
 MODEL_CONFIGS = {
     "Baseline (base rate)": {
@@ -178,38 +256,65 @@ MODEL_CONFIGS = {
         "params": {
             "random_state": RANDOM_SEED,
             "max_iter": 1000,
+            "solver": 'lbfgs',
+            'class_weight': None,
+            'C': 1,
         },
     },
     "Decision Tree": {
         "class": DecisionTreeClassifier,
         "params": {
             "random_state": RANDOM_SEED,
-            "max_depth": None,
+            "max_depth": 5,
+            'max_features': None,
             "min_samples_split": 2,
-            "min_samples_leaf": 1,
+            "min_samples_leaf": 5,
+            "class_weight": 'balanced',
+            'ccp_alpha': 0.0,
         },
     },
     "Random Forest": {
         "class": RandomForestClassifier,
         "params": {
             "random_state": RANDOM_SEED,
-            "n_estimators": 500,
+            "n_estimators": 200,
             "n_jobs": -1,
+            'min_samples_split': 10,
+            'min_samples_leaf': 10,
+            'max_features': 0.3,
+            'max_depth': 10,
+            'max_samples': None,
+            'class_weight': 'balanced'
         },
     },
     "HistGradientBoosting": {
         "class": HistGradientBoostingClassifier,
         "params": {
             "random_state": RANDOM_SEED,
-            "max_iter": 100,
+            "max_iter": 75,
             "learning_rate": 0.1,
+            'min_samples_leaf': 40,
+            'max_leaf_nodes': 15, 
+            'max_depth': 3,
+            'l2_regularization': 0,
         },
     },
     "K-Nearest Neighbors": {
         "class": KNeighborsClassifier,
         "params": {
-            "n_neighbors": 5,
-            "weights": "uniform",
+            "n_neighbors": 31,
+            "weights": "distance",
+            "p": 1,
         },
     },
+}
+
+
+MODEL_THRESHOLDS = {
+    "Logistic Regression": 0.44,
+    "HistGradientBoosting": 0.30,
+    "Random Forest": 0.61,
+    "Decision Tree": 0.50,
+    "K-Nearest Neighbors": 0.50,
+    "Baseline (base rate)": 0.50,
 }

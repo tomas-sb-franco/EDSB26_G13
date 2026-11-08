@@ -209,6 +209,79 @@ def modeling():
         ].to_string(index=False)
     )
 
+
+    # 8. Compare training and validation performance
+    metrics_to_compare = [
+        "accuracy",
+        "balanced_accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "pr_auc",
+        "log_loss",
+        "brier",
+        "matthews_corrcoef",
+    ]
+
+    comparison = final_results.pivot(
+        index=["model", "feature_set"],
+        columns="dataset",
+        values=metrics_to_compare,
+    )
+
+    # Flatten column names
+    comparison.columns = [
+        f"{metric}_{dataset}"
+        for metric, dataset in comparison.columns
+    ]
+
+    comparison = comparison.reset_index()
+
+    # Calculate training-validation gaps
+    for metric in metrics_to_compare:
+        comparison[f"{metric}_gap"] = (
+            comparison[f"{metric}_train"]
+            - comparison[f"{metric}_validation"]
+        )
+
+    # Sort by validation ROC-AUC
+    comparison = comparison.sort_values(
+        "roc_auc_validation",
+        ascending=False,
+    )
+
+    # Save comparison
+    comparison.to_csv(
+        REPORTS_DIR / "modeling_comparison.csv",
+        sep=";",
+        index=False,
+    )
+
+    # Display main metrics
+    columns_to_display = [
+        "model",
+        "feature_set",
+        "roc_auc_train",
+        "roc_auc_validation",
+        "roc_auc_gap",
+        "f1_train",
+        "f1_validation",
+        "f1_gap",
+        "pr_auc_train",
+        "pr_auc_validation",
+        "pr_auc_gap",
+    ]
+
+    print("\nTraining vs Validation Comparison:")
+
+    print(
+        comparison[columns_to_display]
+        .round(3)
+        .to_string(index=False)
+    )
+
+
     return final_results
 
 

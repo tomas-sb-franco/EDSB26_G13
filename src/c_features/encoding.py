@@ -66,7 +66,7 @@ def fit_encoder(
 
 
 def apply_encoder(
-    x: pd.DataFrame, encoder: OneHotEncoder, encoded_cols: list
+    x: pd.DataFrame, encoder: OneHotEncoder, encoded_cols: list, save=True
 ) -> pd.DataFrame:
     """
     Applies the fitted One-Hot Encoder to the dataset.
@@ -116,10 +116,13 @@ def apply_encoder(
         parents=True, exist_ok=True
     )  # Ensure the encoded data directory exists
 
-    x.to_csv(
-        encoded_data_path / "Telco_customer_churn_encoded.csv",
-        index=False,
-        sep=";",
-    )
+    if save:
+        ENCODED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    
+        x.to_csv(
+            encoded_data_path / "Telco_customer_churn_encoded.csv",
+            index=False,
+            sep=";",
+        )
 
     return x

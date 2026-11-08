@@ -6,7 +6,7 @@ import json
 
 from sklearn import metrics
 
-from src.config import MODEL_STATS, MODEL_CONFIGS, BEST_MODEL_DIR
+from src.config import MODEL_STATS, MODEL_CONFIGS, BEST_MODEL_DIR, MODEL_THRESHOLDS
 
 
 def train_model(
@@ -79,8 +79,10 @@ def train_model(
 
         # Predicted probabilities of the positive class
         p = model.predict_proba(x)[:, 1]
-        # Binary predictions using a default threshold of 0.5
-        flagged = p >= 0.5
+
+        # Binary predictions using the model-specific threshold
+        threshold = MODEL_THRESHOLDS.get(model_name, 0.5)
+        flagged = p >= threshold
 
         # Compute and store evaluation metrics
         results.loc[len(results)] = [

@@ -5,8 +5,9 @@ from src.config import SPLIT_DATA_DIR
 def split_data(df, target=None, random_state=42):
     """
     Split dataset into:
-    - Training+Validation set: 80%
-    - Test set: 20%
+    - Training: 70%
+    - Validation set: 15%
+    - Test set: 15%
 
     Using stratified sampling to preserve target distribution.
 
@@ -23,7 +24,7 @@ def split_data(df, target=None, random_state=42):
 
     Returns
     -------
-    x_train, x_test, y_train, y_test
+    x_train, x_validation, x_test, y_train, y_validation, y_test
     """
 
     # Define the path to the split data directory
@@ -39,66 +40,77 @@ def split_data(df, target=None, random_state=42):
     x = df.drop(columns=[target])
     y = df[target]
 
-    # 80% Train+Validation and 20% Test
-    x_train, x_test, y_train, y_test = train_test_split(
+    # First split: 70% Training / 30% Validation + Test
+    x_train, x_temp, y_train, y_temp = train_test_split(
         x,
         y,
-        test_size=0.20,
+        test_size=0.30,
         stratify=y,
         random_state=random_state,
     )
 
+    # Second split: 15% Validation / 15% Test
+    x_validation, x_test, y_validation, y_test = train_test_split(
+        x_temp,
+        y_temp,
+        test_size=0.50,
+        stratify=y_temp,
+        random_state=random_state,
+    )
+    
     # Sanity check
     print("\nDataset Split")
     print("-" * 30)
-    print(f"Train+Validation set: {len(x_train)} rows ({len(x_train)/len(df):.1%})")
-    print(f"Test set: {len(x_test)} rows ({len(x_test)/len(df):.1%})")
+
+    for name, X in [
+        ("Training", x_train),
+        ("Validation", x_validation),
+        ("Test", x_test),
+    ]:
+        print(f"{name}: {len(X)} rows ({len(X)/len(df):.1%})")
 
     print("\nTarget Distribution")
     print("-" * 30)
 
-    print(f"Train+Validation:\n{(y_train.value_counts(normalize=True) * 100).round(2)}")
-
-    print(f"\nTest:\n{(y_test.value_counts(normalize=True) * 100).round(2)}")
+    for name, target_values in [
+        ("Training", y_train),
+        ("Validation", y_validation),
+        ("Test", y_test),
+    ]:
+        print(f"\n{name}:\n{(target_values.value_counts(normalize=True) * 100).round(2)}")
 
     print("\nShapes")
     print("-" * 30)
-
-    print(f"x_train: {x_train.shape}")
-    print(f"x_test:  {x_test.shape}")
+    print(f"x_train:      {x_train.shape}")
+    print(f"x_validation: {x_validation.shape}")
+    print(f"x_test:       {x_test.shape}")
 
     # Save the split data to CSV files
     split_data_path.mkdir(
         parents=True, exist_ok=True
     )  # Ensure the split data directory exists
 
-    x_train.to_csv(
-        split_data_path / "Telco_customer_x_train.csv",
-        index=False,
-        sep=";",
-    )
+    datasets = {
+        "x_train": x_train,
+        "y_train": y_train,
+        "x_validation": x_validation,
+        "y_validation": y_validation,
+        "x_test": x_test,
+        "y_test": y_test,
+    }
 
-    x_test.to_csv(
-        split_data_path / "Telco_customer_x_test.csv",
-        index=False,
-        sep=";",
-    )
-
-    y_train.to_csv(
-        split_data_path / "Telco_customer_y_train.csv",
-        index=False,
-        sep=";",
-    )
-
-    y_test.to_csv(
-        split_data_path / "Telco_customer_y_test.csv",
-        index=False,
-        sep=";",
-    )
+    for name, data in datasets.items():
+        data.to_csv(
+            SPLIT_DATA_DIR / f"Telco_customer_{name}.csv",
+            index=False,
+            sep=";",
+        )
 
     return (
         x_train,
         y_train,
+        x_validation,
+        y_validation,  
         x_test,
         y_test,
     )

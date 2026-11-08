@@ -67,7 +67,7 @@ def fit_scaler(x: pd.DataFrame, scaler_type: str = SCALER_TYPE) -> tuple:
     )
 
 
-def apply_scaler(x: pd.DataFrame, scaler, scaled_cols: list) -> pd.DataFrame:
+def apply_scaler(x: pd.DataFrame, scaler, scaled_cols: list, save=True) -> pd.DataFrame:
     """
     Applies the fitted scaler to the dataset.
 
@@ -98,14 +98,15 @@ def apply_scaler(x: pd.DataFrame, scaler, scaled_cols: list) -> pd.DataFrame:
     x[scaled_cols] = scaler.transform(x[scaled_cols])
 
     # Save the scaled DataFrame to a CSV file
-    scaled_data_path.mkdir(
-        parents=True, exist_ok=True
-    )  # Ensure the scaled data directory exists
+    if save:
+        scaled_data_path.mkdir(
+            parents=True, exist_ok=True
+        )  # Ensure the scaled data directory exists
 
-    x.to_csv(
-        scaled_data_path / "Telco_customer_churn_scaled.csv",
-        index=False,
-        sep=";",
-    )
+        x.to_csv(
+            scaled_data_path / "Telco_customer_churn_scaled.csv",
+            index=False,
+            sep=";",
+        )
 
     return x

@@ -86,7 +86,7 @@ def fit_skewness(
     return transformers
 
 
-def apply_skewness(x, transformers):
+def apply_skewness(x, transformers, save=True):
     """
     Applies previously fitted Yeo-Johnson transformers.
 
@@ -113,14 +113,16 @@ def apply_skewness(x, transformers):
             x[[col]] = pt.transform(x[[col]])
 
     # Save the Power Transformed DataFrame to a CSV file
-    pwtransf_data_path.mkdir(
-        parents=True, exist_ok=True
-    )  # Ensure the power transformed data directory exists
+    
+    if save:
+        pwtransf_data_path.mkdir(
+            parents=True, exist_ok=True
+        )  # Ensure the power transformed data directory exists
 
-    x.to_csv(
-        pwtransf_data_path / "Telco_customer_churn_power_transformed.csv",
-        index=False,
-        sep=";",
-    )
+        x.to_csv(
+            pwtransf_data_path / "Telco_customer_churn_power_transformed.csv",
+            index=False,
+            sep=";",
+        )
 
     return x
