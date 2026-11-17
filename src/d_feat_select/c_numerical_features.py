@@ -74,3 +74,49 @@ def select_features_dt(X_train, y_train, random_state=42):
     ].index.tolist()
 
     return dt_selected
+
+# Logistic Regression with L1 regularization - Binary Features
+
+def select_features_logistic_l1(
+    X_train,
+    y_train,
+    binary_features,
+    C=0.1,
+    threshold=1e-6,
+    random_state=42
+):
+
+    # Select only binary features available in the dataset
+    binary_cols = [
+        col for col in binary_features
+        if col in X_train.columns
+    ]
+
+    if not binary_cols:
+        return []
+
+    X_train_binary = X_train[binary_cols].copy()
+
+    # Logistic Regression with L1 regularization
+    logistic_l1 = LogisticRegression(
+        penalty="l1",
+        solver="liblinear",
+        C=C,
+        max_iter=10000,
+        random_state=random_state
+    )
+
+    logistic_l1.fit(X_train_binary, y_train)
+
+    # Extract coefficients
+    l1_coef = pd.Series(
+        logistic_l1.coef_[0],
+        index=X_train_binary.columns
+    )
+
+    # Select features with non-zero coefficients
+    l1_selected = l1_coef[
+        l1_coef.abs() > threshold
+    ].index.tolist()
+
+    return l1_selected

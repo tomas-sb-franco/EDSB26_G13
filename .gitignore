@@ -7,6 +7,30 @@ data/
 # generated reports
 reports/
 
+
+# notebooks to check things
+notebooks/
+
+
+# ==========================================
+# DEPLOYMENT
+# ==========================================
+
+# Exported trained models
+deployment/models/*.joblib
+deployment/models/*.pkl
+
+# Generated model metadata
+deployment/models/*.json
+
+# Python cache
+deployment/__pycache__/
+deployment/**/*.pyc
+
+# Local temporary files
+deployment/*.log
+deployment/.gradio/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

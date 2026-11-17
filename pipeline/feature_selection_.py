@@ -27,6 +27,7 @@ from src.d_feat_select.c_numerical_features import (
     select_features_rfe,
     select_features_lasso,
     select_features_dt,
+    select_features_logistic_l1,
 )
 
 # Feature transformation functions
@@ -57,7 +58,7 @@ evaluates whether each categorical feature has a statistically significant
 relationship with the target feature. Variables that are not consistently
 relevant across the folds are removed.
 
-For numerical features, we follow a two-step methodology:
+For numerical and binary features, we follow a two-step methodology:
 
     First, as a correlation filter method, we apply **Spearman correlation**.
     We group features that have an absolute correlation above 0.8 with other 
@@ -67,18 +68,32 @@ For numerical features, we follow a two-step methodology:
     features.
 
     Second, after reducing the number of correlated features, we apply three 
-    feature selection methods in each fold: **Decision Tree**,
-     **Recursive Feature Elimination (RFE)**, and **Lasso**.
+    feature selection methods in each fold: 
 
-    **RFE** wrapper method than recursively removes the least important features
+    - Non-binary numerical features:
+          **Recursive Feature Elimination (RFE)**, **Lasso**, and
+          **Decision Tree**.
+
+        - Binary features:
+          **Recursive Feature Elimination (RFE)**,
+          **Logistic Regression with L1 regularization**, and
+          **Decision Tree**.
+
+    **RFE**is a wrapper method than recursively removes the least important features
      and keeps the strongest predictors.
 
-    **Decision Tree** embedded method than measures feature importance based on 
+    **Decision Tree** is an embedded method than measures feature importance based on 
     how much each feature contributes to reducing impurity in the tree.
 
-    **Lasso** embedded method than uses regularization to shrink less relevant 
+    **Lasso** is anembedded method than uses regularization to shrink less relevant 
     coefficients towards zero. Variables with coefficients close to zero are 
-    considered less useful.
+    considered less useful. It is applied to non-binary
+    numerical features.
+
+    **Logistic Regression with L1 regularization** is an embedded method
+    applied to binary features. L1 regularization encourages sparse
+    coefficients, allowing less relevant features to receive coefficients
+    equal or close to zero.
 
 FINAL DECISION CRITERIA
 ===========================================
@@ -111,6 +126,10 @@ Step 2 - Feature Selection Methods
     Lasso:
         Selected if absolute coefficient > 0.001.
 
+    Logistic Regression L1 (binary features):
+        Selected if absolute coefficient > 0.000001.
+        Regularization parameter: C = 0.1.
+
     Decision Tree:
         Selected if feature importance > 0.
 
@@ -119,19 +138,26 @@ Step 2 - Feature Selection Methods
         - Power Transformation (Yeo-Johnson)
         - Scaling
 
-    Decision Tree uses untransformed data.
-
+    Logistic Regression L1 and Decision Tree use original data,
+    without these transformations.
 
 3. FINAL NUMERICAL FEATURE DECISION
 -----------------------------------
 A feature is considered selected by a method if it is selected
 in at least 3 out of 5 folds.
 
+    Non-binary numerical features:
+        RFE + Lasso + Decision Tree
+
+    Binary features:
+        RFE + Logistic Regression L1 + Decision Tree
+
     Selected by 3 methods      -> KEEP
     Selected by 2 methods      -> TRY WITH AND WITHOUT
     Selected by 0 or 1 methods -> REMOVE
-
+    
 """
+
 
 
 def fit_feature_selection(X, y):
@@ -202,6 +228,12 @@ def fit_feature_selection(X, y):
     lasso_counts = {var: 0 for var in numerical_features}
     dt_counts = {var: 0 for var in numerical_features}
 
+    # NEW: Logistic L1 counts for binary variables only
+    logistic_l1_counts = {
+        var: 0 for var in numerical_features
+        if var in binary_features
+    }
+
     for fold, (train_index, val_index) in enumerate(
         skf.split(X_reduced, y),
         start=1
@@ -212,7 +244,7 @@ def fit_feature_selection(X, y):
         X_train = X_reduced.iloc[train_index].copy()
         y_train = y.iloc[train_index].copy()
 
-        # Numerical features only
+        # Numerical and binary features
         X_train_num = X_train.drop(
             columns=categorical_features,
             errors="ignore"
@@ -242,7 +274,6 @@ def fit_feature_selection(X, y):
         X_train_transformed = apply_skewness(
             X_train_transformed,
             skew_params
-            # save=False
         )
 
         #########################################
@@ -258,7 +289,6 @@ def fit_feature_selection(X, y):
             X_train_transformed,
             scaler,
             scaled_cols
-            # save=False
         )
 
         #########################################
@@ -274,7 +304,7 @@ def fit_feature_selection(X, y):
 
         #########################################
         # STEP 4.5 - LASSO
-        # TRANSFORMED DATA
+        # TRANSFORMED DATA - EXCLUDES BINARY
         #########################################
 
         lasso_selected = select_features_lasso(
@@ -296,7 +326,21 @@ def fit_feature_selection(X, y):
         )
 
         #########################################
-        # STEP 4.7 - COUNT SELECTED FEATURES
+        # STEP 4.7 - LOGISTIC REGRESSION L1
+        # BINARY FEATURES ONLY - ORIGINAL DATA
+        #########################################
+
+        logistic_l1_selected = select_features_logistic_l1(
+            X_train_num,
+            y_train,
+            binary_features=binary_features,
+            C=0.1,
+            threshold=1e-6,
+            random_state=RANDOM_SEED
+        )
+
+        #########################################
+        # STEP 4.8 - COUNT SELECTED FEATURES
         #########################################
 
         for var in rfe_selected:
@@ -307,6 +351,9 @@ def fit_feature_selection(X, y):
 
         for var in dt_selected:
             dt_counts[var] += 1
+
+        for var in logistic_l1_selected:
+            logistic_l1_counts[var] += 1
 
     #########################################
     # STEP 5 - BUILD FINAL SELECTION MATRIX
@@ -320,6 +367,7 @@ def fit_feature_selection(X, y):
         rfe_value = rfe_counts.get(var, "")
         lasso_value = lasso_counts.get(var, "")
         dt_value = dt_counts.get(var, "")
+        logistic_l1_value = logistic_l1_counts.get(var, "")
 
         note = notes.get(var, "---")
 
@@ -336,13 +384,27 @@ def fit_feature_selection(X, y):
 
         else:
 
-            model_votes = sum(
-                value != "" and value >= min_votes
-                for value in (
+            # Binary variables:
+            # RFE + Logistic L1 + Decision Tree
+            if var in binary_features:
+                method_values = (
+                    rfe_value,
+                    logistic_l1_value,
+                    dt_value
+                )
+
+            # Other numerical variables:
+            # RFE + Lasso + Decision Tree
+            else:
+                method_values = (
                     rfe_value,
                     lasso_value,
                     dt_value
                 )
+
+            model_votes = sum(
+                value != "" and value >= min_votes
+                for value in method_values
             )
 
             if model_votes == 3:
@@ -359,6 +421,7 @@ def fit_feature_selection(X, y):
             "Chi-Square": chi_value,
             "RFE": rfe_value,
             "Lasso": lasso_value,
+            "Logistic L1": logistic_l1_value,
             "DT": dt_value,
             "What to do?": decision,
             "Notes": note
@@ -382,6 +445,7 @@ def fit_feature_selection(X, y):
     ].tolist()
 
     return final_matrix, keep_vars, maybe_vars, drop_vars
+
 
 
 def feature_selection():

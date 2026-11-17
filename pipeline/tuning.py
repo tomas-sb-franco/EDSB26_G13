@@ -4,19 +4,197 @@
 HYPERPARAMETER TUNING
 =====================
 
-Dataset: Training (70%) only
-Cross-validation: 5-fold Stratified CV
-Scoring: ROC-AUC and F1
+This module performs hyperparameter optimization for customer
+churn prediction models using RandomizedSearchCV.
 
-Feature sets:
-    KEEP_ONLY
-    KEEP_AND_MAYBE
+The objective is to identify model configurations that provide
+good predictive performance and generalize well to unseen data.
 
-The validation (15%) and test (15%) datasets are not used.
 
-Note:
-Feature selection was previously performed on the full
-training set, so internal CV scores may be optimistic.
+1. DATA SPLIT
+-------------
+The dataset is divided into:
+
+    Training:   70%
+    Validation: 15%
+    Test:       15%
+
+Hyperparameter tuning uses only the training dataset (70%).
+
+The validation and test datasets are not loaded or used in
+this module.
+
+
+2. FEATURE SETS
+---------------
+Three feature sets are evaluated:
+
+    ALL_FEATURES:
+        All available predictors.
+
+    KEEP_ONLY:
+        Features classified as KEEP during feature selection.
+
+    KEEP_AND_MAYBE:
+        Features classified as KEEP or TRY WITH AND WITHOUT.
+
+Feature selection results are loaded from:
+
+    data/c_numerical_features/feature_selection_summary.csv
+
+Each model is tuned separately for each feature set.
+
+
+3. MODELS AND HYPERPARAMETER SEARCH SPACES
+-----------------------------------------
+The models selected for tuning are defined in:
+
+    MODELS_TO_TUNE (src.config)
+
+Model classes and default hyperparameters are
+obtained from:
+
+    MODEL_CONFIGS (src.config)
+
+The hyperparameter search spaces are defined in:
+
+    MODEL_PARAM_GRIDS (src.config)
+
+Each model is initialized using its configured parameters.
+RandomizedSearchCV then overrides the hyperparameters
+included in the search space.
+
+
+4. MODEL-SPECIFIC PREPROCESSING
+------------------------------
+Preprocessing is determined by:
+
+MODEL_PREPROCESSING (src.config)
+
+Three preprocessing modes are supported:
+
+    FULL:
+        - Outlier treatment using IQR-based bounds
+        - Power transformation using Yeo-Johnson
+        - Categorical encoding
+        - Feature scaling
+
+    ENCODING:
+        - Categorical encoding only
+
+    NONE:
+        - No preprocessing
+
+5. CROSS-VALIDATION
+-------------------
+Hyperparameter tuning uses stratified cross-validation
+defined by:
+
+    skf (src.config)
+
+
+6. RANDOMIZED HYPERPARAMETER SEARCH
+-----------------------------------
+Hyperparameter optimization uses RandomizedSearchCV.
+
+The number of sampled configurations is controlled by:
+
+    n_iter (default: 60)
+
+
+7. OPTIMIZATION METRICS
+-----------------------
+Two scoring metrics are evaluated:
+
+    ROC-AUC:
+        Measures the ability of the model to distinguish
+        between churn and non-churn customers across
+        classification thresholds.
+
+    F1-score:
+        Harmonic mean of precision and recall, calculated
+        using the estimator's default prediction rule.
+
+For each model and feature set, the procedure identifies:
+
+    - The configuration with the highest mean CV ROC-AUC.
+    - The configuration with the highest mean CV F1-score.
+
+These configurations may have different hyperparameters.
+
+
+8. CROSS-VALIDATION RESULTS
+---------------------------
+For each tested hyperparameter configuration, the
+following information is collected:
+
+    - Model name
+    - Feature set
+    - Hyperparameter values
+    - Mean CV ROC-AUC
+    - Standard deviation of CV ROC-AUC
+    - ROC-AUC ranking
+    - Mean CV F1-score
+    - Standard deviation of CV F1-score
+    - F1-score ranking
+
+All tested configurations are saved to:
+
+    reports/tuning/tuning_all_cv_results.csv
+
+This allows detailed comparison of hyperparameter
+configurations and their cross-validation performance.
+
+
+9. BEST HYPERPARAMETER CONFIGURATIONS
+------------------------------------
+For each model, feature set and optimization metric,
+the procedure stores:
+
+    - Model name
+    - Feature set
+    - Number of selected features
+    - Optimization metric (ROC-AUC or F1)
+    - Mean and standard deviation of CV ROC-AUC
+    - Mean and standard deviation of CV F1-score
+    - Best hyperparameters
+
+The summary is saved to:
+
+    reports/tuning/tuning_best_results.csv
+
+Each best configuration is also exported to an
+individual JSON file saved to:
+
+    reports/tuning/
+
+    
+10. RELATIONSHIP WITH MODEL TRAINING
+------------------------------------
+This module identifies suitable hyperparameter
+configurations but does not update MODEL_CONFIGS
+automatically.
+
+Selected hyperparameters must be incorporated into
+the model configuration before running the
+modeling pipeline.
+
+
+11. IMPORTANT METHODOLOGICAL CONSIDERATIONS
+-------------------------------------------
+Feature selection is performed before this module,
+using the same training dataset. This may introduce optimistic bias into internal
+cross-validation scores because the selected features
+were determined using information from the same
+training observations.
+
+This module does not:
+
+    - Perform feature selection within each tuning fold.
+    - Use the hold-out validation dataset.
+    - Evaluate models on the test dataset.
+    - Automatically update MODEL_CONFIGS.
+    - Export trained models for deployment.
 """
 
 from pathlib import Path
@@ -39,9 +217,10 @@ from src.config import (
     SPLIT_DATA_DIR,
     NUMERICAL_FEATURES_DIR,
     REPORTS_DIR,
-    MODELS_SELECTED,
+    MODEL_PREPROCESSING,
     MODEL_CONFIGS,
     MODEL_PARAM_GRIDS,
+    MODELS_TO_TUNE,
     RANDOM_SEED,
     skf,
 )
@@ -50,17 +229,6 @@ from src.c_features.outliers import fit_outliers, apply_outliers
 from src.c_features.power_transformer import fit_skewness, apply_skewness
 from src.c_features.encoding import fit_encoder, apply_encoder
 from src.c_features.scaling import fit_scaler, apply_scaler
-
-
-# Preprocessing required by each model
-MODEL_PREPROCESSING = {
-    "Baseline (base rate)": "none",
-    "Logistic Regression": "full",
-    "Decision Tree": "encoding",
-    "Random Forest": "encoding",
-    "HistGradientBoosting": "encoding",
-    "K-Nearest Neighbors": "full",
-}
 
 
 class ModelPreprocessor(BaseEstimator, TransformerMixin):
@@ -188,6 +356,7 @@ def tuning(n_iter=60):
     ].tolist()
 
     feature_sets = {
+        "ALL_FEATURES": x_train.columns.tolist(),
         "KEEP_ONLY": keep_vars,
         "KEEP_AND_MAYBE": keep_vars + maybe_vars,
     }
@@ -205,6 +374,7 @@ def tuning(n_iter=60):
     all_results = []
     all_cv_results = []
 
+
     # 5. Iterate over feature sets
     for feature_set, features in feature_sets.items():
 
@@ -214,7 +384,7 @@ def tuning(n_iter=60):
         X = x_train[features].copy()
 
         # 6. Iterate over models
-        for model_name in MODELS_SELECTED:
+        for model_name in MODELS_TO_TUNE:
 
             if model_name not in MODEL_PARAM_GRIDS:
                 continue

@@ -9,6 +9,9 @@ from sklearn.ensemble import (
     HistGradientBoostingClassifier,
 )
 from sklearn.neighbors import KNeighborsClassifier
+from xgboost import XGBClassifier
+from catboost import CatBoostClassifier
+from lightgbm import LGBMClassifier
 
 # Define the base directory and repository root
 SRC_DIR = Path(__file__).resolve().parent
@@ -113,10 +116,24 @@ INTEGER_COLUMNS = [
     "Months Until Expiry",  # Feature engineered from Contract and Tenure in Months columns
 ]
 
+# d_feat_select
+
 # Types of data columns for feature slection
 categorical_features = NOMINAL_COLUMNS + ORDINAL_COLUMNS
 
 binary_features = BINARY_COLUMNS
+
+# We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational
+# efficiency and the reliability of the performance estimates.
+# A fixed random seed is used to ensure reproducibility by keeping the data splits consistent across all experiments.
+
+RANDOM_SEED = 42
+FAST_MODE = False
+
+skf = StratifiedKFold(n_splits=5, random_state=RANDOM_SEED, shuffle=True)   # tirar isto daqui e meter onde é utilziado (mfeature selection e tuning?)
+
+# e_models
+
 
 # Define statistical fields for model evaluation
 MODEL_STATS = [
@@ -136,15 +153,7 @@ MODEL_STATS = [
     "note",
 ]
 
-
-# We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational efficiency and the reliability of the performance estimates.
-# A fixed random seed is used to ensure reproducibility by keeping the data splits consistent across all experiments.
-
-RANDOM_SEED = 42
-FAST_MODE = False
-
-skf = StratifiedKFold(n_splits=5, random_state=RANDOM_SEED, shuffle=True)
-
+#
 
 # Selected models for training and evaluation
 MODELS_SELECTED = [
@@ -154,6 +163,9 @@ MODELS_SELECTED = [
     "Random Forest",
     "HistGradientBoosting",
     "K-Nearest Neighbors",
+    "XGBoost", # acrescentado posteriormente
+    "CatBoost", # acrescentado posteriormente
+    "LightGBM", # acrescentado posteriormente
 ]
 
 MODEL_PREPROCESSING = {
@@ -163,7 +175,12 @@ MODEL_PREPROCESSING = {
     "Random Forest": "encoding",
     "HistGradientBoosting": "encoding",
     "K-Nearest Neighbors": "full",
+    "XGBoost": "encoding",  # acrescentado posteriormente
+    "CatBoost": "encoding", # acrescentado posteriormente
+    "LightGBM": "encoding", # acrescentado posteriormente
 }
+
+#tuning
 
 # define parameters for tuning
 
@@ -175,6 +192,7 @@ MODEL_PARAM_GRIDS = {
     "l1_ratio": [0.0, 0.5, 1.0],
 },
 
+
     "Decision Tree": {
         "max_depth": [3, 5, 10, 15, 20, None],
         "min_samples_split": [2, 5, 10, 20],
@@ -183,26 +201,6 @@ MODEL_PARAM_GRIDS = {
         "class_weight": [None, "balanced"],
         "ccp_alpha": [0.0, 0.001, 0.01],
     },
-
-    # "Random Forest": {
-    #     "n_estimators": [100, 200, 300, 500],
-    #     "max_depth": [5, 10, 20, None],
-    #     "min_samples_split": [2, 5, 10],
-    #     "min_samples_leaf": [1, 2, 5],
-    #     "max_features": ["sqrt", "log2", None],
-    #     "class_weight": [None, "balanced", "balanced_subsample"],
-    #     "max_samples": [0.7, 0.85, None],
-    # },
-
-    # "Random Forest": {
-    #     "n_estimators": [200, 300, 500],
-    #     "max_depth": [5, 7, 10, 15],
-    #     "min_samples_split": [5, 10, 20],
-    #     "min_samples_leaf": [2, 5, 10, 15],
-    #     "max_features": ["sqrt", 0.5, 0.8],
-    #     "class_weight": [None, "balanced", "balanced_subsample"],
-    #     "max_samples": [0.7, 0.85, None],
-    # },
 
     "Random Forest": {
         "n_estimators": [200, 300, 500],
@@ -213,15 +211,6 @@ MODEL_PARAM_GRIDS = {
         "max_samples": [0.7, 0.85, None],
         "class_weight": [None, "balanced", "balanced_subsample"],
     },
-
-    # "HistGradientBoosting": {
-    #     "max_iter": [100, 200, 300],
-    #     "learning_rate": [0.01, 0.05, 0.1, 0.2],
-    #     "max_leaf_nodes": [15, 31, 63],
-    #     "max_depth": [3, 5, 10, None],
-    #     "min_samples_leaf": [5, 10, 20, 30],
-    #     "l2_regularization": [0, 0.1, 1.0],
-    # },
 
     "HistGradientBoosting": {
         "max_iter": [75, 100, 150, 200],
@@ -238,12 +227,89 @@ MODEL_PARAM_GRIDS = {
         "weights": ["uniform", "distance"],
         "p": [1, 2],
     },
+
+    # "XGBoost": {
+    # "n_estimators": [100, 200, 300, 400, 600],
+    # "max_depth": [2, 3, 4, 5],
+    # "learning_rate": [0.01, 0.03, 0.05, 0.1],
+    # "min_child_weight": [3, 5, 10, 15],
+    # "gamma": [0, 0.1, 0.3, 0.5],
+    # "subsample": [0.7, 0.8, 0.9, 1.0],
+    # "colsample_bytree": [0.7, 0.8, 0.9, 1.0],
+    # "reg_alpha": [0, 0.1, 0.5, 1],
+    # "reg_lambda": [1, 3, 5, 10],
+    # },
+
+    # "CatBoost": {
+    # "iterations": [150, 250, 350, 500, 700],
+    # "depth": [3, 4, 5, 6],
+    # "learning_rate": [0.01, 0.03, 0.05, 0.1],
+    # "l2_leaf_reg": [3, 5, 8, 12, 20],
+    # "random_strength": [0, 0.5, 1, 2, 5],
+    # "rsm": [0.7, 0.8, 0.9, 1.0],
+    # },
+
+    # "LightGBM": {
+    # "n_estimators": [100, 200, 300, 400, 600],
+    # "max_depth": [2, 3, 4, 5, 6],
+    # "num_leaves": [7, 15, 31],
+    # "learning_rate": [0.01, 0.03, 0.05, 0.1],
+    # "min_child_samples": [20, 40, 60, 80, 100],
+    # "min_split_gain": [0, 0.1, 0.3, 0.5],
+    # "subsample": [0.7, 0.8, 0.9, 1.0],
+    # "colsample_bytree": [0.7, 0.8, 0.9, 1.0],
+    # "reg_alpha": [0, 0.1, 0.5, 1],
+    # "reg_lambda": [1, 3, 5, 10],
+    # }
+
+"XGBoost": {
+    "n_estimators": [150, 250, 400, 600, 800],
+    "max_depth": [2, 3, 4, 5],
+    "learning_rate": [0.01, 0.03, 0.05, 0.1],
+    "min_child_weight": [3, 5, 7, 10, 15],
+    "gamma": [0, 0.5, 1, 2, 3],
+    "subsample": [0.6, 0.7, 0.8, 0.9, 1.0],
+    "colsample_bytree": [0.6, 0.7, 0.8, 0.9, 1.0],
+    "reg_alpha": [0, 0.5, 1, 2, 5],
+    "reg_lambda": [3, 5, 10, 15, 20],
+},
+
+"CatBoost": {
+    "iterations": [200, 350, 500, 700, 900],
+    "depth": [3, 4, 5, 6],
+    "learning_rate": [0.01, 0.02, 0.03, 0.05],
+    "l2_leaf_reg": [5, 10, 15, 20, 30],
+    "random_strength": [1, 2, 3, 5, 10],
+    "rsm": [0.6, 0.7, 0.8, 0.9, 1.0],
+},
+
+"LightGBM": {
+    "n_estimators": [100, 150, 200, 300, 400],
+    "max_depth": [3, 4, 5, 6],
+    "num_leaves": [5, 7, 10, 15],
+    "learning_rate": [0.01, 0.03, 0.05, 0.1],
+    "min_child_samples": [30, 40, 60, 80, 100],
+    "min_split_gain": [0, 0.1, 0.3, 0.5, 1],
+    "subsample": [0.7, 0.8, 0.9, 1.0],
+    "colsample_bytree": [0.6, 0.7, 0.8, 0.9, 1.0],
+    "reg_alpha": [0, 0.1, 0.5, 1, 3],
+    "reg_lambda": [1, 3, 5, 10, 15],
+},
+
 }
 
 
+MODELS_TO_TUNE = [
+    "XGBoost",
+    "CatBoost",
+    "LightGBM",
+]
 
+# modeling
 
 # Define models hyperparameters
+
+
 MODEL_CONFIGS = {
     "Baseline (base rate)": {
         "class": DummyClassifier,
@@ -261,6 +327,18 @@ MODEL_CONFIGS = {
             'C': 1,
         },
     },
+
+# Parametros Rosa
+
+    # "Logistic Regression": {
+    #     "class": LogisticRegression,
+    #     "params": {
+    #         "random_state": RANDOM_SEED,
+    #         "max_iter": 1000,
+    #     },
+    # },
+
+
     "Decision Tree": {
         "class": DecisionTreeClassifier,
         "params": {
@@ -287,6 +365,19 @@ MODEL_CONFIGS = {
             'class_weight': 'balanced'
         },
     },
+
+    # Parametros Rosa
+
+    # "Random Forest": {
+    #     "class": RandomForestClassifier,
+    #     "params": {
+    #         "random_state": RANDOM_SEED,
+    #         "n_estimators": 500,
+    #         "n_jobs": -1,
+    #     },
+    # },
+
+
     "HistGradientBoosting": {
         "class": HistGradientBoostingClassifier,
         "params": {
@@ -299,6 +390,17 @@ MODEL_CONFIGS = {
             'l2_regularization': 0,
         },
     },
+
+    # Parametros Rosa
+    # "HistGradientBoosting": {
+    #         "class": HistGradientBoostingClassifier,
+    #         "params": {
+    #             "random_state": RANDOM_SEED,
+    #             "max_iter": 100,
+    #             "learning_rate": 0.1,
+    #         },
+    #     },
+
     "K-Nearest Neighbors": {
         "class": KNeighborsClassifier,
         "params": {
@@ -307,8 +409,65 @@ MODEL_CONFIGS = {
             "p": 1,
         },
     },
+    # acrescentados posteriormente
+    "XGBoost": {
+        "class": XGBClassifier,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "n_estimators": 150,
+            "max_depth": 3,
+            "learning_rate": 0.05,
+            "subsample": 0.9,
+            "colsample_bytree": 0.8,
+            "min_child_weight": 3,
+            "reg_lambda": 3,
+            "reg_alpha": 1,
+            "eval_metric": "logloss",
+            "n_jobs": -1,
+            "gamma": 0,
+        },
+    },
+
+    "CatBoost": {
+        "class": CatBoostClassifier,
+        "params": {
+            "random_seed": RANDOM_SEED,
+            "iterations": 200,
+            "depth": 5,
+            "learning_rate": 0.03,
+            "l2_leaf_reg": 5,
+            "loss_function": "Logloss",
+            "verbose": False,
+            "thread_count": -1,
+            "rsm": 0.7,
+            'random_strength': 1
+        },
+    },
+
+    "LightGBM": {
+        "class": LGBMClassifier,
+        "params": {
+            "random_state": RANDOM_SEED,
+            "n_estimators": 100,
+            "max_depth": 3,
+            "num_leaves": 7,
+            "learning_rate": 0.1,
+            "min_child_samples": 100,
+            'min_split_gain': 1,
+            "subsample": 1.0,
+            "subsample_freq": 1,
+            "colsample_bytree": 0.6,
+            "reg_lambda": 1,
+            'reg_alpha': 0.5,
+            "verbosity": -1,
+            "n_jobs": -1,
+        },
+    },
+
 }
 
+
+# After model_evaluation
 
 MODEL_THRESHOLDS = {
     "Logistic Regression": 0.44,
@@ -317,4 +476,12 @@ MODEL_THRESHOLDS = {
     "Decision Tree": 0.50,
     "K-Nearest Neighbors": 0.50,
     "Baseline (base rate)": 0.50,
+    "XGBoost": 0.50,
+    "CatBoost": 0.50,
+    "LightGBM": 0.50,
 }
+
+
+
+# Models to analyse with Permutation Importance and SHAP
+MODELS_TO_EXPLAIN = MODELS_SELECTED.copy()

@@ -139,6 +139,7 @@ def train_model(
             "date": now,
             "feature_set": feature_set,
             "features": x_train.columns.tolist(),
+            "threshold": threshold,
             "metric": "roc_auc",
             "roc_auc": current_score,
             "validation_metrics": {

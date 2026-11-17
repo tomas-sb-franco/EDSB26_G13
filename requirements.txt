@@ -9,3 +9,8 @@ ipykernel
 jupytext 
 black
 pathlib
+xgboost
+lightgbm
+catboost
+shap
+gradio
