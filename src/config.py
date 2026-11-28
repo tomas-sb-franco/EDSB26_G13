@@ -440,7 +440,8 @@ MODEL_CONFIGS = {
             "verbose": False,
             "thread_count": -1,
             "rsm": 0.7,
-            'random_strength': 1
+            'random_strength': 1,
+            "allow_writing_files": False,
         },
     },
 
