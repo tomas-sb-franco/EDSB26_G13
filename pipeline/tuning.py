@@ -19,9 +19,10 @@ The dataset is divided into:
     Validation: 15%
     Test:       15%
 
-Hyperparameter tuning uses only the training dataset (70%).
+Each hyperparameter configuration is fitted on the training dataset (70%)
+and evaluated on the validation dataset (15%).
 
-The validation and test datasets are not loaded or used in
+Test dataset is not loaded or used in
 this module.
 
 
@@ -85,12 +86,20 @@ Three preprocessing modes are supported:
     NONE:
         - No preprocessing
 
-5. CROSS-VALIDATION
--------------------
-Hyperparameter tuning uses stratified cross-validation
-defined by:
+5. HOLD-OUT VALIDATION
+----------------------
+Hyperparameter tuning uses a hold-out validation
+approach implemented through PredefinedSplit.
 
-    skf (src.config)
+Each hyperparameter configuration is trained on the
+training dataset (70%) and evaluated on the
+validation dataset (15%).
+
+No k-fold cross-validation is performed.
+
+RandomizedSearchCV uses refit=False to prevent
+automatic retraining on the combined training and
+validation datasets after hyperparameter selection.
 
 
 6. RANDOMIZED HYPERPARAMETER SEARCH
@@ -113,37 +122,49 @@ Two scoring metrics are evaluated:
 
     F1-score:
         Harmonic mean of precision and recall, calculated
-        using the estimator's default prediction rule.
+        using the estimator's default prediction rule
+        (typically a classification threshold of 0.5).
 
 For each model and feature set, the procedure identifies:
 
-    - The configuration with the highest mean CV ROC-AUC.
-    - The configuration with the highest mean CV F1-score.
+    - The configuration with the highest validation ROC-AUC.
+    - The configuration with the highest validation F1-score.
 
 These configurations may have different hyperparameters.
 
+Model-specific classification thresholds defined in
+MODEL_THRESHOLDS (src.config) are not used during
+hyperparameter tuning.
 
-8. CROSS-VALIDATION RESULTS
----------------------------
+
+8. TUNING RESULTS
+-----------------
 For each tested hyperparameter configuration, the
 following information is collected:
 
     - Model name
     - Feature set
+    - Number of selected features
     - Hyperparameter values
-    - Mean CV ROC-AUC
-    - Standard deviation of CV ROC-AUC
-    - ROC-AUC ranking
-    - Mean CV F1-score
-    - Standard deviation of CV F1-score
-    - F1-score ranking
+    - Training ROC-AUC
+    - Validation ROC-AUC
+    - Validation ROC-AUC ranking
+    - Train-validation ROC-AUC gap
+    - Training F1-score
+    - Validation F1-score
+    - Validation F1-score ranking
+    - Train-validation F1-score gap
+
+Performance gaps are calculated as:
+
+    Gap = Training score - Validation score
+
+These gaps help identify potential overfitting during
+hyperparameter optimization.
 
 All tested configurations are saved to:
 
-    reports/tuning/tuning_all_cv_results.csv
-
-This allows detailed comparison of hyperparameter
-configurations and their cross-validation performance.
+    reports/tuning_holdout/tuning_all_holdout_results.csv
 
 
 9. BEST HYPERPARAMETER CONFIGURATIONS
@@ -155,13 +176,17 @@ the procedure stores:
     - Feature set
     - Number of selected features
     - Optimization metric (ROC-AUC or F1)
-    - Mean and standard deviation of CV ROC-AUC
-    - Mean and standard deviation of CV F1-score
+    - Training ROC-AUC
+    - Validation ROC-AUC
+    - Train-validation ROC-AUC gap
+    - Training F1-score
+    - Validation F1-score
+    - Train-validation F1-score gap
     - Best hyperparameters
 
 The summary is saved to:
 
-    reports/tuning/tuning_best_results.csv
+    reports/tuning_holdout/tuning_best_results.csv
 
 Each best configuration is also exported to an
 individual JSON file saved to:
@@ -181,17 +206,9 @@ modeling pipeline.
 
 
 11. IMPORTANT METHODOLOGICAL CONSIDERATIONS
--------------------------------------------
-Feature selection is performed before this module,
-using the same training dataset. This may introduce optimistic bias into internal
-cross-validation scores because the selected features
-were determined using information from the same
-training observations.
 
 This module does not:
 
-    - Perform feature selection within each tuning fold.
-    - Use the hold-out validation dataset.
     - Evaluate models on the test dataset.
     - Automatically update MODEL_CONFIGS.
     - Export trained models for deployment.
@@ -206,7 +223,7 @@ import pandas as pd
 
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
-from sklearn.model_selection import RandomizedSearchCV, ParameterGrid
+from sklearn.model_selection import RandomizedSearchCV, ParameterGrid, PredefinedSplit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -222,7 +239,6 @@ from src.config import (
     MODEL_PARAM_GRIDS,
     MODELS_TO_TUNE,
     RANDOM_SEED,
-    skf,
 )
 
 from src.c_features.outliers import fit_outliers, apply_outliers
@@ -319,16 +335,23 @@ class ModelPreprocessor(BaseEstimator, TransformerMixin):
 
 def tuning(n_iter=60):
     """
-    Tune hyperparameters using training data only.
+    Tune model hyperparameters using hold-out validation.
+
+    Training dataset:   70%
+    Validation dataset: 15%
+    Test dataset:       15% (not used)
+
+    Each hyperparameter configuration is fitted on the
+    training dataset and evaluated on the validation dataset.
 
     Returns
     -------
     pd.DataFrame
-        Best cross-validation results for each model,
+        Best hold-out validation results for each model,
         feature set and optimization metric.
     """
 
-    # 1. Load training data
+    # 1. Load training and validation data
     x_train = pd.read_csv(
         SPLIT_DATA_DIR / "Telco_customer_x_train.csv",
         sep=";"
@@ -339,7 +362,30 @@ def tuning(n_iter=60):
         sep=";"
     ).squeeze("columns")
 
-    # 2. Load feature selection results
+    x_validation = pd.read_csv(
+        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv",
+        sep=";"
+    )
+
+    y_validation = pd.read_csv(
+        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv",
+        sep=";"
+    ).squeeze("columns")
+
+    # 2. Define hold-out validation split
+    test_fold = np.concatenate([
+        np.full(len(x_train), -1, dtype=int),
+        np.zeros(len(x_validation), dtype=int),
+    ])
+
+    holdout_split = PredefinedSplit(test_fold=test_fold)
+
+    y = pd.concat(
+        [y_train, y_validation],
+        ignore_index=True
+    )
+
+    # 3. Load feature selection results
     fs_summary = pd.read_csv(
         NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
         sep=";"
@@ -361,29 +407,34 @@ def tuning(n_iter=60):
         "KEEP_AND_MAYBE": keep_vars + maybe_vars,
     }
 
-    # 3. Define scoring metrics
+    # 4. Define scoring metrics
     scoring = {
         "roc_auc": "roc_auc",
         "f1": "f1",
     }
 
-    # 4. Output directory
-    tuning_dir = REPORTS_DIR / "tuning"
+    # 5. Output directory
+    tuning_dir = REPORTS_DIR / "tuning_holdout"
     tuning_dir.mkdir(parents=True, exist_ok=True)
 
     all_results = []
-    all_cv_results = []
+    all_holdout_results = []
 
-
-    # 5. Iterate over feature sets
+    # 6. Iterate over feature sets
     for feature_set, features in feature_sets.items():
 
         print(f"\nFeature set: {feature_set}")
         print(f"Number of features: {len(features)}")
 
-        X = x_train[features].copy()
+        X = pd.concat(
+            [
+                x_train[features],
+                x_validation[features],
+            ],
+            ignore_index=True
+        )
 
-        # 6. Iterate over models
+        # 7. Iterate over models
         for model_name in MODELS_TO_TUNE:
 
             if model_name not in MODEL_PARAM_GRIDS:
@@ -411,12 +462,15 @@ def tuning(n_iter=60):
                 ("model", model),
             ])
 
-            # 7. Hyperparameter search space
+            # 8. Hyperparameter search space
             search_space = MODEL_PARAM_GRIDS[model_name]
 
             if isinstance(search_space, list):
                 param_grid = [
-                    {f"model__{param}": values for param, values in grid.items()}
+                    {
+                        f"model__{param}": values
+                        for param, values in grid.items()
+                    }
                     for grid in search_space
                 ]
             else:
@@ -429,51 +483,77 @@ def tuning(n_iter=60):
                 ParameterGrid(param_grid)
             )
 
-            # 8. Randomized Search
+            # 9. Randomized Search with hold-out validation
             search = RandomizedSearchCV(
                 estimator=pipeline,
                 param_distributions=param_grid,
                 n_iter=min(n_iter, total_combinations),
                 scoring=scoring,
-                refit="roc_auc",
-                cv=skf,
+                refit=False,
+                cv=holdout_split,
                 random_state=RANDOM_SEED,
                 n_jobs=-1,
                 error_score="raise",
-                return_train_score=False,
+                return_train_score=True,
             )
 
-            search.fit(X, y_train)
+            search.fit(X, y)
 
-            # 9. All CV results
-            cv_results = pd.DataFrame(search.cv_results_)
+            # 10. All hold-out results
+            holdout_results = pd.DataFrame(
+                search.cv_results_
+            )
 
-            # Keep useful columns
-            cv_columns = [
+            result_columns = [
                 "params",
+                "mean_train_roc_auc",
                 "mean_test_roc_auc",
-                "std_test_roc_auc",
                 "rank_test_roc_auc",
+                "mean_train_f1",
                 "mean_test_f1",
-                "std_test_f1",
                 "rank_test_f1",
             ]
 
-            cv_summary = cv_results[cv_columns].copy()
+            holdout_summary = holdout_results[
+                result_columns
+            ].copy()
 
-            cv_summary.insert(0, "model", model_name)
-            cv_summary.insert(1, "feature_set", feature_set)
+            holdout_summary = holdout_summary.rename(
+                columns={
+                    "mean_train_roc_auc": "train_roc_auc",
+                    "mean_test_roc_auc": "validation_roc_auc",
+                    "rank_test_roc_auc": "rank_validation_roc_auc",
+                    "mean_train_f1": "train_f1",
+                    "mean_test_f1": "validation_f1",
+                    "rank_test_f1": "rank_validation_f1",
+                }
+            )
 
-            all_cv_results.append(cv_summary)
+            # Calculate train-validation performance gaps
+            holdout_summary["roc_auc_gap"] = (
+                holdout_summary["train_roc_auc"]
+                - holdout_summary["validation_roc_auc"]
+            )
 
-            # 10. Best configuration for each metric
+            holdout_summary["f1_gap"] = (
+                holdout_summary["train_f1"]
+                - holdout_summary["validation_f1"]
+            )
+
+            holdout_summary.insert(0, "model", model_name)
+            holdout_summary.insert(1, "feature_set", feature_set)
+            holdout_summary.insert(2, "n_features", len(features))
+
+            all_holdout_results.append(holdout_summary)
+
+            # 11. Best configuration for each metric
             for metric in scoring:
 
-                best_index = cv_results[
-                    f"mean_test_{metric}"
+                best_index = holdout_summary[
+                    f"validation_{metric}"
                 ].idxmax()
 
-                best_row = cv_results.loc[best_index]
+                best_row = holdout_summary.loc[best_index]
 
                 best_params = {
                     key.replace("model__", ""): value
@@ -485,30 +565,54 @@ def tuning(n_iter=60):
                     "feature_set": feature_set,
                     "n_features": len(features),
                     "optimized_for": metric,
-                    "cv_roc_auc": float(
-                        best_row["mean_test_roc_auc"]
+
+                    "train_roc_auc": float(
+                        best_row["train_roc_auc"]
                     ),
-                    "cv_roc_auc_std": float(
-                        best_row["std_test_roc_auc"]
+
+                    "validation_roc_auc": float(
+                        best_row["validation_roc_auc"]
                     ),
-                    "cv_f1": float(
-                        best_row["mean_test_f1"]
+
+                    "roc_auc_gap": float(
+                        best_row["roc_auc_gap"]
                     ),
-                    "cv_f1_std": float(
-                        best_row["std_test_f1"]
+
+                    "train_f1": float(
+                        best_row["train_f1"]
                     ),
+
+                    "validation_f1": float(
+                        best_row["validation_f1"]
+                    ),
+
+                    "f1_gap": float(
+                        best_row["f1_gap"]
+                    ),
+
                     "best_params": best_params,
                 }
 
                 all_results.append(result)
 
                 print(
-                    f"Best {metric}: "
-                    f"{best_row[f'mean_test_{metric}']:.4f}"
+                    f"Best validation {metric}: "
+                    f"{best_row[f'validation_{metric}']:.4f}"
                 )
+
+                print(
+                    f"Training {metric}: "
+                    f"{best_row[f'train_{metric}']:.4f}"
+                )
+
+                print(
+                    f"Train-validation gap: "
+                    f"{best_row[f'{metric}_gap']:.4f}"
+                )
+
                 print(f"Parameters: {best_params}")
 
-                # 11. Save best parameters to JSON
+                # 12. Save best parameters to JSON
                 model_id = (
                     model_name.lower()
                     .replace(" ", "_")
@@ -522,7 +626,9 @@ def tuning(n_iter=60):
                 json_data = {
                     **result,
                     "features": features,
-                    "cv_folds": skf.n_splits,
+                    "validation_method": "hold-out",
+                    "training_size": len(x_train),
+                    "validation_size": len(x_validation),
                     "n_iter": search.n_iter,
                 }
 
@@ -537,7 +643,7 @@ def tuning(n_iter=60):
                         default=str,
                     )
 
-    # 12. Save summary of best results
+    # 13. Save summary of best results
     final_results = pd.DataFrame(all_results)
 
     final_results.to_csv(
@@ -546,19 +652,19 @@ def tuning(n_iter=60):
         index=False,
     )
 
-    # 13. Save every tested combination
-    full_cv_results = pd.concat(
-        all_cv_results,
+    # 14. Save every tested combination
+    full_holdout_results = pd.concat(
+        all_holdout_results,
         ignore_index=True,
     )
 
-    full_cv_results.to_csv(
-        tuning_dir / "tuning_all_cv_results.csv",
+    full_holdout_results.to_csv(
+        tuning_dir / "tuning_all_holdout_results.csv",
         sep=";",
         index=False,
     )
 
-    # 14. Display results
+    # 15. Display results
     print("\nHyperparameter tuning completed.")
 
     print("\nBest configurations by optimization metric:")
@@ -569,8 +675,12 @@ def tuning(n_iter=60):
                 "model",
                 "feature_set",
                 "optimized_for",
-                "cv_roc_auc",
-                "cv_f1",
+                "train_roc_auc",
+                "validation_roc_auc",
+                "roc_auc_gap",
+                "train_f1",
+                "validation_f1",
+                "f1_gap",
             ]
         ].round(4).to_string(index=False)
     )
