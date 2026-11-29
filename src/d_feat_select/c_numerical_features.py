@@ -147,7 +147,11 @@ def select_features_logistic_l1(
     """
 
     # Select only binary features available in the dataset
-    binary_cols = [col for col in X_train.columns if X_train[col].nunique() == 2]
+    binary_cols = [
+        col
+        for col in X_train.columns
+        if X_train[col].nunique() == 2 and X_train[col].max() < 2
+    ]
 
     if not binary_cols:
         return []

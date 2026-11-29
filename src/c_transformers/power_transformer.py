@@ -81,7 +81,7 @@ def fit_skewness(
     return {"transformers": transformers}
 
 
-def apply_skewness(x, transformers, save=True):
+def apply_skewness(x, skew_params, save=True):
     """
     Applies previously fitted Yeo-Johnson transformers.
 
@@ -90,8 +90,8 @@ def apply_skewness(x, transformers, save=True):
     x : pd.DataFrame
         Dataset to transform.
 
-    transformers : dict
-        Dictionary returned by fit_power_transformer().
+    skew_params : dict
+        Dictionary returned by fit_skewness().
 
     Returns
     -------
@@ -102,6 +102,8 @@ def apply_skewness(x, transformers, save=True):
 
     # Define the path to the power transformed data directory
     pwtransf_data_path = PWTRANSFORMED_DATA_DIR
+
+    transformers = skew_params["transformers"]
 
     for col, pt in transformers.items():
         if pt is not None:

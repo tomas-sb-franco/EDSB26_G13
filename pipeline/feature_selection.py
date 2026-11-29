@@ -162,9 +162,11 @@ def fit_feature_selection(X, y):
         # RFE AND LASSO ONLY
         #########################################
 
-        scaler, scaled_cols = fit_scaling(X_train_transformed, scaler_type=SCALER_TYPE)
+        scaling_params = fit_scaling(X_train_transformed, scaler_type=SCALER_TYPE)
 
-        X_train_transformed = apply_scaling(X_train_transformed, scaler, scaled_cols)
+        X_train_transformed = apply_scaling(
+            X_train_transformed, scaling_params["scaler"], scaling_params["scaled_cols"]
+        )
 
         #########################################
         # STEP 4.4 - RFE
