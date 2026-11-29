@@ -1,13 +1,10 @@
-from src.z_config.transformers import MAX_CARDINALITY, MIN_FREQUENCY
 from src.z_config.dir import ENCODED_DATA_DIR
 from sklearn.preprocessing import OneHotEncoder
 import pandas as pd
 import numpy as np
 
 
-def fit_encoder(
-    x: pd.DataFrame, max_cardinality=MAX_CARDINALITY, frequency=MIN_FREQUENCY
-) -> tuple:
+def fit_encoding(x: pd.DataFrame, max_cardinality: int, frequency: float) -> dict:
     """
     Fits a One-Hot Encoder on non-binary categorical features. Infrequent categories are binned into a single category.
 
@@ -27,7 +24,7 @@ def fit_encoder(
         - list of encoded columns
     """
 
-    categorical_cols = []
+    encoded_cols = []
 
     x = x.copy()
 
@@ -45,11 +42,14 @@ def fit_encoder(
         if x[col].nunique() > max_cardinality:
             continue
 
-        categorical_cols.append(col)
+        encoded_cols.append(col)
 
-    if not categorical_cols:
+    if not encoded_cols:
         print("There are no columns to encode.")
-        return None, []
+        return {
+            "encoder": None,
+            "encoded_cols": [],
+        }
 
     encoder = OneHotEncoder(
         handle_unknown="infrequent_if_exist",  # bin unknown categories
@@ -58,17 +58,15 @@ def fit_encoder(
         dtype=int,  # Ensure the output is of integer type
     )
 
-    encoder.fit(x[categorical_cols])
+    encoder.fit(x[encoded_cols])
 
-    return (
-        encoder,
-        categorical_cols,
-    )
+    return {
+        "encoder": encoder,
+        "encoded_cols": encoded_cols,
+    }
 
 
-def apply_encoder(
-    x: pd.DataFrame, encoder: OneHotEncoder, encoded_cols: list, save=True
-) -> pd.DataFrame:
+def apply_encoding(x: pd.DataFrame, encoder, encoded_cols, save=True) -> pd.DataFrame:
     """
     Applies the fitted One-Hot Encoder to the dataset.
 

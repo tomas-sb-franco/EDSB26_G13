@@ -1,17 +1,12 @@
-from src.z_config.data_types import ORDINAL_COLUMNS
-from src.z_config.transformers import (
-    CARDINALITY_THRESHOLD,
-    ZERO_RATIO_THRESHOLD,
-    IQR_FACTOR,
-)
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
 
 def fit_outliers(
     x: pd.DataFrame,
-    iqr_factor: float = IQR_FACTOR,
+    iqr_factor: float,
+    zero_ratio_threshold: float,
+    cardinality_threshold: int,
 ) -> dict:
     """
     Detects outlier features using the IQR method and learns clipping bounds using IQR fences.
@@ -19,6 +14,8 @@ def fit_outliers(
     Parameters:
     - x (pd.DataFrame): Training dataset.
     - iqr_factor (float): The IQR factor to use for outlier detection.
+    - zero_ratio_threshold (float): The threshold for zero-inflated features.
+    - cardinality_threshold (int): The threshold for low-cardinality features.
 
     Returns:
     - dict: Dictionary containing clipping bounds for features identified as having outliers.
@@ -34,20 +31,21 @@ def fit_outliers(
         if not pd.api.types.is_numeric_dtype(x[col]):
             continue
 
-        # Skip ordinal engineered categories
-        if col in ORDINAL_COLUMNS:
-            continue
-
         # Ignores binary features
         if x[col].nunique() <= 2:
             continue
 
         # Ignores low cardinality features
-        if x[col].nunique() <= CARDINALITY_THRESHOLD:
+        if x[col].nunique() <= cardinality_threshold:
             continue
 
+        # Ordinal categories, already skipped as low cardinality features
+        # # Skip ordinal engineered categories
+        # if col in ORDINAL_COLUMNS:
+        #     continue
+
         # Ignores zero-inflated features
-        if x[col].value_counts(normalize=True).max() >= ZERO_RATIO_THRESHOLD:
+        if x[col].value_counts(normalize=True).max() >= zero_ratio_threshold:
             continue
 
         # IQR outlier detection and clipping bounds
@@ -71,7 +69,7 @@ def fit_outliers(
             "upper": upper_fence,
         }
 
-    return outlier_bounds
+    return {"outlier_bounds": outlier_bounds}
 
 
 def apply_outliers(x: pd.DataFrame, outlier_bounds: dict) -> pd.DataFrame:
