@@ -216,7 +216,7 @@ def bin_months_until_expiry(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # Run all feature engineering functions
-def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
+def feature_engineering(df: pd.DataFrame, verbose=False) -> pd.DataFrame:
     """
     Executes all feature engineering steps sequentially.
 
@@ -226,6 +226,8 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
     - df (pd.DataFrame): The DataFrame with all new engineered features.
     """
+    if verbose == True:
+        print("Applying feature engineering...")
 
     # Define the path to the engineered data directory
     engineered_data_path = ENGINEERED_DATA_DIR
@@ -257,5 +259,12 @@ def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
         index=False,
         sep=";",
     )
+
+    if verbose == True:
+        print("Feature engineering completed successfully.")
+        print(f"Engineered DataFrame shape: {df_engineered.shape}")
+        print(
+            f"Engineered DataFrame saved to: {engineered_data_path}/Telco_customer_churn_engineered.csv"
+        )
 
     return df_engineered

@@ -10,8 +10,10 @@ from xgboost import XGBClassifier
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
 
-# After model_evaluation
+from src.z_config.feature_selection import RANDOM_SEED
+from src.z_config.pipelines import PIPELINES
 
+# After model_evaluation
 MODEL_THRESHOLDS = {
     "Logistic Regression": 0.44,
     "HistGradientBoosting": 0.30,
@@ -52,7 +54,6 @@ MODEL_PREPROCESSING = {
 }
 
 # Define models hyperparameters
-
 MODEL_CONFIGS = {
     "Baseline (base rate)": {
         "class": DummyClassifier,
@@ -69,6 +70,7 @@ MODEL_CONFIGS = {
             "class_weight": None,
             "C": 1,
         },
+        "pipeline": PIPELINES["Logistic Regression"],
     },
     "Decision Tree": {
         "class": DecisionTreeClassifier,
@@ -81,6 +83,7 @@ MODEL_CONFIGS = {
             "class_weight": "balanced",
             "ccp_alpha": 0.0,
         },
+        "pipeline": PIPELINES["Decision Tree"],
     },
     "Random Forest": {
         "class": RandomForestClassifier,
@@ -95,6 +98,7 @@ MODEL_CONFIGS = {
             "max_samples": None,
             "class_weight": "balanced",
         },
+        "pipeline": PIPELINES["Random Forest"],
     },
     "HistGradientBoosting": {
         "class": HistGradientBoostingClassifier,
@@ -107,6 +111,7 @@ MODEL_CONFIGS = {
             "max_depth": 3,
             "l2_regularization": 0,
         },
+        "pipeline": PIPELINES["HistGradientBoosting"],
     },
     "K-Nearest Neighbors": {
         "class": KNeighborsClassifier,
@@ -115,6 +120,7 @@ MODEL_CONFIGS = {
             "weights": "distance",
             "p": 1,
         },
+        "pipeline": PIPELINES["K-Nearest Neighbors"],
     },
     # acrescentados posteriormente
     "XGBoost": {
@@ -133,6 +139,7 @@ MODEL_CONFIGS = {
             "n_jobs": -1,
             "gamma": 0,
         },
+        "pipeline": PIPELINES["XGBoost"],
     },
     "CatBoost": {
         "class": CatBoostClassifier,
@@ -149,6 +156,7 @@ MODEL_CONFIGS = {
             "random_strength": 1,
             "allow_writing_files": False,
         },
+        "pipeline": PIPELINES["CatBoost"],
     },
     "LightGBM": {
         "class": LGBMClassifier,
@@ -168,5 +176,6 @@ MODEL_CONFIGS = {
             "verbosity": -1,
             "n_jobs": -1,
         },
+        "pipeline": PIPELINES["LightGBM"],
     },
 }

@@ -23,37 +23,17 @@ def preprocessing():
     # Define target column name
     TARGET_COLUMN = "Customer Status"
 
-    # Load data
-    print("Loading data from raw data directory...")
+    df_merged = load_data(verbose=True)
 
-    df_merged = load_data()
+    df_cleaned = clean_data(df_merged, verbose=True)
 
-    print("Data loaded successfully.")
+    df_engineered = feature_engineering(df_cleaned, verbose=True)
 
-    # Clean data
-    print("Cleaning data...")
-
-    df_cleaned = clean_data(df_merged)
-
-    print("Data cleaned successfully.")
-
-    # Feature engineering (pre profiling)
-    print("Applying feature engineering...")
-
-    df_engineered = feature_engineering(df_cleaned)
-
-    print("Feature engineering completed successfully.")
-
-    # Split the data into training, validation, and test sets
-    print("Splitting data into training, validation, and test sets...")
-
-    x_train, x_test, x_validation, y_train, y_validation, y_test = split_data(
-        df_engineered, target=TARGET_COLUMN
+    x_train, x_validation, x_test, y_train, y_validation, y_test = split_data(
+        df_engineered, target=TARGET_COLUMN, verbose=True
     )
 
-    print("Data split completed successfully.")
-
-    return df_engineered
+    return x_train, x_validation, x_test, y_train, y_validation, y_test
 
 
 if __name__ == "__main__":
