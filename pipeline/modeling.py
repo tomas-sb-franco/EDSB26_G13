@@ -18,8 +18,8 @@ from src.z_config.models import (
 
 from src.c_transformers.outliers import fit_outliers, apply_outliers
 from src.c_transformers.power_transformer import fit_skewness, apply_skewness
-from src.c_transformers.encoding import fit_encoder, apply_encoder
-from src.c_transformers.scaling import fit_scaler, apply_scaler
+from src.c_transformers.encoding import fit_encoding, apply_encoding
+from src.c_transformers.scaling import fit_scaling, apply_scaling
 from src.e_models.models import train_model
 from deployment.preprocessing import ChurnPreprocessor
 from deployment.export_model import export_model
@@ -217,7 +217,7 @@ def preprocess_model(x_train, x_validation, model_name):
         x_train = apply_skewness(x_train, transformers, save=False)
         x_validation = apply_skewness(x_validation, transformers, save=False)
 
-    encoder, encoded_cols = fit_encoder(x_train)
+    encoder, encoded_cols = fit_encoding(x_train)
 
     if encoded_cols:
         x_train = apply_encoder(x_train, encoder, encoded_cols, save=False)

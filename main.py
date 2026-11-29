@@ -1,10 +1,12 @@
 from pipeline.preprocessing import preprocessing
-from pipeline.featuring import featuring
+
+# from pipeline.featuring import featuring
 from src.b_eda.profiling_data import profile_data
 from pipeline.feature_selection import feature_selection
-from pipeline.modeling import modeling
-from pipeline.tuning import tuning
-from pipeline.model_evaluation import model_evaluation
+
+# from pipeline.modeling import modeling
+# from pipeline.tuning import tuning
+# from pipeline.model_evaluation import model_evaluation
 
 
 def main():
@@ -24,7 +26,7 @@ def main():
     df = feature_selection()
 
     # Call the modeling function with the DataFrame returned from preprocessing
-    df = modeling()
+    # df = modeling()
 
     # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
     #  df = tuning()

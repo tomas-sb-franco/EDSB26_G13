@@ -24,6 +24,13 @@ from src.z_config.feature_selection import (
     LASSO_THRESHOLD,
     CORR_THRESHOLD,
 )
+from src.z_config.transformers import (
+    IQR_FACTOR,
+    CARDINALITY_THRESHOLD,
+    ZERO_RATIO_THRESHOLD,
+    SKEW_THRESHOLD,
+    SCALER_TYPE,
+)
 
 # Feature Selection functions
 from src.d_feat_select.a_categorical_features import select_best_cat_features
@@ -44,7 +51,7 @@ from src.d_feat_select.d_final_selection import final_selection_matrix
 # Feature transformation functions
 from src.c_transformers.outliers import fit_outliers, apply_outliers
 from src.c_transformers.power_transformer import fit_skewness, apply_skewness
-from src.c_transformers.scaling import fit_scaler, apply_scaler
+from src.c_transformers.scaling import fit_scaling, apply_scaling
 
 
 def fit_feature_selection(X, y):
@@ -127,7 +134,12 @@ def fit_feature_selection(X, y):
         # RFE AND LASSO ONLY
         #########################################
 
-        outlier_bounds = fit_outliers(X_train_num)
+        outlier_bounds = fit_outliers(
+            X_train_num,
+            iqr_factor=IQR_FACTOR,
+            cardinality_threshold=CARDINALITY_THRESHOLD,
+            zero_ratio_threshold=ZERO_RATIO_THRESHOLD,
+        )
 
         X_train_transformed = apply_outliers(X_train_num, outlier_bounds)
 
@@ -136,7 +148,12 @@ def fit_feature_selection(X, y):
         # RFE AND LASSO ONLY
         #########################################
 
-        skew_params = fit_skewness(X_train_transformed)
+        skew_params = fit_skewness(
+            X_train_transformed,
+            skew_threshold=SKEW_THRESHOLD,
+            max_cardinality=CARDINALITY_THRESHOLD,
+            max_zero_ratio=ZERO_RATIO_THRESHOLD,
+        )
 
         X_train_transformed = apply_skewness(X_train_transformed, skew_params)
 
@@ -145,9 +162,9 @@ def fit_feature_selection(X, y):
         # RFE AND LASSO ONLY
         #########################################
 
-        scaler, scaled_cols = fit_scaler(X_train_transformed)
+        scaler, scaled_cols = fit_scaling(X_train_transformed, scaler_type=SCALER_TYPE)
 
-        X_train_transformed = apply_scaler(X_train_transformed, scaler, scaled_cols)
+        X_train_transformed = apply_scaling(X_train_transformed, scaler, scaled_cols)
 
         #########################################
         # STEP 4.4 - RFE
