@@ -7,8 +7,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR
-from src.config.feature_selection import (
+from src.z_config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR
+from src.z_config.feature_selection import (
     skf,
     categorical_features,
     binary_features,

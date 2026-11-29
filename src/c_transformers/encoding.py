@@ -1,5 +1,5 @@
-from src.config.transformers import MAX_CARDINALITY, MIN_FREQUENCY
-from src.config.dir import ENCODED_DATA_DIR
+from src.z_config.transformers import MAX_CARDINALITY, MIN_FREQUENCY
+from src.z_config.dir import ENCODED_DATA_DIR
 from sklearn.preprocessing import OneHotEncoders
 import pandas as pd
 import numpy as np

@@ -211,12 +211,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-from src.config.dir import (
+from src.z_config.dir import (
     SPLIT_DATA_DIR,
     NUMERICAL_FEATURES_DIR,
     REPORTS_DIR,
 )
-from src.config.models import MODEL_CONFIGS
+from src.z_config.models import MODEL_CONFIGS
 
 from pipeline.modeling import preprocess_model
 

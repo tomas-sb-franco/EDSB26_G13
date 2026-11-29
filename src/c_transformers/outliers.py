@@ -1,5 +1,5 @@
-from src.config.data_types import ORDINAL_COLUMNS
-from src.config.transformers import (
+from src.z_config.data_types import ORDINAL_COLUMNS
+from src.z_config.transformers import (
     CARDINALITY_THRESHOLD,
     ZERO_RATIO_THRESHOLD,
     IQR_FACTOR,

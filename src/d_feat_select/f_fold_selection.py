@@ -1,4 +1,4 @@
-from src.config.data_types import CATEGORICAL_COLUMNS
+from src.z_config.data_types import CATEGORICAL_COLUMNS
 from src.d_feat_select.d_preprocessing import process_num_feat
 from src.d_feat_select.e_fold_selection import run_selection_methods
 

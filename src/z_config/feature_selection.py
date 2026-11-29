@@ -1,4 +1,4 @@
-from src.config.data_types import BINARY_COLUMNS, NOMINAL_COLUMNS, ORDINAL_COLUMNS
+from src.z_config.data_types import BINARY_COLUMNS, NOMINAL_COLUMNS, ORDINAL_COLUMNS
 from sklearn.model_selection import StratifiedKFold
 
 # We use K-Fold Cross-Validation with the default setting of 5 folds. This choice provides a good balance between computational

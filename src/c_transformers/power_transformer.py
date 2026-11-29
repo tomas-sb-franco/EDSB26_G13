@@ -1,8 +1,8 @@
 from sklearn.preprocessing import PowerTransformer
 import pandas as pds
 
-from src.config.dir import PWTRANSFORMED_DATA_DIR
-from src.config.transformers import (
+from src.z_config.dir import PWTRANSFORMED_DATA_DIR
+from src.z_config.transformers import (
     SKEW_THRESHOLD,
     CARDINALITY_THRESHOLD,
     ZERO_RATIO_THRESHOLD,

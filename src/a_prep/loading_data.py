@@ -1,6 +1,6 @@
 import pandas as pd
 from pathlib import Path
-from src.config.dir import RAW_DATA_DIR, MERGED_DATA_DIR
+from src.z_config.dir import RAW_DATA_DIR, MERGED_DATA_DIR
 
 
 def load_data(data_dir=None):

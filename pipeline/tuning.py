@@ -228,11 +228,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config.hypertuning import MODELS_TO_TUNE, MODEL_PARAM_GRIDS
-from src.config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR, REPORTS_DIR
+from src.z_config.hypertuning import MODELS_TO_TUNE, MODEL_PARAM_GRIDS
+from src.z_config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR, REPORTS_DIR
 
-from src.config.models import MODEL_PREPROCESSING, MODEL_CONFIGS
-from src.config.feature_selection import RANDOM_SEED
+from src.z_config.models import MODEL_PREPROCESSING, MODEL_CONFIGS
+from src.z_config.feature_selection import RANDOM_SEED
 
 from src.c_transformers.outliers import fit_outliers, apply_outliers
 from src.c_transformers.power_transformer import fit_skewness, apply_skewness

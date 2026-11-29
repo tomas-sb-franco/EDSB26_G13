@@ -1,5 +1,5 @@
 from ydata_profiling import ProfileReport
-from src.config.dir import REPORTS_DIR
+from src.z_config.dir import REPORTS_DIR
 
 
 def profile_data(df, report_title):

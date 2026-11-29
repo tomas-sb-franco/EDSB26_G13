@@ -1,4 +1,4 @@
-from src.config.data_types import BINARY_COLUMNS
+from src.z_config.data_types import BINARY_COLUMNS
 from src.d_feat_select.c_numerical_features import (
     select_features_rfe,
     select_features_lasso,
