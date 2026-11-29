@@ -1,7 +1,7 @@
 from src.z_config.dir import CLEANED_DATA_DIR
 
 
-def clean_data(df_merged):
+def clean_data(df_merged, verbose=False):
     """
     Clean the merged DataFrame by removing unnecessary columns, filtering rows, converting data types, and performing binary conversions.
 
@@ -11,6 +11,8 @@ def clean_data(df_merged):
     Returns:
     - df_cleaned (pd.DataFrame): The cleaned DataFrame.
     """
+    if verbose == True:
+        print("Cleaning data...")
 
     # Define the path to the cleaned data directory
     cleaned_data_path = CLEANED_DATA_DIR
@@ -112,5 +114,12 @@ def clean_data(df_merged):
     df_cleaned.to_csv(
         cleaned_data_path / "Telco_customer_churn_cleaned.csv", index=False, sep=";"
     )
+
+    if verbose == True:
+        print("Data cleaned successfully.")
+        print(f"Cleaned DataFrame shape: {df_cleaned.shape}")
+        print(
+            f"Cleaned DataFrame saved to: {cleaned_data_path}/Telco_customer_churn_cleaned.csv"
+        )
 
     return df_cleaned

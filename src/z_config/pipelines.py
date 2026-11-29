@@ -23,16 +23,6 @@ from src.z_config.transformers import SCALER_TYPE
 # Logistic Regression Pipeline
 LR_PIPELINE = [
     {
-        "name": "power_transformer",
-        "fit": fit_skewness,
-        "apply": apply_skewness,
-        "params": {
-            "skew_threshold": SKEW_THRESHOLD,
-            "max_cardinality": CARDINALITY_THRESHOLD,
-            "max_zero_ratio": ZERO_RATIO_THRESHOLD,
-        },
-    },
-    {
         "name": "outliers",
         "fit": fit_outliers,
         "apply": apply_outliers,
@@ -40,6 +30,16 @@ LR_PIPELINE = [
             "iqr_factor": IQR_FACTOR,
             "cardinality_threshold": CARDINALITY_THRESHOLD,
             "zero_ratio_threshold": ZERO_RATIO_THRESHOLD,
+        },
+    },
+    {
+        "name": "power_transformer",
+        "fit": fit_skewness,
+        "apply": apply_skewness,
+        "params": {
+            "skew_threshold": SKEW_THRESHOLD,
+            "max_cardinality": CARDINALITY_THRESHOLD,
+            "max_zero_ratio": ZERO_RATIO_THRESHOLD,
         },
     },
     {
@@ -86,10 +86,80 @@ XGB_PIPELINE = [
     }
 ]
 
+# Decision Tree Pipeline
+DT_PIPELINE = [
+    {
+        "name": "encoding",
+        "fit": fit_encoding,
+        "apply": apply_encoding,
+        "params": {"method": "onehot"},
+    }
+]
+
+# K-Nearest Neighbors Pipeline
+KNN_PIPELINE = [
+    {
+        "name": "outliers",
+        "fit": fit_outliers,
+        "apply": apply_outliers,
+        "params": {
+            "iqr_factor": IQR_FACTOR,
+            "cardinality_threshold": CARDINALITY_THRESHOLD,
+            "zero_ratio_threshold": ZERO_RATIO_THRESHOLD,
+        },
+    },
+    {
+        "name": "power_transformer",
+        "fit": fit_skewness,
+        "apply": apply_skewness,
+        "params": {
+            "skew_threshold": SKEW_THRESHOLD,
+            "max_cardinality": CARDINALITY_THRESHOLD,
+            "max_zero_ratio": ZERO_RATIO_THRESHOLD,
+        },
+    },
+    {
+        "name": "encoding",
+        "fit": fit_encoding,
+        "apply": apply_encoding,
+        "params": {"method": "onehot"},
+    },
+    {
+        "name": "scaling",
+        "fit": fit_scaling,
+        "apply": apply_scaling,
+        "params": {"scaler_type": "standard"},
+    },
+]
+
+# LightGBM Pipeline
+LGBM_PIPELINE = [
+    {
+        "name": "encoding",
+        "fit": fit_encoding,
+        "apply": apply_encoding,
+        "params": {"method": "onehot"},
+    }
+]
+
+# HistGradientBoosting Pipeline
+HGB_PIPELINE = [
+    {
+        "name": "encoding",
+        "fit": fit_encoding,
+        "apply": apply_encoding,
+        "params": {"method": "onehot"},
+    }
+]
+
 # Dictionary mapping the model names to their respective pipelines
 PIPELINES = {
-    "LR": LR_PIPELINE,
-    "RF": RF_PIPELINE,
-    "CATBOOST": CATBOOST_PIPELINE,
-    "XGBOOST": XGB_PIPELINE,
+    "Logistic Regression": LR_PIPELINE,
+    "Random Forest": RF_PIPELINE,
+    "CatBoost": CATBOOST_PIPELINE,
+    "XGBoost": XGB_PIPELINE,
+    "Decision Tree": DT_PIPELINE,
+    "K-Nearest Neighbors": KNN_PIPELINE,
+    "LightGBM": LGBM_PIPELINE,
+    "HistGradientBoosting": HGB_PIPELINE,
 }

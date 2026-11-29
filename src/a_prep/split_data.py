@@ -2,7 +2,7 @@ from sklearn.model_selection import train_test_split
 from src.z_config.dir import SPLIT_DATA_DIR
 
 
-def split_data(df, target=None, random_state=42):
+def split_data(df, target=None, random_state=42, verbose=False):
     """
     Split dataset into:
     - Training: 70%
@@ -26,6 +26,9 @@ def split_data(df, target=None, random_state=42):
     -------
     x_train, x_validation, x_test, y_train, y_validation, y_test
     """
+
+    if verbose == True:
+        print("Splitting data into training, validation, and test sets...")
 
     # Define the path to the split data directory
     split_data_path = SPLIT_DATA_DIR
@@ -58,34 +61,35 @@ def split_data(df, target=None, random_state=42):
         random_state=random_state,
     )
 
-    # Sanity check
-    print("\nDataset Split")
-    print("-" * 30)
+    if verbose == True:
+        # Sanity check
+        print("\nDataset Split")
+        print("-" * 30)
 
-    for name, X in [
-        ("Training", x_train),
-        ("Validation", x_validation),
-        ("Test", x_test),
-    ]:
-        print(f"{name}: {len(X)} rows ({len(X)/len(df):.1%})")
+        for name, X in [
+            ("Training", x_train),
+            ("Validation", x_validation),
+            ("Test", x_test),
+        ]:
+            print(f"{name}: {len(X)} rows ({len(X)/len(df):.1%})")
 
-    print("\nTarget Distribution")
-    print("-" * 30)
+        print("\nTarget Distribution")
+        print("-" * 30)
 
-    for name, target_values in [
-        ("Training", y_train),
-        ("Validation", y_validation),
-        ("Test", y_test),
-    ]:
-        print(
-            f"\n{name}:\n{(target_values.value_counts(normalize=True) * 100).round(2)}"
-        )
+        for name, target_values in [
+            ("Training", y_train),
+            ("Validation", y_validation),
+            ("Test", y_test),
+        ]:
+            print(
+                f"\n{name}:\n{(target_values.value_counts(normalize=True) * 100).round(2)}"
+            )
 
-    print("\nShapes")
-    print("-" * 30)
-    print(f"x_train:      {x_train.shape}")
-    print(f"x_validation: {x_validation.shape}")
-    print(f"x_test:       {x_test.shape}")
+        print("\nShapes")
+        print("-" * 30)
+        print(f"x_train:      {x_train.shape}")
+        print(f"x_validation: {x_validation.shape}")
+        print(f"x_test:       {x_test.shape}")
 
     # Save the split data to CSV files
     split_data_path.mkdir(
@@ -108,11 +112,7 @@ def split_data(df, target=None, random_state=42):
             sep=";",
         )
 
-    return (
-        x_train,
-        y_train,
-        x_validation,
-        y_validation,
-        x_test,
-        y_test,
-    )
+    if verbose == True:
+        print("Data split completed successfully.")
+
+    return (x_train, x_validation, x_test, y_train, y_validation, y_test)

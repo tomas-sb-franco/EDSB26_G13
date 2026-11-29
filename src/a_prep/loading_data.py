@@ -3,7 +3,7 @@ from pathlib import Path
 from src.z_config.dir import RAW_DATA_DIR, MERGED_DATA_DIR
 
 
-def load_data(data_dir=None):
+def load_data(data_dir=None, verbose=False):
     """
     Load and merge the Telco customer churn data from CSV files.
 
@@ -14,6 +14,9 @@ def load_data(data_dir=None):
     - df_merged (pd.DataFrame): Merged DataFrame containing all relevant data.
     - df_merged is also saved to a CSV file in the merged data directory.
     """
+
+    if verbose == True:
+        print("Loading data from raw data directory...")
 
     # Define the paths to the raw data directories
     if data_dir is None:
@@ -60,7 +63,9 @@ def load_data(data_dir=None):
     df_merged = df_merged.merge(df_pop, on="Zip Code", how="left")
 
     # Check for duplicates in the merged DataFrame
-    print(f"Merge DataFrame has {df_merged.duplicated().sum()} duplicate rows.")
+
+    if verbose == True:
+        print(f"Merge DataFrame has {df_merged.duplicated().sum()} duplicate rows.")
 
     # Save the merged DataFrame to a CSV file
     merged_data_path.mkdir(
@@ -70,5 +75,12 @@ def load_data(data_dir=None):
     df_merged.to_csv(
         merged_data_path / "Telco_customer_churn_merged.csv", index=False, sep=";"
     )
+
+    if verbose == True:
+        print("Data loaded and merged successfully.")
+        print(f"Merged DataFrame shape: {df_merged.shape}")
+        print(
+            f"Merged DataFrame saved to: {merged_data_path}/Telco_customer_churn_merged.csv"
+        )
 
     return df_merged
