@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from src.c_features.encoding import fit_encoder, apply_encoder
+from src.c_transformers.encoding import fit_encoder, apply_encoder
 
 
 class TestEncoding(unittest.TestCase):

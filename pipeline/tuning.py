@@ -1,5 +1,3 @@
-
-
 """
 HYPERPARAMETER TUNING
 =====================
@@ -193,7 +191,7 @@ individual JSON file saved to:
 
     reports/tuning/
 
-    
+
 10. RELATIONSHIP WITH MODEL TRAINING
 ------------------------------------
 This module identifies suitable hyperparameter
@@ -230,21 +228,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.config.hypertuning import MODELS_TO_TUNE, MODEL_PARAM_GRIDS
+from src.config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR, REPORTS_DIR
+
 from src.config import (
-    SPLIT_DATA_DIR,
-    NUMERICAL_FEATURES_DIR,
-    REPORTS_DIR,
     MODEL_PREPROCESSING,
     MODEL_CONFIGS,
-    MODEL_PARAM_GRIDS,
-    MODELS_TO_TUNE,
     RANDOM_SEED,
 )
 
-from src.c_features.outliers import fit_outliers, apply_outliers
-from src.c_features.power_transformer import fit_skewness, apply_skewness
-from src.c_features.encoding import fit_encoder, apply_encoder
-from src.c_features.scaling import fit_scaler, apply_scaler
+from src.c_transformers.outliers import fit_outliers, apply_outliers
+from src.c_transformers.power_transformer import fit_skewness, apply_skewness
+from src.c_transformers.encoding import fit_encoder, apply_encoder
+from src.c_transformers.scaling import fit_scaler, apply_scaler
 
 
 class ModelPreprocessor(BaseEstimator, TransformerMixin):
@@ -277,17 +273,12 @@ class ModelPreprocessor(BaseEstimator, TransformerMixin):
             x = apply_outliers(x, self.bounds_)
 
             self.transformers_ = fit_skewness(x)
-            x = apply_skewness(
-                x, self.transformers_, save=False
-            )
+            x = apply_skewness(x, self.transformers_, save=False)
 
         self.encoder_, self.encoded_cols_ = fit_encoder(x)
 
         if self.encoded_cols_:
-            x = apply_encoder(
-                x, self.encoder_, self.encoded_cols_,
-                save=False
-            )
+            x = apply_encoder(x, self.encoder_, self.encoded_cols_, save=False)
 
         if self.preprocessing == "full":
             self.scaler_, self.scaled_cols_ = fit_scaler(x)
@@ -305,30 +296,20 @@ class ModelPreprocessor(BaseEstimator, TransformerMixin):
 
             x = apply_outliers(x, self.bounds_)
 
-            x = apply_skewness(
-                x, self.transformers_, save=False
-            )
+            x = apply_skewness(x, self.transformers_, save=False)
 
         if self.encoded_cols_:
-            x = apply_encoder(
-                x, self.encoder_, self.encoded_cols_,
-                save=False
-            )
+            x = apply_encoder(x, self.encoder_, self.encoded_cols_, save=False)
 
         if self.preprocessing == "full":
-            x = apply_scaler(
-                x, self.scaler_, self.scaled_cols_,
-                save=False
-            )
+            x = apply_scaler(x, self.scaler_, self.scaled_cols_, save=False)
 
         remaining = x.select_dtypes(
             include=["object", "category", "string"]
         ).columns.tolist()
 
         if remaining:
-            raise ValueError(
-                f"Unencoded categorical columns: {remaining}"
-            )
+            raise ValueError(f"Unencoded categorical columns: {remaining}")
 
         return x
 
@@ -352,53 +333,43 @@ def tuning(n_iter=60):
     """
 
     # 1. Load training and validation data
-    x_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_x_train.csv",
-        sep=";"
-    )
+    x_train = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_x_train.csv", sep=";")
 
     y_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_train.csv", sep=";"
     ).squeeze("columns")
 
     x_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv", sep=";"
     )
 
     y_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv", sep=";"
     ).squeeze("columns")
 
     # 2. Define hold-out validation split
-    test_fold = np.concatenate([
-        np.full(len(x_train), -1, dtype=int),
-        np.zeros(len(x_validation), dtype=int),
-    ])
+    test_fold = np.concatenate(
+        [
+            np.full(len(x_train), -1, dtype=int),
+            np.zeros(len(x_validation), dtype=int),
+        ]
+    )
 
     holdout_split = PredefinedSplit(test_fold=test_fold)
 
-    y = pd.concat(
-        [y_train, y_validation],
-        ignore_index=True
-    )
+    y = pd.concat([y_train, y_validation], ignore_index=True)
 
     # 3. Load feature selection results
     fs_summary = pd.read_csv(
-        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
-        sep=";"
+        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv", sep=";"
     )
 
     keep_vars = fs_summary.loc[
-        fs_summary["What to do?"] == "KEEP",
-        "Predictor"
+        fs_summary["What to do?"] == "KEEP", "Predictor"
     ].tolist()
 
     maybe_vars = fs_summary.loc[
-        fs_summary["What to do?"] == "TRY WITH AND WITHOUT",
-        "Predictor"
+        fs_summary["What to do?"] == "TRY WITH AND WITHOUT", "Predictor"
     ].tolist()
 
     feature_sets = {
@@ -431,7 +402,7 @@ def tuning(n_iter=60):
                 x_train[features],
                 x_validation[features],
             ],
-            ignore_index=True
+            ignore_index=True,
         )
 
         # 7. Iterate over models
@@ -452,36 +423,32 @@ def tuning(n_iter=60):
 
             model = model_config["class"](**model_params)
 
-            pipeline = Pipeline([
-                (
-                    "preprocessing",
-                    ModelPreprocessor(
-                        preprocessing=MODEL_PREPROCESSING[model_name]
-                    )
-                ),
-                ("model", model),
-            ])
+            pipeline = Pipeline(
+                [
+                    (
+                        "preprocessing",
+                        ModelPreprocessor(
+                            preprocessing=MODEL_PREPROCESSING[model_name]
+                        ),
+                    ),
+                    ("model", model),
+                ]
+            )
 
             # 8. Hyperparameter search space
             search_space = MODEL_PARAM_GRIDS[model_name]
 
             if isinstance(search_space, list):
                 param_grid = [
-                    {
-                        f"model__{param}": values
-                        for param, values in grid.items()
-                    }
+                    {f"model__{param}": values for param, values in grid.items()}
                     for grid in search_space
                 ]
             else:
                 param_grid = {
-                    f"model__{param}": values
-                    for param, values in search_space.items()
+                    f"model__{param}": values for param, values in search_space.items()
                 }
 
-            total_combinations = len(
-                ParameterGrid(param_grid)
-            )
+            total_combinations = len(ParameterGrid(param_grid))
 
             # 9. Randomized Search with hold-out validation
             search = RandomizedSearchCV(
@@ -500,9 +467,7 @@ def tuning(n_iter=60):
             search.fit(X, y)
 
             # 10. All hold-out results
-            holdout_results = pd.DataFrame(
-                search.cv_results_
-            )
+            holdout_results = pd.DataFrame(search.cv_results_)
 
             result_columns = [
                 "params",
@@ -514,9 +479,7 @@ def tuning(n_iter=60):
                 "rank_test_f1",
             ]
 
-            holdout_summary = holdout_results[
-                result_columns
-            ].copy()
+            holdout_summary = holdout_results[result_columns].copy()
 
             holdout_summary = holdout_summary.rename(
                 columns={
@@ -531,13 +494,11 @@ def tuning(n_iter=60):
 
             # Calculate train-validation performance gaps
             holdout_summary["roc_auc_gap"] = (
-                holdout_summary["train_roc_auc"]
-                - holdout_summary["validation_roc_auc"]
+                holdout_summary["train_roc_auc"] - holdout_summary["validation_roc_auc"]
             )
 
             holdout_summary["f1_gap"] = (
-                holdout_summary["train_f1"]
-                - holdout_summary["validation_f1"]
+                holdout_summary["train_f1"] - holdout_summary["validation_f1"]
             )
 
             holdout_summary.insert(0, "model", model_name)
@@ -549,9 +510,7 @@ def tuning(n_iter=60):
             # 11. Best configuration for each metric
             for metric in scoring:
 
-                best_index = holdout_summary[
-                    f"validation_{metric}"
-                ].idxmax()
+                best_index = holdout_summary[f"validation_{metric}"].idxmax()
 
                 best_row = holdout_summary.loc[best_index]
 
@@ -565,31 +524,12 @@ def tuning(n_iter=60):
                     "feature_set": feature_set,
                     "n_features": len(features),
                     "optimized_for": metric,
-
-                    "train_roc_auc": float(
-                        best_row["train_roc_auc"]
-                    ),
-
-                    "validation_roc_auc": float(
-                        best_row["validation_roc_auc"]
-                    ),
-
-                    "roc_auc_gap": float(
-                        best_row["roc_auc_gap"]
-                    ),
-
-                    "train_f1": float(
-                        best_row["train_f1"]
-                    ),
-
-                    "validation_f1": float(
-                        best_row["validation_f1"]
-                    ),
-
-                    "f1_gap": float(
-                        best_row["f1_gap"]
-                    ),
-
+                    "train_roc_auc": float(best_row["train_roc_auc"]),
+                    "validation_roc_auc": float(best_row["validation_roc_auc"]),
+                    "roc_auc_gap": float(best_row["roc_auc_gap"]),
+                    "train_f1": float(best_row["train_f1"]),
+                    "validation_f1": float(best_row["validation_f1"]),
+                    "f1_gap": float(best_row["f1_gap"]),
                     "best_params": best_params,
                 }
 
@@ -600,28 +540,16 @@ def tuning(n_iter=60):
                     f"{best_row[f'validation_{metric}']:.4f}"
                 )
 
-                print(
-                    f"Training {metric}: "
-                    f"{best_row[f'train_{metric}']:.4f}"
-                )
+                print(f"Training {metric}: " f"{best_row[f'train_{metric}']:.4f}")
 
-                print(
-                    f"Train-validation gap: "
-                    f"{best_row[f'{metric}_gap']:.4f}"
-                )
+                print(f"Train-validation gap: " f"{best_row[f'{metric}_gap']:.4f}")
 
                 print(f"Parameters: {best_params}")
 
                 # 12. Save best parameters to JSON
-                model_id = (
-                    model_name.lower()
-                    .replace(" ", "_")
-                    .replace("-", "_")
-                )
+                model_id = model_name.lower().replace(" ", "_").replace("-", "_")
 
-                json_path = tuning_dir / (
-                    f"{model_id}_{feature_set}_{metric}.json"
-                )
+                json_path = tuning_dir / (f"{model_id}_{feature_set}_{metric}.json")
 
                 json_data = {
                     **result,
@@ -632,9 +560,7 @@ def tuning(n_iter=60):
                     "n_iter": search.n_iter,
                 }
 
-                with open(
-                    json_path, "w", encoding="utf-8"
-                ) as f:
+                with open(json_path, "w", encoding="utf-8") as f:
                     json.dump(
                         json_data,
                         f,
@@ -682,7 +608,9 @@ def tuning(n_iter=60):
                 "validation_f1",
                 "f1_gap",
             ]
-        ].round(4).to_string(index=False)
+        ]
+        .round(4)
+        .to_string(index=False)
     )
 
     return final_results
@@ -690,4 +618,3 @@ def tuning(n_iter=60):
 
 if __name__ == "__main__":
     tuning()
-

@@ -15,18 +15,16 @@ from src.config import (
     MODELS_SELECTED,
     MODEL_PREPROCESSING,
     MODEL_CONFIGS,
-    MODEL_THRESHOLDS
+    MODEL_THRESHOLDS,
 )
 
-from src.c_features.outliers import fit_outliers, apply_outliers
-from src.c_features.power_transformer import fit_skewness, apply_skewness
-from src.c_features.encoding import fit_encoder, apply_encoder
-from src.c_features.scaling import fit_scaler, apply_scaler
+from src.c_transformers.outliers import fit_outliers, apply_outliers
+from src.c_transformers.power_transformer import fit_skewness, apply_skewness
+from src.c_transformers.encoding import fit_encoder, apply_encoder
+from src.c_transformers.scaling import fit_scaler, apply_scaler
 from src.e_models.models import train_model
 from deployment.preprocessing import ChurnPreprocessor
 from deployment.export_model import export_model
-
-
 
 """
 MODEL TRAINING, VALIDATION AND DEPLOYMENT
@@ -191,7 +189,6 @@ The main outputs are:
 """
 
 
-
 # ==========================================================
 # DEPLOYMENT CONFIGURATION
 # ==========================================================
@@ -200,8 +197,6 @@ The main outputs are:
 
 EXPORT_FOR_DEPLOYMENT = True
 DEPLOYMENT_FEATURE_SET = "KEEP_AND_MAYBE"
-
-
 
 
 def preprocess_model(x_train, x_validation, model_name):
@@ -222,30 +217,20 @@ def preprocess_model(x_train, x_validation, model_name):
 
         transformers = fit_skewness(x_train)
         x_train = apply_skewness(x_train, transformers, save=False)
-        x_validation = apply_skewness(
-            x_validation, transformers, save=False
-        )
+        x_validation = apply_skewness(x_validation, transformers, save=False)
 
     encoder, encoded_cols = fit_encoder(x_train)
 
     if encoded_cols:
-        x_train = apply_encoder(
-            x_train, encoder, encoded_cols, save=False
-        )
-        x_validation = apply_encoder(
-            x_validation, encoder, encoded_cols, save=False
-        )
+        x_train = apply_encoder(x_train, encoder, encoded_cols, save=False)
+        x_validation = apply_encoder(x_validation, encoder, encoded_cols, save=False)
 
     if preprocessing == "full":
 
         scaler, scaled_cols = fit_scaler(x_train)
 
-        x_train = apply_scaler(
-            x_train, scaler, scaled_cols, save=False
-        )
-        x_validation = apply_scaler(
-            x_validation, scaler, scaled_cols, save=False
-        )
+        x_train = apply_scaler(x_train, scaler, scaled_cols, save=False)
+        x_validation = apply_scaler(x_validation, scaler, scaled_cols, save=False)
 
     remaining = x_train.select_dtypes(
         include=["object", "category", "string"]
@@ -259,16 +244,13 @@ def preprocess_model(x_train, x_validation, model_name):
 
 def modeling():
 
-
     # timestamp
 
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     run_timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # 1. Load training and validation datasets
-    x_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_train.csv", sep=";"
-    )
+    x_train = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_X_train.csv", sep=";")
     y_train = pd.read_csv(
         SPLIT_DATA_DIR / "Telco_customer_y_train.csv", sep=";"
     ).squeeze("columns")
@@ -282,8 +264,7 @@ def modeling():
 
     # 2. Load Feature Selection results
     fs_summary = pd.read_csv(
-        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
-        sep=";"
+        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv", sep=";"
     )
 
     keep_vars = fs_summary.loc[
@@ -291,8 +272,7 @@ def modeling():
     ].tolist()
 
     maybe_vars = fs_summary.loc[
-        fs_summary["What to do?"] == "TRY WITH AND WITHOUT",
-        "Predictor"
+        fs_summary["What to do?"] == "TRY WITH AND WITHOUT", "Predictor"
     ].tolist()
 
     # 3. Define feature sets
@@ -317,13 +297,10 @@ def modeling():
             x_train_selected = x_train[features].copy()
             x_validation_selected = x_validation[features].copy()
 
-
             # Fit preprocessing on training data only
             fitted_preprocessor = ChurnPreprocessor(model_name)
 
-            x_train_processed = fitted_preprocessor.fit_transform(
-                x_train_selected
-            )
+            x_train_processed = fitted_preprocessor.fit_transform(x_train_selected)
 
             x_validation_processed = fitted_preprocessor.transform(
                 x_validation_selected
@@ -345,7 +322,6 @@ def modeling():
 
             all_results.append(results)
 
-
             # ==========================================================
             # EXPORT MODEL FOR GRADIO / HUGGING FACE
             # ==========================================================
@@ -364,8 +340,7 @@ def modeling():
                 reference_customer = eligible.iloc[0]
 
                 # Export trained model and fitted preprocessing
-               
-              
+
                 metadata_path = export_model(
                     model_name=model_name,
                     fitted_model=fitted[model_name],
@@ -377,20 +352,13 @@ def modeling():
 
                 print(f"Exported for Gradio: {metadata_path}")
 
-
     # 5. Combine results
-    final_results = pd.concat(
-        all_results, ignore_index=True
-    )
+    final_results = pd.concat(all_results, ignore_index=True)
 
     # 6. Save results
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    final_results.to_csv(
-        REPORTS_DIR / "modeling_results.csv",
-        sep=";",
-        index=False
-    )
+    final_results.to_csv(REPORTS_DIR / "modeling_results.csv", sep=";", index=False)
 
     # 7. Compare validation results
     validation_results = final_results.loc[
@@ -402,11 +370,9 @@ def modeling():
 
     print(
         validation_results[
-            ["model", "feature_set", "roc_auc",
-             "pr_auc", "f1", "recall"]
+            ["model", "feature_set", "roc_auc", "pr_auc", "f1", "recall"]
         ].to_string(index=False)
     )
-
 
     # 8. Compare training and validation performance
     metrics_to_compare = [
@@ -430,8 +396,7 @@ def modeling():
 
     # Flatten column names
     comparison.columns = [
-        f"{metric}_{dataset}"
-        for metric, dataset in comparison.columns
+        f"{metric}_{dataset}" for metric, dataset in comparison.columns
     ]
 
     comparison = comparison.reset_index()
@@ -439,8 +404,7 @@ def modeling():
     # Calculate training-validation gaps
     for metric in metrics_to_compare:
         comparison[f"{metric}_gap"] = (
-            comparison[f"{metric}_train"]
-            - comparison[f"{metric}_validation"]
+            comparison[f"{metric}_train"] - comparison[f"{metric}_validation"]
         )
 
     # Sort by validation ROC-AUC
@@ -473,15 +437,10 @@ def modeling():
 
     print("\nTraining vs Validation Comparison:")
 
-    print(
-        comparison[columns_to_display]
-        .round(3)
-        .to_string(index=False)
-    )
+    print(comparison[columns_to_display].round(3).to_string(index=False))
 
     final_results = pd.concat(all_results, ignore_index=True)
 
-    
     # ==========================================================
     # 9 MODELING HISTORY - ACCUMULATE RESULTS FROM ALL RUNS
     # ==========================================================
@@ -494,17 +453,12 @@ def modeling():
 
     # Store model configuration and feature information
     history["features"] = history["feature_set"].map(
-        lambda feature_set: json.dumps(
-            feature_sets[feature_set],
-            ensure_ascii=False
-        )
+        lambda feature_set: json.dumps(feature_sets[feature_set], ensure_ascii=False)
     )
 
     history["hyperparameters"] = history["model"].map(
         lambda model_name: json.dumps(
-            MODEL_CONFIGS[model_name]["params"],
-            ensure_ascii=False,
-            default=str
+            MODEL_CONFIGS[model_name]["params"], ensure_ascii=False, default=str
         )
     )
 
@@ -523,7 +477,7 @@ def modeling():
         index=False,
         mode="a",
         header=not history_path.exists(),
-        encoding="utf-8-sig"
+        encoding="utf-8-sig",
     )
 
     return final_results

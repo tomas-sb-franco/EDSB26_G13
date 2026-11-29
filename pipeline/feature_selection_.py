@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import sys
 import pandas as pd
@@ -31,10 +30,9 @@ from src.d_feat_select.c_numerical_features import (
 )
 
 # Feature transformation functions
-from src.c_features.outliers import fit_outliers, apply_outliers
-from src.c_features.power_transformer import fit_skewness, apply_skewness
-from src.c_features.scaling import fit_scaler, apply_scaler
-
+from src.c_transformers.outliers import fit_outliers, apply_outliers
+from src.c_transformers.power_transformer import fit_skewness, apply_skewness
+from src.c_transformers.scaling import fit_scaler, apply_scaler
 
 #### Feature Selection Procedure
 
@@ -159,7 +157,6 @@ in at least 3 out of 5 folds.
 """
 
 
-
 def fit_feature_selection(X, y):
 
     X = X.copy()
@@ -177,10 +174,7 @@ def fit_feature_selection(X, y):
     chi_summary = select_best_cat_features(X, y)
 
     chi_square_counts = dict(
-        zip(
-            chi_summary["Predictor"],
-            chi_summary["Chi-Square number of YES"]
-        )
+        zip(chi_summary["Predictor"], chi_summary["Chi-Square number of YES"])
     )
 
     #########################################
@@ -188,29 +182,19 @@ def fit_feature_selection(X, y):
     #########################################
 
     correlated_groups, correlation_table = redundant_features(
-        X,
-        y,
-        threshold=0.8,
-        verbose=False
+        X, y, threshold=0.8, verbose=False
     )
 
     #########################################
     # STEP 3 - DT FOR CORRELATED FEATURES
     #########################################
 
-    group_winners_count, not_best_vars, ambiguous_vars = (
-        select_best_features_dt_corr(
-            X,
-            y,
-            correlated_groups
-        )
+    group_winners_count, not_best_vars, ambiguous_vars = select_best_features_dt_corr(
+        X, y, correlated_groups
     )
 
     # Remove redundant variables
-    X_reduced = X.drop(
-        columns=not_best_vars,
-        errors="ignore"
-    )
+    X_reduced = X.drop(columns=not_best_vars, errors="ignore")
 
     for var in not_best_vars:
         notes[var] = "Highly correlated"
@@ -220,8 +204,7 @@ def fit_feature_selection(X, y):
     #########################################
 
     numerical_features = [
-        col for col in X_reduced.columns
-        if col not in categorical_features
+        col for col in X_reduced.columns if col not in categorical_features
     ]
 
     rfe_counts = {var: 0 for var in numerical_features}
@@ -230,14 +213,10 @@ def fit_feature_selection(X, y):
 
     # NEW: Logistic L1 counts for binary variables only
     logistic_l1_counts = {
-        var: 0 for var in numerical_features
-        if var in binary_features
+        var: 0 for var in numerical_features if var in binary_features
     }
 
-    for fold, (train_index, val_index) in enumerate(
-        skf.split(X_reduced, y),
-        start=1
-    ):
+    for fold, (train_index, val_index) in enumerate(skf.split(X_reduced, y), start=1):
 
         print(f"Processing Feature Selection fold {fold}/{n_splits}")
 
@@ -245,10 +224,7 @@ def fit_feature_selection(X, y):
         y_train = y.iloc[train_index].copy()
 
         # Numerical and binary features
-        X_train_num = X_train.drop(
-            columns=categorical_features,
-            errors="ignore"
-        ).copy()
+        X_train_num = X_train.drop(columns=categorical_features, errors="ignore").copy()
 
         #########################################
         # STEP 4.1 - OUTLIER TREATMENT
@@ -257,50 +233,32 @@ def fit_feature_selection(X, y):
 
         outlier_bounds = fit_outliers(X_train_num)
 
-        X_train_transformed = apply_outliers(
-            X_train_num,
-            outlier_bounds
-        )
+        X_train_transformed = apply_outliers(X_train_num, outlier_bounds)
 
         #########################################
         # STEP 4.2 - POWER TRANSFORM
         # RFE AND LASSO ONLY
         #########################################
 
-        skew_params = fit_skewness(
-            X_train_transformed
-        )
+        skew_params = fit_skewness(X_train_transformed)
 
-        X_train_transformed = apply_skewness(
-            X_train_transformed,
-            skew_params
-        )
+        X_train_transformed = apply_skewness(X_train_transformed, skew_params)
 
         #########################################
         # STEP 4.3 - SCALING
         # RFE AND LASSO ONLY
         #########################################
 
-        scaler, scaled_cols = fit_scaler(
-            X_train_transformed
-        )
+        scaler, scaled_cols = fit_scaler(X_train_transformed)
 
-        X_train_transformed = apply_scaler(
-            X_train_transformed,
-            scaler,
-            scaled_cols
-        )
+        X_train_transformed = apply_scaler(X_train_transformed, scaler, scaled_cols)
 
         #########################################
         # STEP 4.4 - RFE
         # TRANSFORMED DATA
         #########################################
 
-        rfe_selected = select_features_rfe(
-            X_train_transformed,
-            y_train,
-            n_features=10
-        )
+        rfe_selected = select_features_rfe(X_train_transformed, y_train, n_features=10)
 
         #########################################
         # STEP 4.5 - LASSO
@@ -311,7 +269,7 @@ def fit_feature_selection(X, y):
             X_train_transformed,
             y_train,
             binary_features=binary_features,
-            threshold=0.001
+            threshold=0.001,
         )
 
         #########################################
@@ -319,11 +277,7 @@ def fit_feature_selection(X, y):
         # ORIGINAL DATA - NO TRANSFORMATIONS
         #########################################
 
-        dt_selected = select_features_dt(
-            X_train_num,
-            y_train,
-            random_state=RANDOM_SEED
-        )
+        dt_selected = select_features_dt(X_train_num, y_train, random_state=RANDOM_SEED)
 
         #########################################
         # STEP 4.7 - LOGISTIC REGRESSION L1
@@ -336,7 +290,7 @@ def fit_feature_selection(X, y):
             binary_features=binary_features,
             C=0.1,
             threshold=1e-6,
-            random_state=RANDOM_SEED
+            random_state=RANDOM_SEED,
         )
 
         #########################################
@@ -377,34 +331,22 @@ def fit_feature_selection(X, y):
 
         elif var in categorical_features:
 
-            decision = (
-                "KEEP" if chi_value >= 4
-                else "REMOVE"
-            )
+            decision = "KEEP" if chi_value >= 4 else "REMOVE"
 
         else:
 
             # Binary variables:
             # RFE + Logistic L1 + Decision Tree
             if var in binary_features:
-                method_values = (
-                    rfe_value,
-                    logistic_l1_value,
-                    dt_value
-                )
+                method_values = (rfe_value, logistic_l1_value, dt_value)
 
             # Other numerical variables:
             # RFE + Lasso + Decision Tree
             else:
-                method_values = (
-                    rfe_value,
-                    lasso_value,
-                    dt_value
-                )
+                method_values = (rfe_value, lasso_value, dt_value)
 
             model_votes = sum(
-                value != "" and value >= min_votes
-                for value in method_values
+                value != "" and value >= min_votes for value in method_values
             )
 
             if model_votes == 3:
@@ -416,36 +358,34 @@ def fit_feature_selection(X, y):
             else:
                 decision = "REMOVE"
 
-        rows.append({
-            "Predictor": var,
-            "Chi-Square": chi_value,
-            "RFE": rfe_value,
-            "Lasso": lasso_value,
-            "Logistic L1": logistic_l1_value,
-            "DT": dt_value,
-            "What to do?": decision,
-            "Notes": note
-        })
+        rows.append(
+            {
+                "Predictor": var,
+                "Chi-Square": chi_value,
+                "RFE": rfe_value,
+                "Lasso": lasso_value,
+                "Logistic L1": logistic_l1_value,
+                "DT": dt_value,
+                "What to do?": decision,
+                "Notes": note,
+            }
+        )
 
     final_matrix = pd.DataFrame(rows)
 
     keep_vars = final_matrix.loc[
-        final_matrix["What to do?"] == "KEEP",
-        "Predictor"
+        final_matrix["What to do?"] == "KEEP", "Predictor"
     ].tolist()
 
     maybe_vars = final_matrix.loc[
-        final_matrix["What to do?"] == "TRY WITH AND WITHOUT",
-        "Predictor"
+        final_matrix["What to do?"] == "TRY WITH AND WITHOUT", "Predictor"
     ].tolist()
 
     drop_vars = final_matrix.loc[
-        final_matrix["What to do?"] == "REMOVE",
-        "Predictor"
+        final_matrix["What to do?"] == "REMOVE", "Predictor"
     ].tolist()
 
     return final_matrix, keep_vars, maybe_vars, drop_vars
-
 
 
 def feature_selection():
@@ -454,37 +394,28 @@ def feature_selection():
     # LOAD TRAINING DATA
     #########################################
 
-    x_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_train.csv",
-        sep=";"
-    )
+    x_train = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_X_train.csv", sep=";")
 
     y_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_train.csv", sep=";"
     ).squeeze("columns")
 
     #########################################
     # RUN FEATURE SELECTION
     #########################################
 
-    final_matrix, keep_vars, maybe_vars, drop_vars = (
-        fit_feature_selection(x_train, y_train)
+    final_matrix, keep_vars, maybe_vars, drop_vars = fit_feature_selection(
+        x_train, y_train
     )
 
     #########################################
     # SAVE RESULTS
     #########################################
 
-    NUMERICAL_FEATURES_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    NUMERICAL_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
 
     final_matrix.to_csv(
-        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
-        sep=";",
-        index=False
+        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv", sep=";", index=False
     )
 
     print("\nFeature Selection completed.")
