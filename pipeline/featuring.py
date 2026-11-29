@@ -9,12 +9,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-from src.z_config.transformers import (
+from src.config.transformers import (
     SKEW_THRESHOLD,
     CARDINALITY_THRESHOLD,
     ZERO_RATIO_THRESHOLD,
 )
-from src.z_config.dir import (
+from src.config.dir import (
     SPLIT_DATA_DIR,
     REPORTS_DIR,
 )
@@ -24,8 +24,8 @@ from src.c_transformers.scaling import fit_scaler, apply_scaler
 import pandas as pd
 
 
-from src.z_config.models import MODELS_SELECTED
-from src.z_config.dir import SPLIT_DATA_DIR
+from src.config.models import MODELS_SELECTED
+from src.config.dir import SPLIT_DATA_DIR
 from src.e_models.models import train_model
 
 

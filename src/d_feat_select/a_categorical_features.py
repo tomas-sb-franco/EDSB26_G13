@@ -1,7 +1,7 @@
 import pandas as pd
 import scipy.stats as stats
 
-from src.z_config.feature_selection import skf, categorical_features
+from src.config.feature_selection import skf, categorical_features
 
 """ Function that applies the Chi-Square method to exclude 
 categorical features that are not suitable for predicting

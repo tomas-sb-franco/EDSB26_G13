@@ -1,6 +1,6 @@
-from src.z_config.data_types import ORDINAL_COLUMNS
-from src.z_config.transformers import SCALER_TYPE
-from src.z_config.dir import SCALED_DATA_DIR
+from src.config.data_types import ORDINAL_COLUMNS
+from src.config.transformers import SCALER_TYPE
+from src.config.dir import SCALED_DATA_DIR
 from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 import pandas as pd
 

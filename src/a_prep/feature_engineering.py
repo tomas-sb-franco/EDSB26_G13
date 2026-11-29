@@ -1,5 +1,5 @@
 import pandas as pd
-from src.z_config.dir import ENGINEERED_DATA_DIR
+from src.config.dir import ENGINEERED_DATA_DIR
 
 
 # Core Services Score

@@ -28,7 +28,7 @@ def apply_pipeline(X, fitted_steps):
 if __name__ == "__main__":
 
     import pandas as pd
-    from src.z_config import PIPELINES
+    from src.config import PIPELINES
 
     #  Example usage
     df = pd.DataFrame(

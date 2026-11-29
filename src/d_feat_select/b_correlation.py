@@ -3,7 +3,7 @@ from itertools import combinations
 from collections import defaultdict
 from sklearn.tree import DecisionTreeClassifier
 
-from src.z_config import skf, binary_features, categorical_features, RANDOM_SEED
+from src.config import skf, binary_features, categorical_features, RANDOM_SEED
 
 """Apply Spearman Correlation to numerical features and then use Decision Tree
  to exclude the correlated features less suited to explain the target"""

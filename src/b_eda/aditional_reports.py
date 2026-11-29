@@ -1,5 +1,5 @@
-from src.z_config.transformers import IQR_FACTOR
-from src.z_config.dir import REPORTS_DIR
+from src.config.transformers import IQR_FACTOR
+from src.config.dir import REPORTS_DIR
 import pandas as pd
 import matplotlib.pyplot as plt
 

@@ -1,5 +1,5 @@
 from sklearn.model_selection import train_test_split
-from src.z_config.dir import SPLIT_DATA_DIR
+from src.config.dir import SPLIT_DATA_DIR
 
 
 def split_data(df, target=None, random_state=42):
