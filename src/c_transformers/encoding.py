@@ -1,5 +1,5 @@
 from src.z_config.dir import ENCODED_DATA_DIR
-from sklearn.preprocessing import OneHotEncoders
+from sklearn.preprocessing import OneHotEncoder
 import pandas as pd
 import numpy as np
 
