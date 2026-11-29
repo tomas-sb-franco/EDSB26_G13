@@ -1,4 +1,3 @@
-
 """
 MODEL EVALUATION AND CLASSIFICATION THRESHOLD OPTIMIZATION
 =========================================================
@@ -30,7 +29,7 @@ Only the KEEP_AND_MAYBE feature set is evaluated.
 
 Features are selected from:
 
-    data/c_numerical_features/feature_selection_summary.csv   
+    data/c_numerical_features/feature_selection_summary.csv
 
 
 3. MODEL CONFIGURATION AND TRAINING
@@ -132,7 +131,7 @@ are converted into binary classifications:
     Predicted churn = 1 if probability >= threshold
     Predicted churn = 0 otherwise
 
-    
+
 9. OPTIMAL THRESHOLD SELECTION ADN VISUALIZATION
 ------------------------------------------------
 For each model, the threshold that maximizes the
@@ -206,22 +205,20 @@ import matplotlib.pyplot as plt
 
 from sklearn import metrics
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-from src.config import (
+from src.z_config.dir import (
     SPLIT_DATA_DIR,
     NUMERICAL_FEATURES_DIR,
     REPORTS_DIR,
-    MODEL_CONFIGS,
 )
+from src.z_config.models import MODEL_CONFIGS
 
 from pipeline.modeling import preprocess_model
-
 
 #########################################
 # CONFIGURATION
@@ -243,6 +240,7 @@ THRESHOLDS = np.linspace(0.10, 0.90, 81)
 # THRESHOLD EVALUATION
 #########################################
 
+
 def evaluate_thresholds(y_true, probabilities):
     """Calculate classification metrics for each threshold."""
 
@@ -250,41 +248,22 @@ def evaluate_thresholds(y_true, probabilities):
 
     for threshold in THRESHOLDS:
 
-        predictions = (
-            probabilities >= threshold
-        ).astype(int)
+        predictions = (probabilities >= threshold).astype(int)
 
-        results.append({
-            "threshold": round(float(threshold), 3),
-
-            "precision": metrics.precision_score(
-                y_true,
-                predictions,
-                zero_division=0
-            ),
-
-            "recall": metrics.recall_score(
-                y_true,
-                predictions,
-                zero_division=0
-            ),
-
-            "f1": metrics.f1_score(
-                y_true,
-                predictions,
-                zero_division=0
-            ),
-
-            "accuracy": metrics.accuracy_score(
-                y_true,
-                predictions
-            ),
-
-            "balanced_accuracy": metrics.balanced_accuracy_score(
-                y_true,
-                predictions
-            ),
-        })
+        results.append(
+            {
+                "threshold": round(float(threshold), 3),
+                "precision": metrics.precision_score(
+                    y_true, predictions, zero_division=0
+                ),
+                "recall": metrics.recall_score(y_true, predictions, zero_division=0),
+                "f1": metrics.f1_score(y_true, predictions, zero_division=0),
+                "accuracy": metrics.accuracy_score(y_true, predictions),
+                "balanced_accuracy": metrics.balanced_accuracy_score(
+                    y_true, predictions
+                ),
+            }
+        )
 
     return pd.DataFrame(results)
 
@@ -293,47 +272,37 @@ def evaluate_thresholds(y_true, probabilities):
 # MODEL EVALUATION
 #########################################
 
+
 def model_evaluation():
 
     #########################################
     # 1. LOAD TRAINING AND VALIDATION DATA
     #########################################
 
-    x_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_train.csv",
-        sep=";"
-    )
+    x_train = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_X_train.csv", sep=";")
 
     y_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_train.csv", sep=";"
     ).squeeze("columns")
 
     x_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv", sep=";"
     )
 
     y_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv", sep=";"
     ).squeeze("columns")
 
     # Binary target: 0 = no churn, 1 = churn
     if not set(y_train.unique()).issubset({0, 1}):
-        raise ValueError(
-            "The target must be encoded as 0 and 1."
-        )
+        raise ValueError("The target must be encoded as 0 and 1.")
 
     if not set(y_validation.unique()).issubset({0, 1}):
-        raise ValueError(
-            "The target must be encoded as 0 and 1."
-        )
+        raise ValueError("The target must be encoded as 0 and 1.")
 
     if y_train.nunique() != 2 or y_validation.nunique() != 2:
         raise ValueError(
-            "Both training and validation must contain "
-            "the two target classes."
+            "Both training and validation must contain " "the two target classes."
         )
 
     #########################################
@@ -341,48 +310,32 @@ def model_evaluation():
     #########################################
 
     fs_summary = pd.read_csv(
-        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
-        sep=";"
+        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv", sep=";"
     )
 
     features = fs_summary.loc[
-        fs_summary["What to do?"].isin(
-            ["KEEP", "TRY WITH AND WITHOUT"]
-        ),
-        "Predictor"
+        fs_summary["What to do?"].isin(["KEEP", "TRY WITH AND WITHOUT"]), "Predictor"
     ].tolist()
 
     x_train_selected = x_train[features].copy()
 
-    x_validation_selected = (
-        x_validation[features].copy()
-    )
+    x_validation_selected = x_validation[features].copy()
 
     #########################################
     # 3. CREATE UNIQUE OUTPUT DIRECTORY
     #########################################
 
-    base_output_dir = (
-        REPORTS_DIR / "model_evaluation"
-    )
+    base_output_dir = REPORTS_DIR / "model_evaluation"
 
-    base_output_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    base_output_dir.mkdir(parents=True, exist_ok=True)
 
     # Unique timestamp for each execution
-    run_id = datetime.now().strftime(
-        "%Y%m%d_%H%M%S_%f"
-    )
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
     output_dir = base_output_dir / run_id
 
     # exist_ok=False prevents accidental reuse
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=False
-    )
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     print(f"\nEvaluation run: {run_id}")
     print(f"Output directory: {output_dir}")
@@ -396,9 +349,7 @@ def model_evaluation():
     summary = []
 
     # Precision-Recall figure
-    fig_pr, ax_pr = plt.subplots(
-        figsize=(10, 7)
-    )
+    fig_pr, ax_pr = plt.subplots(figsize=(10, 7))
 
     baseline_pr = y_validation.mean()
 
@@ -406,13 +357,11 @@ def model_evaluation():
         baseline_pr,
         linestyle="--",
         color="gray",
-        label=f"Baseline (prevalence = {baseline_pr:.3f})"
+        label=f"Baseline (prevalence = {baseline_pr:.3f})",
     )
 
     # ROC figure
-    fig_roc, ax_roc = plt.subplots(
-        figsize=(10, 7)
-    )
+    fig_roc, ax_roc = plt.subplots(figsize=(10, 7))
 
     # ROC baseline: random classifier
     ax_roc.plot(
@@ -420,7 +369,7 @@ def model_evaluation():
         [0, 1],
         linestyle="--",
         color="gray",
-        label="Random classifier (AUC = 0.500)"
+        label="Random classifier (AUC = 0.500)",
     )
 
     #########################################
@@ -432,15 +381,11 @@ def model_evaluation():
         print(f"\nEvaluating: {model_name}")
 
         if model_name not in MODEL_CONFIGS:
-            raise ValueError(
-                f"Model not found in MODEL_CONFIGS: {model_name}"
-            )
+            raise ValueError(f"Model not found in MODEL_CONFIGS: {model_name}")
 
         # Preprocessing fitted on training data only
         x_tr, x_val = preprocess_model(
-            x_train_selected.copy(),
-            x_validation_selected.copy(),
-            model_name
+            x_train_selected.copy(), x_validation_selected.copy(), model_name
         )
 
         #########################################
@@ -449,9 +394,7 @@ def model_evaluation():
 
         model_config = MODEL_CONFIGS[model_name]
 
-        model = model_config["class"](
-            **model_config["params"]
-        )
+        model = model_config["class"](**model_config["params"])
 
         model.fit(x_tr, y_train)
 
@@ -459,152 +402,96 @@ def model_evaluation():
         # 5.2 PREDICT PROBABILITIES
         #########################################
 
-        positive_class_index = list(
-            model.classes_
-        ).index(1)
+        positive_class_index = list(model.classes_).index(1)
 
-        probabilities = model.predict_proba(
-            x_val
-        )[:, positive_class_index]
+        probabilities = model.predict_proba(x_val)[:, positive_class_index]
 
         #########################################
         # 6. PRECISION-RECALL CURVE
         #########################################
 
-        precision, recall, _ = (
-            metrics.precision_recall_curve(
-                y_validation,
-                probabilities
-            )
+        precision, recall, _ = metrics.precision_recall_curve(
+            y_validation, probabilities
         )
 
-        pr_auc = metrics.average_precision_score(
-            y_validation,
-            probabilities
-        )
+        pr_auc = metrics.average_precision_score(y_validation, probabilities)
 
         ax_pr.plot(
-            recall,
-            precision,
-            linewidth=2,
-            label=f"{model_name} (AP = {pr_auc:.3f})"
+            recall, precision, linewidth=2, label=f"{model_name} (AP = {pr_auc:.3f})"
         )
 
         #########################################
         # 7. ROC CURVE
         #########################################
 
-        fpr, tpr, _ = metrics.roc_curve(
-            y_validation,
-            probabilities
-        )
+        fpr, tpr, _ = metrics.roc_curve(y_validation, probabilities)
 
-        roc_auc = metrics.roc_auc_score(
-            y_validation,
-            probabilities
-        )
+        roc_auc = metrics.roc_auc_score(y_validation, probabilities)
 
-        ax_roc.plot(
-            fpr,
-            tpr,
-            linewidth=2,
-            label=f"{model_name} (AUC = {roc_auc:.3f})"
-        )
+        ax_roc.plot(fpr, tpr, linewidth=2, label=f"{model_name} (AUC = {roc_auc:.3f})")
 
         #########################################
         # 8. EVALUATE THRESHOLDS
         #########################################
 
-        threshold_results = evaluate_thresholds(
-            y_validation,
-            probabilities
-        )
+        threshold_results = evaluate_thresholds(y_validation, probabilities)
 
-        threshold_results.insert(
-            0,
-            "model",
-            model_name
-        )
+        threshold_results.insert(0, "model", model_name)
 
-        all_thresholds.append(
-            threshold_results
-        )
+        all_thresholds.append(threshold_results)
 
         # Threshold with highest F1
-        best_index = (
-            threshold_results["f1"].idxmax()
-        )
+        best_index = threshold_results["f1"].idxmax()
 
-        best_row = threshold_results.loc[
-            best_index
-        ]
+        best_row = threshold_results.loc[best_index]
 
         # Standard threshold = 0.5
         default_row = threshold_results.loc[
-            np.isclose(
-                threshold_results["threshold"],
-                0.5
-            )
+            np.isclose(threshold_results["threshold"], 0.5)
         ].iloc[0]
 
-        summary.append({
-            "model": model_name,
-            "roc_auc": roc_auc,
-            "pr_auc": pr_auc,
-            "f1_default": default_row["f1"],
-            "precision_default": default_row["precision"],
-            "recall_default": default_row["recall"],
-            "best_threshold_f1": best_row["threshold"],
-            "best_f1": best_row["f1"],
-            "precision_best_f1": best_row["precision"],
-            "recall_best_f1": best_row["recall"],
-        })
+        summary.append(
+            {
+                "model": model_name,
+                "roc_auc": roc_auc,
+                "pr_auc": pr_auc,
+                "f1_default": default_row["f1"],
+                "precision_default": default_row["precision"],
+                "recall_default": default_row["recall"],
+                "best_threshold_f1": best_row["threshold"],
+                "best_f1": best_row["f1"],
+                "precision_best_f1": best_row["precision"],
+                "recall_best_f1": best_row["recall"],
+            }
+        )
 
         #########################################
         # 9. THRESHOLD CHART
         #########################################
 
-        fig, ax = plt.subplots(
-            figsize=(9, 5)
-        )
+        fig, ax = plt.subplots(figsize=(9, 5))
 
-        for metric_name in [
-            "precision",
-            "recall",
-            "f1"
-        ]:
+        for metric_name in ["precision", "recall", "f1"]:
 
             ax.plot(
                 threshold_results["threshold"],
                 threshold_results[metric_name],
                 label=metric_name.capitalize(),
-                linewidth=2
+                linewidth=2,
             )
 
-        ax.axvline(
-            0.5,
-            color="gray",
-            linestyle="--",
-            label="Default threshold = 0.5"
-        )
+        ax.axvline(0.5, color="gray", linestyle="--", label="Default threshold = 0.5")
 
         ax.axvline(
             best_row["threshold"],
             color="black",
             linestyle=":",
-            label=(
-                "Best F1 threshold = "
-                f"{best_row['threshold']:.2f}"
-            )
+            label=("Best F1 threshold = " f"{best_row['threshold']:.2f}"),
         )
 
-        ax.set_title(
-            f"Threshold Analysis - {model_name}"
-        )
+        ax.set_title(f"Threshold Analysis - {model_name}")
 
-        ax.set_xlabel(
-            "Classification Threshold"
-        )
+        ax.set_xlabel("Classification Threshold")
 
         ax.set_ylabel("Score")
 
@@ -615,16 +502,10 @@ def model_evaluation():
 
         fig.tight_layout()
 
-        model_id = (
-            model_name.lower()
-            .replace(" ", "_")
-            .replace("-", "_")
-        )
+        model_id = model_name.lower().replace(" ", "_").replace("-", "_")
 
         fig.savefig(
-            output_dir / f"{model_id}_thresholds.png",
-            dpi=150,
-            bbox_inches="tight"
+            output_dir / f"{model_id}_thresholds.png", dpi=150, bbox_inches="tight"
         )
 
         plt.close(fig)
@@ -639,9 +520,7 @@ def model_evaluation():
     # 10. SAVE PRECISION-RECALL CURVES
     #########################################
 
-    ax_pr.set_title(
-        "Precision-Recall Curves - Validation"
-    )
+    ax_pr.set_title("Precision-Recall Curves - Validation")
 
     ax_pr.set_xlabel("Recall")
     ax_pr.set_ylabel("Precision")
@@ -655,9 +534,7 @@ def model_evaluation():
     fig_pr.tight_layout()
 
     fig_pr.savefig(
-        output_dir / "precision_recall_curves.png",
-        dpi=150,
-        bbox_inches="tight"
+        output_dir / "precision_recall_curves.png", dpi=150, bbox_inches="tight"
     )
 
     plt.close(fig_pr)
@@ -666,34 +543,22 @@ def model_evaluation():
     # 11. SAVE ROC CURVES
     #########################################
 
-    ax_roc.set_title(
-        "ROC Curves - Validation"
-    )
+    ax_roc.set_title("ROC Curves - Validation")
 
-    ax_roc.set_xlabel(
-        "False Positive Rate"
-    )
+    ax_roc.set_xlabel("False Positive Rate")
 
-    ax_roc.set_ylabel(
-        "True Positive Rate"
-    )
+    ax_roc.set_ylabel("True Positive Rate")
 
     ax_roc.set_xlim(0, 1)
     ax_roc.set_ylim(0, 1.05)
 
-    ax_roc.legend(
-        loc="lower right"
-    )
+    ax_roc.legend(loc="lower right")
 
     ax_roc.grid(alpha=0.3)
 
     fig_roc.tight_layout()
 
-    fig_roc.savefig(
-        output_dir / "roc_curves.png",
-        dpi=150,
-        bbox_inches="tight"
-    )
+    fig_roc.savefig(output_dir / "roc_curves.png", dpi=150, bbox_inches="tight")
 
     plt.close(fig_roc)
 
@@ -701,15 +566,10 @@ def model_evaluation():
     # 12. SAVE THRESHOLD COMPARISON
     #########################################
 
-    threshold_comparison = pd.concat(
-        all_thresholds,
-        ignore_index=True
-    )
+    threshold_comparison = pd.concat(all_thresholds, ignore_index=True)
 
     threshold_comparison.to_csv(
-        output_dir / "threshold_comparison.csv",
-        sep=";",
-        index=False
+        output_dir / "threshold_comparison.csv", sep=";", index=False
     )
 
     #########################################
@@ -718,16 +578,9 @@ def model_evaluation():
 
     summary_df = pd.DataFrame(summary)
 
-    summary_df = summary_df.sort_values(
-        "best_f1",
-        ascending=False
-    )
+    summary_df = summary_df.sort_values("best_f1", ascending=False)
 
-    summary_df.to_csv(
-        output_dir / "threshold_summary.csv",
-        sep=";",
-        index=False
-    )
+    summary_df.to_csv(output_dir / "threshold_summary.csv", sep=";", index=False)
 
     #########################################
     # 14. DISPLAY RESULTS
@@ -737,11 +590,7 @@ def model_evaluation():
 
     print("\nThreshold Summary:")
 
-    print(
-        summary_df.round(3).to_string(
-            index=False
-        )
-    )
+    print(summary_df.round(3).to_string(index=False))
 
     print(f"\nResults saved to: {output_dir}")
 

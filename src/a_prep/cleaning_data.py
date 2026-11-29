@@ -1,4 +1,4 @@
-from src.config.dir import CLEANED_DATA_DIR
+from src.z_config.dir import CLEANED_DATA_DIR
 
 
 def clean_data(df_merged):

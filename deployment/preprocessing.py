@@ -9,7 +9,7 @@ from __future__ import annotations
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from src.config import MODEL_PREPROCESSING
+from src.z_config import MODEL_PREPROCESSING
 from src.c_transformers.outliers import fit_outliers, apply_outliers
 from src.c_transformers.power_transformer import fit_skewness, apply_skewness
 from src.c_transformers.encoding import fit_encoder, apply_encoder

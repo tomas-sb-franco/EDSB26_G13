@@ -3,15 +3,10 @@ from itertools import combinations
 from collections import defaultdict
 from sklearn.tree import DecisionTreeClassifier
 
-from src.config import (
-    skf, binary_features, categorical_features, RANDOM_SEED
-)
-
+from src.z_config import skf, binary_features, categorical_features, RANDOM_SEED
 
 """Apply Spearman Correlation to numerical features and then use Decision Tree
  to exclude the correlated features less suited to explain the target"""
-
-
 
 
 """
@@ -20,12 +15,12 @@ whose absolute correlation is above the defined threshold (0,8) and returns
 them as a list of pairs.
 """
 
+
 def check_high_correlations(matrix, threshold=0.8):
     return [
         tuple(sorted((a, b)))
         for a, b in combinations(matrix.columns, 2)
-        if pd.notna(matrix.loc[a, b])
-        and abs(matrix.loc[a, b]) > threshold
+        if pd.notna(matrix.loc[a, b]) and abs(matrix.loc[a, b]) > threshold
     ]
 
 
@@ -34,6 +29,7 @@ The second function creates groups of variables where every variable in the
 group is mutually correlated with all the others, allowing the same variable 
 to appear in multiple groups.
 """
+
 
 def get_correlation_groups(pairs):
     graph = defaultdict(set)
@@ -52,9 +48,7 @@ def get_correlation_groups(pairs):
 
         for var in sorted(candidates):
             bron_kerbosch(
-                current | {var},
-                candidates & graph[var],
-                excluded & graph[var]
+                current | {var}, candidates & graph[var], excluded & graph[var]
             )
             candidates.remove(var)
             excluded.add(var)
@@ -62,6 +56,7 @@ def get_correlation_groups(pairs):
     bron_kerbosch(set(), set(graph), set())
 
     return groups
+
 
 """
 The third function applies Spearman correlation inside each cross-validation
@@ -79,23 +74,17 @@ def redundant_features(X, y, threshold=0.8, verbose=False):
     for train_idx, _ in skf.split(X, y):
 
         X_train = X.iloc[train_idx].drop(
-            columns=binary_features + categorical_features,
-            errors="ignore"
+            columns=binary_features + categorical_features, errors="ignore"
         )
 
         matrix = X_train.corr(method="spearman", numeric_only=True)
         matrices.append(matrix)
 
-        correlated_pairs.update(
-            check_high_correlations(matrix, threshold)
-        )
+        correlated_pairs.update(check_high_correlations(matrix, threshold))
 
     groups = get_correlation_groups(sorted(correlated_pairs))
 
-    correlated_groups = {
-        f"group_{i}": group
-        for i, group in enumerate(groups, 1)
-    }
+    correlated_groups = {f"group_{i}": group for i, group in enumerate(groups, 1)}
 
     rows = []
 
@@ -103,9 +92,11 @@ def redundant_features(X, y, threshold=0.8, verbose=False):
         for a, b in combinations(variables, 2):
 
             correlations = [
-                matrix.loc[a, b]
-                if a in matrix.columns and b in matrix.columns
-                else float("nan")
+                (
+                    matrix.loc[a, b]
+                    if a in matrix.columns and b in matrix.columns
+                    else float("nan")
+                )
                 for matrix in matrices
             ]
 
@@ -121,7 +112,7 @@ def redundant_features(X, y, threshold=0.8, verbose=False):
                 f"Count > {threshold}": (
                     f"{sum(pd.notna(v) and abs(v) > threshold for v in correlations)}"
                     f"/{len(matrices)}"
-                )
+                ),
             }
 
             rows.append(row)
@@ -141,10 +132,12 @@ def redundant_features(X, y, threshold=0.8, verbose=False):
 
     return correlated_groups, correlation_table
 
+
 """
 The forth function function selects, for each correlated feature group,
 the variable with the highest feature importance according to the model.
 """
+
 
 def get_best_features_by_group(feature_importances, correlated_groups):
 
@@ -152,15 +145,10 @@ def get_best_features_by_group(feature_importances, correlated_groups):
 
     for group, variables in correlated_groups.items():
 
-        valid_vars = [
-            var for var in variables
-            if var in feature_importances.index
-        ]
+        valid_vars = [var for var in variables if var in feature_importances.index]
 
         if len(valid_vars) >= 2:
-            best_features[group] = (
-                feature_importances[valid_vars].idxmax()
-            )
+            best_features[group] = feature_importances[valid_vars].idxmax()
 
     return best_features
 
@@ -191,17 +179,13 @@ def select_best_features_dt_corr(X, y, correlated_groups):
     for train_idx, _ in skf.split(X, y):
 
         X_train = X.iloc[train_idx].drop(
-            columns=binary_features + categorical_features,
-            errors="ignore"
+            columns=binary_features + categorical_features, errors="ignore"
         )
 
         model = DecisionTreeClassifier(random_state=RANDOM_SEED)
         model.fit(X_train, y.iloc[train_idx])
 
-        importances = pd.Series(
-            model.feature_importances_,
-            index=X_train.columns
-        )
+        importances = pd.Series(model.feature_importances_, index=X_train.columns)
 
         for group, winner in get_best_features_by_group(
             importances, correlated_groups
@@ -215,19 +199,18 @@ def select_best_features_dt_corr(X, y, correlated_groups):
         max_count = max(counts.values())
 
         for var, count in counts.items():
-            group_status[var].append(
-                "BEST" if count == max_count else "NOT BEST"
-            )
+            group_status[var].append("BEST" if count == max_count else "NOT BEST")
 
     not_best_vars = [
-        var for var, statuses in group_status.items()
+        var
+        for var, statuses in group_status.items()
         if all(status == "NOT BEST" for status in statuses)
     ]
 
     ambiguous_vars = [
-        var for var, statuses in group_status.items()
+        var
+        for var, statuses in group_status.items()
         if "BEST" in statuses and "NOT BEST" in statuses
     ]
 
     return group_winners_count, not_best_vars, ambiguous_vars
-

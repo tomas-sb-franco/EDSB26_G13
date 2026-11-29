@@ -6,7 +6,9 @@ import json
 
 from sklearn import metrics
 
-from src.config import MODEL_STATS, MODEL_CONFIGS, BEST_MODEL_DIR, MODEL_THRESHOLDS
+from src.z_config.model_stats import MODEL_STATS
+from src.z_config.models import MODEL_CONFIGS, MODEL_THRESHOLDS
+from src.z_config.dir import BEST_MODEL_DIR
 
 
 def train_model(

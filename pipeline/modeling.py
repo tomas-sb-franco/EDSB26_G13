@@ -8,10 +8,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import (
-    SPLIT_DATA_DIR,
-    NUMERICAL_FEATURES_DIR,
-    REPORTS_DIR,
+from src.z_config.dir import SPLIT_DATA_DIR, NUMERICAL_FEATURES_DIR, REPORTS_DIR
+from src.z_config.models import (
     MODELS_SELECTED,
     MODEL_PREPROCESSING,
     MODEL_CONFIGS,

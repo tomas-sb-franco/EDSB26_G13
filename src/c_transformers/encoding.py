@@ -1,4 +1,5 @@
-from src.config import MAX_CARDINALITY, MIN_FREQUENCY, ENCODED_DATA_DIR
+from src.z_config.transformers import MAX_CARDINALITY, MIN_FREQUENCY
+from src.z_config.dir import ENCODED_DATA_DIR
 from sklearn.preprocessing import OneHotEncoder
 import pandas as pd
 import numpy as np
@@ -118,7 +119,7 @@ def apply_encoder(
 
     if save:
         ENCODED_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    
+
         x.to_csv(
             encoded_data_path / "Telco_customer_churn_encoded.csv",
             index=False,

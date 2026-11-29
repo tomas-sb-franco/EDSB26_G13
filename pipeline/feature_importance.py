@@ -1,4 +1,3 @@
-
 """
 MODEL FEATURE IMPORTANCE
 ========================
@@ -32,7 +31,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import (
+from src.z_config import (
     SPLIT_DATA_DIR,
     NUMERICAL_FEATURES_DIR,
     REPORTS_DIR,
@@ -45,7 +44,6 @@ from src.config import (
 
 from pipeline.tuning import ModelPreprocessor
 
-
 # Analysis settings
 PFI_REPEATS = 5
 SHAP_BACKGROUND_SIZE = 40
@@ -56,22 +54,16 @@ TUNING_DIR = REPORTS_DIR / "tuning"
 
 
 def load_data():
-    x_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_train.csv",
-        sep=";"
-    )
+    x_train = pd.read_csv(SPLIT_DATA_DIR / "Telco_customer_X_train.csv", sep=";")
     y_train = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_train.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_train.csv", sep=";"
     ).squeeze("columns")
 
     x_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_X_validation.csv", sep=";"
     )
     y_validation = pd.read_csv(
-        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv",
-        sep=";"
+        SPLIT_DATA_DIR / "Telco_customer_y_validation.csv", sep=";"
     ).squeeze("columns")
 
     return x_train, y_train, x_validation, y_validation
@@ -79,18 +71,13 @@ def load_data():
 
 def get_feature_sets(x_train):
     summary = pd.read_csv(
-        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv",
-        sep=";"
+        NUMERICAL_FEATURES_DIR / "feature_selection_summary.csv", sep=";"
     )
 
-    keep = summary.loc[
-        summary["What to do?"] == "KEEP",
-        "Predictor"
-    ].tolist()
+    keep = summary.loc[summary["What to do?"] == "KEEP", "Predictor"].tolist()
 
     maybe = summary.loc[
-        summary["What to do?"] == "TRY WITH AND WITHOUT",
-        "Predictor"
+        summary["What to do?"] == "TRY WITH AND WITHOUT", "Predictor"
     ].tolist()
 
     return {
@@ -114,15 +101,13 @@ def get_model_setup(model_name, feature_sets):
     feature_set = "ALL_FEATURES"
     source = "MODEL_CONFIGS"
 
-    model_id = (
-        model_name.lower()
-        .replace(" ", "_")
-        .replace("-", "_")
-    )
+    model_id = model_name.lower().replace(" ", "_").replace("-", "_")
 
-    tuning_files = list(
-        TUNING_DIR.glob(f"{model_id}_*_roc_auc.json")
-    ) if TUNING_DIR.exists() else []
+    tuning_files = (
+        list(TUNING_DIR.glob(f"{model_id}_*_roc_auc.json"))
+        if TUNING_DIR.exists()
+        else []
+    )
 
     candidates = []
 
@@ -136,19 +121,14 @@ def get_model_setup(model_name, feature_sets):
         candidates.append(result)
 
     if candidates:
-        best = max(
-            candidates,
-            key=lambda x: x["cv_roc_auc"]
-        )
+        best = max(candidates, key=lambda x: x["cv_roc_auc"])
 
         feature_set = best["feature_set"]
         params.update(best["best_params"])
         source = "TUNING"
 
     else:
-        best_path = (
-            BEST_MODEL_DIR / f"{model_name}_best.json"
-        )
+        best_path = BEST_MODEL_DIR / f"{model_name}_best.json"
 
         if best_path.exists():
             with open(best_path, encoding="utf-8") as f:
@@ -172,15 +152,15 @@ def get_model_setup(model_name, feature_sets):
 def build_pipeline(model_name, setup):
     model = setup["model_class"](**setup["params"])
 
-    return Pipeline([
-        (
-            "preprocessing",
-            ModelPreprocessor(
-                preprocessing=MODEL_PREPROCESSING[model_name]
+    return Pipeline(
+        [
+            (
+                "preprocessing",
+                ModelPreprocessor(preprocessing=MODEL_PREPROCESSING[model_name]),
             ),
-        ),
-        ("model", model),
-    ])
+            ("model", model),
+        ]
+    )
 
 
 def save_importance_plot(df, value_col, title, path):
@@ -225,9 +205,7 @@ def explain_model(
     classes = pipeline.named_steps["model"].classes_
 
     if 1 not in classes:
-        raise ValueError(
-            f"{model_name}: expected churn class 1."
-        )
+        raise ValueError(f"{model_name}: expected churn class 1.")
 
     positive_class_index = list(classes).index(1)
 
@@ -247,11 +225,7 @@ def explain_model(
 
         return probabilities[:, positive_class_index]
 
-    model_dir = OUTPUT_DIR / (
-        model_name.lower()
-        .replace(" ", "_")
-        .replace("-", "_")
-    )
+    model_dir = OUTPUT_DIR / (model_name.lower().replace(" ", "_").replace("-", "_"))
     model_dir.mkdir(parents=True, exist_ok=True)
 
     # ---------------------------------------
@@ -269,13 +243,15 @@ def explain_model(
         n_jobs=1,
     )
 
-    pfi_df = pd.DataFrame({
-        "model": model_name,
-        "feature_set": setup["feature_set"],
-        "feature": features,
-        "pfi_mean": pfi.importances_mean,
-        "pfi_std": pfi.importances_std,
-    }).sort_values("pfi_mean", ascending=False)
+    pfi_df = pd.DataFrame(
+        {
+            "model": model_name,
+            "feature_set": setup["feature_set"],
+            "feature": features,
+            "pfi_mean": pfi.importances_mean,
+            "pfi_std": pfi.importances_std,
+        }
+    ).sort_values("pfi_mean", ascending=False)
 
     pfi_df.to_csv(
         model_dir / "permutation_importance.csv",
@@ -323,13 +299,9 @@ def explain_model(
     positive_class_index = list(model.classes_).index(1)
 
     def predict_encoded(data):
-        df = pd.DataFrame(
-            data,
-            columns=X_train_encoded.columns
-        )
+        df = pd.DataFrame(data, columns=X_train_encoded.columns)
 
         return model.predict_proba(df)[:, positive_class_index]
-
 
     explainer = shap.Explainer(
         predict_encoded,
@@ -352,42 +324,43 @@ def explain_model(
             feature_mapping[col] = col
         else:
             matches = [
-                original
-                for original in features
-                if col.startswith(original + "_")
+                original for original in features if col.startswith(original + "_")
             ]
 
             if not matches:
                 raise ValueError(
-                    f"Cannot map encoded column '{col}' "
-                    "to an original feature."
+                    f"Cannot map encoded column '{col}' " "to an original feature."
                 )
 
             feature_mapping[col] = max(matches, key=len)
 
-
     shap_array = np.asarray(shap_values.values)
 
     # Aggregate SHAP contributions before taking absolute values
-    mean_abs_shap = np.array([
-        np.abs(
-            shap_array[
-                :,
-                [
-                    i for i, col in enumerate(encoded_columns)
-                    if feature_mapping[col] == feature
-                ]
-            ].sum(axis=1)
-        ).mean()
-        for feature in features
-    ])
+    mean_abs_shap = np.array(
+        [
+            np.abs(
+                shap_array[
+                    :,
+                    [
+                        i
+                        for i, col in enumerate(encoded_columns)
+                        if feature_mapping[col] == feature
+                    ],
+                ].sum(axis=1)
+            ).mean()
+            for feature in features
+        ]
+    )
 
-    shap_df = pd.DataFrame({
-        "model": model_name,
-        "feature_set": setup["feature_set"],
-        "feature": features,
-        "mean_abs_shap": mean_abs_shap,
-    }).sort_values("mean_abs_shap", ascending=False)
+    shap_df = pd.DataFrame(
+        {
+            "model": model_name,
+            "feature_set": setup["feature_set"],
+            "feature": features,
+            "mean_abs_shap": mean_abs_shap,
+        }
+    ).sort_values("mean_abs_shap", ascending=False)
 
     shap_df.to_csv(
         model_dir / "shap_importance.csv",
@@ -406,9 +379,7 @@ def explain_model(
     # 3. Combined results
     # ---------------------------------------
     combined = pfi_df.merge(
-        shap_df[
-            ["feature", "mean_abs_shap"]
-        ],
+        shap_df[["feature", "mean_abs_shap"]],
         on="feature",
         how="left",
     )

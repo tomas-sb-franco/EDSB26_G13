@@ -1,8 +1,8 @@
 from sklearn.preprocessing import PowerTransformer
 import pandas as pd
 
-from src.config import (
-    PWTRANSFORMED_DATA_DIR,
+from src.z_config.dir import PWTRANSFORMED_DATA_DIR
+from src.z_config.transformers import (
     SKEW_THRESHOLD,
     CARDINALITY_THRESHOLD,
     ZERO_RATIO_THRESHOLD,
@@ -113,7 +113,7 @@ def apply_skewness(x, transformers, save=True):
             x[[col]] = pt.transform(x[[col]])
 
     # Save the Power Transformed DataFrame to a CSV file
-    
+
     if save:
         pwtransf_data_path.mkdir(
             parents=True, exist_ok=True
