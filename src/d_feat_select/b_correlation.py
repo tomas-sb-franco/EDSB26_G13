@@ -3,20 +3,27 @@ from itertools import combinations
 from collections import defaultdict
 from sklearn.tree import DecisionTreeClassifier
 
-from src.z_config import skf, binary_features, categorical_features, RANDOM_SEED
-
-"""Apply Spearman Correlation to numerical features and then use Decision Tree
- to exclude the correlated features less suited to explain the target"""
+from src.z_config.feature_selection import RANDOM_SEED
 
 
-"""
-The first function (check_high_correlations) identifies all pairs of variables
-whose absolute correlation is above the defined threshold (0,8) and returns 
-them as a list of pairs.
-"""
+def check_high_correlations(matrix, threshold):
+    """
+    Checks for pairs of variables in the correlation matrix that have a correlation
+    value above the specified threshold. Returns a list of tuples containing the
+    names of the correlated variables.
 
+    Parameters
+    ----------
+    matrix : pd.DataFrame
+        The correlation matrix.
+    threshold : float
+        The correlation threshold.
 
-def check_high_correlations(matrix, threshold=0.8):
+    Returns
+    -------
+    list
+        A list of tuples containing the names of the correlated variables.
+    """
     return [
         tuple(sorted((a, b)))
         for a, b in combinations(matrix.columns, 2)
@@ -24,14 +31,20 @@ def check_high_correlations(matrix, threshold=0.8):
     ]
 
 
-"""
-The second function creates groups of variables where every variable in the 
-group is mutually correlated with all the others, allowing the same variable 
-to appear in multiple groups.
-"""
-
-
 def get_correlation_groups(pairs):
+    """
+    Groups correlated variables into sets based on the provided pairs of correlated variables.
+
+    Parameters
+    ----------
+    pairs : list
+        A list of tuples containing the names of the correlated variables.
+
+    Returns
+    -------
+    list
+        A list of sets containing the names of the correlated variables.
+    """
     graph = defaultdict(set)
 
     for a, b in pairs:
@@ -58,24 +71,47 @@ def get_correlation_groups(pairs):
     return groups
 
 
-"""
-The third function applies Spearman correlation inside each cross-validation
-split, excluding binary (and categorical) features, then groups highly
-correlated variables and returns both the correlated groups and a table 
-showing the correlation values across splits.
-"""
+def redundant_features(X, y, skf, threshold, verbose=False):
+    """
+    Identifies redundant features in a dataset based on their correlation.
 
+    Parameters
+    ----------
+    X : pd.DataFrame
+        The input features.
+    y : pd.Series
+        The target variable.
+    skf : sklearn.model_selection.StratifiedKFold
+        The cross-validation iterator.
+    threshold : float
+        The correlation threshold.
+    verbose : bool, optional
+        Whether to print the results (default is False).
 
-def redundant_features(X, y, threshold=0.8, verbose=False):
+    Returns
+    -------
+    tuple
+        A tuple containing the correlated groups and the correlation table.
+    """
 
     matrices = []
     correlated_pairs = set()
 
     for train_idx, _ in skf.split(X, y):
 
-        X_train = X.iloc[train_idx].drop(
-            columns=binary_features + categorical_features, errors="ignore"
-        )
+        X_train = X.iloc[train_idx].copy()
+
+        # Select numerical features with more than 2 unique values
+        numerical_features = [
+            col
+            for col in X_train.columns
+            if (
+                pd.api.types.is_numeric_dtype(X_train[col])
+                and X_train[col].nunique() > 2
+            )
+        ]
+
+        X_train = X_train[numerical_features]
 
         matrix = X_train.corr(method="spearman", numeric_only=True)
         matrices.append(matrix)
@@ -133,13 +169,22 @@ def redundant_features(X, y, threshold=0.8, verbose=False):
     return correlated_groups, correlation_table
 
 
-"""
-The forth function function selects, for each correlated feature group,
-the variable with the highest feature importance according to the model.
-"""
-
-
 def get_best_features_by_group(feature_importances, correlated_groups):
+    """
+    Identifies the best feature within each correlated group based on feature importances.
+
+    Parameters
+    ----------
+    feature_importances : pd.Series
+        The feature importances.
+    correlated_groups : dict
+        A dictionary mapping group names to lists of correlated variables.
+
+    Returns
+    -------
+    dict
+        A dictionary mapping group names to the best feature in each group.
+    """
 
     best_features = {}
 
@@ -153,24 +198,34 @@ def get_best_features_by_group(feature_importances, correlated_groups):
     return best_features
 
 
-"""
-The fifth function uses a Decision Tree inside each cross-validation split 
-to identify the best feature within each correlated group, counts how often
-each feature is selected as the best, and classifies features as WINNER, 
-NOT BEST, or AMBIGUOUS based on their performance across groups.
+def select_best_features_dt_corr(X, y, correlated_groups, skf):
+    """
+    Identifies the best feature within each correlated group using a Decision Tree classifier.
 
-WINNER: a feature that is the best in all correlated groups where it appears.
+    WINNER: a feature that is the best in all correlated groups where it appears.
 
-AMBIGUOUS: a feature that is the best in at least one correlated group, 
-but not the best in at least one other group.
+    AMBIGUOUS: a feature that is the best in at least one correlated group,
+    but not the best in at least one other group.
 
-NOT BEST: a feature that is never the best in any correlated group where
-it appears.
-"""
+    NOT BEST: a feature that is never the best in any correlated group where
+    it appears.
 
+    Parameters
+    ----------
+    X : pd.DataFrame
+        The input features.
+    y : pd.Series
+        The target variable.
+    correlated_groups : dict
+        A dictionary mapping group names to lists of correlated variables.
+    skf : sklearn.model_selection.StratifiedKFold
+        The cross-validation iterator.
 
-def select_best_features_dt_corr(X, y, correlated_groups):
-
+    Returns
+    -------
+    tuple
+        A tuple containing the group winners count, the not best variables, and the ambiguous variables.
+    """
     group_winners_count = {
         group: dict.fromkeys(variables, 0)
         for group, variables in correlated_groups.items()
@@ -178,9 +233,19 @@ def select_best_features_dt_corr(X, y, correlated_groups):
 
     for train_idx, _ in skf.split(X, y):
 
-        X_train = X.iloc[train_idx].drop(
-            columns=binary_features + categorical_features, errors="ignore"
-        )
+        X_train = X.iloc[train_idx].copy()
+
+        # Select numerical features with more than 2 unique values
+        numerical_features = [
+            col
+            for col in X_train.columns
+            if (
+                pd.api.types.is_numeric_dtype(X_train[col])
+                and X_train[col].nunique() > 2
+            )
+        ]
+
+        X_train = X_train[numerical_features]
 
         model = DecisionTreeClassifier(random_state=RANDOM_SEED)
         model.fit(X_train, y.iloc[train_idx])
