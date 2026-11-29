@@ -1,5 +1,5 @@
 from sklearn.preprocessing import PowerTransformer
-import pandas as pds
+import pandas as pd
 
 from src.z_config.dir import PWTRANSFORMED_DATA_DIR
 from src.z_config.transformers import (

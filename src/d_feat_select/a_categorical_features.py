@@ -1,14 +1,30 @@
 import pandas as pd
 import scipy.stats as stats
 
-from src.z_config.feature_selection import skf, categorical_features
-
-""" Function that applies the Chi-Square method to exclude 
-categorical features that are not suitable for predicting
- the target feature."""
+from src.z_config.feature_selection import categorical_features, CHI_ALPHA
 
 
-def apply_chisquare(X, y, var, alpha=0.05):
+def apply_chisquare(X, y, var, alpha=CHI_ALPHA):
+    """
+    Applies the Chi-Square test to a categorical feature and the target variable.
+    Returns 1 if the feature is relevant, 0 otherwise.
+
+    Parameters
+    ----------
+    X : pd.Series
+        Categorical feature to be tested.
+    y : pd.Series
+        Target variable.
+    var : str
+        Name of the feature being tested (for logging purposes).
+    alpha : float, optional
+        Significance level for the Chi-Square test (default is CHI_ALPHA).
+
+    Returns
+    -------
+    int
+        1 if the feature is relevant, 0 otherwise.
+    """
 
     # Create contingency table
     dfObserved = pd.crosstab(y, X)
@@ -20,10 +36,26 @@ def apply_chisquare(X, y, var, alpha=0.05):
     return 1 if p < alpha else 0
 
 
-"""Function that applies the Chi-Square test inside a fold."""
+def select_best_cat_features(X, y, skf):
+    """
+    Applies the Chi-Square test to all categorical features in the dataset using Stratified K-Fold cross-validation.
+    Returns a summary DataFrame indicating the number of folds in which each feature was found to be relevant.
 
+    Parameters
+    ----------
+    X : pd.DataFrame
+        The input features.
+    y : pd.Series
+        The target variable.
+    skf : sklearn.model_selection.StratifiedKFold
+        The cross-validation iterator.
 
-def select_best_cat_features(X, y):
+    Returns
+    -------
+    pd.DataFrame
+        A summary DataFrame with the results of the Chi-Square test.
+    """
+
     available_categorical_features = [
         col for col in categorical_features if col in X.columns
     ]
