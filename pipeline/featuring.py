@@ -16,9 +16,9 @@ from src.config import (
     SPLIT_DATA_DIR,
     REPORTS_DIR,
 )
-from src.c_features.power_transformer import fit_skewness, apply_skewness
-from src.c_features.encoding import fit_encoder, apply_encoder
-from src.c_features.scaling import fit_scaler, apply_scaler
+from src.c_transformers.power_transformer import fit_skewness, apply_skewness
+from src.c_transformers.encoding import fit_encoder, apply_encoder
+from src.c_transformers.scaling import fit_scaler, apply_scaler
 import pandas as pd
 
 

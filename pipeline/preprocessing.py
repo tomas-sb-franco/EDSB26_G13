@@ -13,13 +13,15 @@ from src.a_prep.loading_data import load_data
 from src.a_prep.cleaning_data import clean_data
 from src.a_prep.feature_engineering import feature_engineering
 from src.a_prep.split_data import split_data
-from src.config import TARGET_COLUMN
 
 
 def preprocessing():
     """
     Orchestrates the preprocessing steps: loading, cleaning, profiling, and feature engineering.
     """
+
+    # Define target column name
+    TARGET_COLUMN = "Customer Status"
 
     # Load data
     print("Loading data from raw data directory...")
@@ -45,7 +47,9 @@ def preprocessing():
     # Split the data into training, validation, and test sets
     print("Splitting data into training, validation, and test sets...")
 
-    x_train, x_test, x_validation, y_train, y_validation, y_test = split_data(df_engineered, target=TARGET_COLUMN)
+    x_train, x_test, x_validation, y_train, y_validation, y_test = split_data(
+        df_engineered, target=TARGET_COLUMN
+    )
 
     print("Data split completed successfully.")
 

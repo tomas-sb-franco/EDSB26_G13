@@ -3,16 +3,17 @@
 The transform() method never fits or modifies a transformer. The object must be
 importable in the Hugging Face runtime along with the src.c_features modules.
 """
+
 from __future__ import annotations
 
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
 from src.config import MODEL_PREPROCESSING
-from src.c_features.outliers import fit_outliers, apply_outliers
-from src.c_features.power_transformer import fit_skewness, apply_skewness
-from src.c_features.encoding import fit_encoder, apply_encoder
-from src.c_features.scaling import fit_scaler, apply_scaler
+from src.c_transformers.outliers import fit_outliers, apply_outliers
+from src.c_transformers.power_transformer import fit_skewness, apply_skewness
+from src.c_transformers.encoding import fit_encoder, apply_encoder
+from src.c_transformers.scaling import fit_scaler, apply_scaler
 
 
 class ChurnPreprocessor(BaseEstimator, TransformerMixin):
@@ -21,7 +22,9 @@ class ChurnPreprocessor(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _validate_numeric(frame: pd.DataFrame):
-        remaining = frame.select_dtypes(include=["object", "category", "string"]).columns.tolist()
+        remaining = frame.select_dtypes(
+            include=["object", "category", "string"]
+        ).columns.tolist()
         if remaining:
             raise ValueError(f"Unencoded categorical columns: {remaining}")
         return frame
@@ -41,7 +44,9 @@ class ChurnPreprocessor(BaseEstimator, TransformerMixin):
 
         mode = MODEL_PREPROCESSING[self.model_name]
         if mode not in {"none", "full", "encoding"}:
-            raise ValueError(f"Unknown preprocessing mode {mode!r} for {self.model_name}")
+            raise ValueError(
+                f"Unknown preprocessing mode {mode!r} for {self.model_name}"
+            )
         self.mode_ = mode
         self.input_columns_ = list(X.columns)
         frame = X.copy()
@@ -61,7 +66,9 @@ class ChurnPreprocessor(BaseEstimator, TransformerMixin):
         if mode != "none":
             self.encoder_, self.encoded_cols_ = fit_encoder(frame)
             if self.encoded_cols_:
-                frame = apply_encoder(frame, self.encoder_, self.encoded_cols_, save=False)
+                frame = apply_encoder(
+                    frame, self.encoder_, self.encoded_cols_, save=False
+                )
 
         if mode == "full":
             self.scaler_, self.scaled_cols_ = fit_scaler(frame)

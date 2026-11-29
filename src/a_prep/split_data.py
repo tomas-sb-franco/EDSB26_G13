@@ -1,5 +1,5 @@
 from sklearn.model_selection import train_test_split
-from src.config import SPLIT_DATA_DIR
+from src.config.dir import SPLIT_DATA_DIR
 
 
 def split_data(df, target=None, random_state=42):
@@ -57,7 +57,7 @@ def split_data(df, target=None, random_state=42):
         stratify=y_temp,
         random_state=random_state,
     )
-    
+
     # Sanity check
     print("\nDataset Split")
     print("-" * 30)
@@ -77,7 +77,9 @@ def split_data(df, target=None, random_state=42):
         ("Validation", y_validation),
         ("Test", y_test),
     ]:
-        print(f"\n{name}:\n{(target_values.value_counts(normalize=True) * 100).round(2)}")
+        print(
+            f"\n{name}:\n{(target_values.value_counts(normalize=True) * 100).round(2)}"
+        )
 
     print("\nShapes")
     print("-" * 30)
@@ -110,7 +112,7 @@ def split_data(df, target=None, random_state=42):
         x_train,
         y_train,
         x_validation,
-        y_validation,  
+        y_validation,
         x_test,
         y_test,
     )
