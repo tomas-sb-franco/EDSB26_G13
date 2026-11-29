@@ -4,8 +4,14 @@ def fit_pipeline(X, pipeline, y=None):
     fitted_steps = []
 
     for step in pipeline:
+
+        # Fit the transformation and retrieve fitted parameters
         params = step["fit"](X, **step["params"])
-        X = step["apply"](X, params)
+
+        # Apply the transformation using the fitted parameters
+        X = step["apply"](X, **params)
+
+        # Store the fitted transformation for future application
         fitted_steps.append(
             {"name": step["name"], "apply": step["apply"], "fitted_params": params}
         )
@@ -20,15 +26,19 @@ def apply_pipeline(X, fitted_steps):
 
     for step in fitted_steps:
 
-        X = step["apply"](X, step["fitted_params"])
+        # Apply each previously fitted transformation
+        X = step["apply"](X, **step["fitted_params"])
 
-        return X
+    return X
 
 
 if __name__ == "__main__":
 
+    from src.z_config.pipelines import PIPELINES
+
+    #    from pathlib import Path
     import pandas as pd
-    from src.z_config import PIPELINES
+    import pandas as pd
 
     #  Example usage
     df = pd.DataFrame(

@@ -1,11 +1,11 @@
 from src.z_config.data_types import ORDINAL_COLUMNS
-from src.z_config.transformers import SCALER_TYPE
+
 from src.z_config.dir import SCALED_DATA_DIR
 from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 import pandas as pd
 
 
-def fit_scaler(x: pd.DataFrame, scaler_type: str = SCALER_TYPE) -> tuple:
+def fit_scaling(x: pd.DataFrame, scaler_type: str) -> dict:
     """
     Fits a scaler on numerical features.
 
@@ -18,7 +18,7 @@ def fit_scaler(x: pd.DataFrame, scaler_type: str = SCALER_TYPE) -> tuple:
 
     Returns
     -------
-    tuple
+    dict:
         - fitted scaler
         - list of numerical columns
     """
@@ -63,13 +63,15 @@ def fit_scaler(x: pd.DataFrame, scaler_type: str = SCALER_TYPE) -> tuple:
 
     scaler.fit(x[scaled_cols])
 
-    return (
-        scaler,
-        scaled_cols,
-    )
+    return {
+        "scaler": scaler,
+        "scaled_cols": scaled_cols,
+    }
 
 
-def apply_scaler(x: pd.DataFrame, scaler, scaled_cols: list, save=True) -> pd.DataFrame:
+def apply_scaling(
+    x: pd.DataFrame, scaler, scaled_cols: list, save=True
+) -> pd.DataFrame:
     """
     Applies the fitted scaler to the dataset.
 
