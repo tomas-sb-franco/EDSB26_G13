@@ -169,7 +169,7 @@ def fit_feature_selection(X, y) -> tuple[pd.DataFrame, list[str], list[str], lis
             max_zero_ratio=ZERO_RATIO_THRESHOLD,
         )
 
-        X_train_transformed = apply_skewness(X_train_transformed, skew_params)
+        X_train_transformed = apply_skewness(X_train_transformed, **skew_params)
 
         #########################################
         # STEP 4.3 - SCALING

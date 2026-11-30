@@ -5,10 +5,10 @@ from src.z_config.dir import PWTRANSFORMED_DATA_DIR
 
 
 def fit_skewness(
-    x,
-    skew_threshold,
-    max_cardinality,
-    max_zero_ratio,
+    x: pd.DataFrame,
+    skew_threshold: float,
+    max_cardinality: int,
+    max_zero_ratio: float,
 ) -> dict:
     """
     Fits a Yeo-Johnson PowerTransformer on numerical features exhibiting
@@ -21,8 +21,7 @@ def fit_skewness(
         Training dataset.
 
     skew_threshold : float
-        Minimum skewness required to apply
-        the transformation.
+        Minimum skewness required to apply the transformation.
 
     max_cardinality : int
         Maximum cardinality allowed for a feature to be considered
@@ -41,7 +40,7 @@ def fit_skewness(
         - value = fitted transformer or None
     """
 
-    transformers = {}
+    skew_params = {}
 
     x = x.copy()
 
@@ -52,36 +51,39 @@ def fit_skewness(
 
             # Ignores binary features
             if x[col].nunique() <= 2:
-                transformers[col] = None
+                skew_params[col] = None
                 continue
 
             # Ignores low cardinality
             if x[col].nunique() <= max_cardinality:
-                transformers[col] = None
+                skew_params[col] = None
                 continue
 
             # Zero-inflated
             zero_ratio = (x[col] == 0).mean()
 
             if zero_ratio >= max_zero_ratio:
-                transformers[col] = None
+                skew_params[col] = None
                 continue
 
             if abs(skew) > skew_threshold:
+
                 pt = PowerTransformer(
                     method="yeo-johnson",
                     standardize=False,
                 )
+
                 pt.fit(x[[col]])
-                transformers[col] = pt
+
+                skew_params[col] = pt
 
             else:
-                transformers[col] = None
+                skew_params[col] = None
 
-    return {"transformers": transformers}
+    return {"skew_params": skew_params}
 
 
-def apply_skewness(x, skew_params, save=True):
+def apply_skewness(x: pd.DataFrame, skew_params: dict, save=True) -> pd.DataFrame:
     """
     Applies previously fitted Yeo-Johnson transformers.
 
@@ -103,9 +105,7 @@ def apply_skewness(x, skew_params, save=True):
     # Define the path to the power transformed data directory
     pwtransf_data_path = PWTRANSFORMED_DATA_DIR
 
-    transformers = skew_params["transformers"]
-
-    for col, pt in transformers.items():
+    for col, pt in skew_params.items():
         if pt is not None:
             x[[col]] = pt.transform(x[[col]])
 

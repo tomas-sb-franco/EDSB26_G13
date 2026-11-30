@@ -16,18 +16,17 @@ def main():
     """
 
     # Call the preprocessing function to load, clean, and apply feature engineering to the data
-    X_train, X_validation, X_test, Y_train, Y_validation, Y_test = preprocessing(
-        verbose=True
-    )
+    X_train, X_val, X_test, Y_train, Y_validation, Y_test = preprocessing(verbose=True)
 
     # # Call the eda function with the DataFrame returned from preprocessing (optional)
     # df = profile_data(df, "preprocessed")
 
     # Call the featuring function with the DataFrame returned from preprocessing
     X_train = apply_feature_selection(X_train, strategy="Keep", verbose=True)
+    X_val = apply_feature_selection(X_val, strategy="Keep", verbose=True)
 
     # Call the modeling function with the DataFrame returned from preprocessing
-    apply_modeling("Logistic Regression", X_train, Y_train, X_validation, Y_validation)
+    apply_modeling("Logistic Regression", X_train, Y_train, X_val, Y_validation)
 
     # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
     #  df = tuning()
