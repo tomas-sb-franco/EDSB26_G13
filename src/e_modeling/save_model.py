@@ -51,7 +51,7 @@ def save_best_model(
             previous_score = previous_run.get("roc_auc", -np.inf)
 
             # Only save if the current model outperforms the previous one.
-            should_save = current_score > previous_score
+            should_save = current_score >= previous_score
 
         # If the existing JSON is corrupted or unreadable, overwrite it.
         except (json.JSONDecodeError, OSError):
@@ -128,7 +128,7 @@ def save_best_model(
         global_score = -np.inf
 
     # 2. Save the current model as the best model if its score is better than the global best score
-    if current_score > global_score:
+    if current_score >= global_score:
         joblib.dump(artifact, BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib")
 
         with open(global_json, "w", encoding="utf-8") as f:
