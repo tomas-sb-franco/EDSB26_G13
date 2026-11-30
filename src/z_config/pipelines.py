@@ -46,15 +46,19 @@ LR_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"max_cardinality": MAX_CARDINALITY, "frequency": MIN_FREQUENCY},
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
     },
     {
         "name": "scaling",
         "fit": fit_scaling,
         "apply": apply_scaling,
-        "params": {"scaler_type": SCALER_TYPE},
+        "params": {"scaler_type": "standard"},
     },
 ]
+
 
 # Random Forest Pipeline
 RF_PIPELINE = [
@@ -62,19 +66,27 @@ RF_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
 
-# HistGradientBoosting Pipeline
+
+# CatBoost Pipeline
 CATBOOST_PIPELINE = [
     {
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
+
 
 # XGBoost Pipeline
 XGB_PIPELINE = [
@@ -82,9 +94,13 @@ XGB_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
+
 
 # Decision Tree Pipeline
 DT_PIPELINE = [
@@ -92,9 +108,13 @@ DT_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
+
 
 # K-Nearest Neighbors Pipeline
 KNN_PIPELINE = [
@@ -122,7 +142,10 @@ KNN_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
     },
     {
         "name": "scaling",
@@ -132,15 +155,20 @@ KNN_PIPELINE = [
     },
 ]
 
+
 # LightGBM Pipeline
 LGBM_PIPELINE = [
     {
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
+
 
 # HistGradientBoosting Pipeline
 HGB_PIPELINE = [
@@ -148,11 +176,14 @@ HGB_PIPELINE = [
         "name": "encoding",
         "fit": fit_encoding,
         "apply": apply_encoding,
-        "params": {"method": "onehot"},
-    }
+        "params": {
+            "max_cardinality": MAX_CARDINALITY,
+            "frequency": MIN_FREQUENCY,
+        },
+    },
 ]
 
-# Dictionary mapping the model names to their respective pipelines
+
 PIPELINES = {
     "Logistic Regression": LR_PIPELINE,
     "Random Forest": RF_PIPELINE,

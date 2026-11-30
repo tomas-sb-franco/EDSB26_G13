@@ -28,17 +28,17 @@ MODEL_THRESHOLDS = {
 
 # modeling
 
-# Selected models for training and evaluation
+# Selected models (for training, evaluation and save if best model)
 MODELS_SELECTED = [
-    "Baseline (base rate)",
+    # "Baseline (base rate)",
     "Logistic Regression",
-    "Decision Tree",
-    "Random Forest",
-    "K-Nearest Neighbors",
-    "HistGradientBoosting",
+    # "Decision Tree",
+    # "Random Forest",
+    # "K-Nearest Neighbors",
+    # "HistGradientBoosting",
     # "XGBoost",
     # "CatBoost",
-    # "LightGBM"
+    # "LightGBM",
 ]
 
 # MODEL_PREPROCESSING = {
@@ -60,6 +60,7 @@ MODEL_CONFIGS = {
         "params": {
             "strategy": "prior",  # Predicts the class that has the highest prior probability in the training set
         },
+        "feature_selection": "All",
     },
     "Logistic Regression": {
         "class": LogisticRegression,
