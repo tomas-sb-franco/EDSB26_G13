@@ -32,21 +32,14 @@ def main():
                 f"Model configuration for '{model_name}' not found in MODEL_CONFIGS."
             )
 
-        strategy = model_config.get("feature_selection")
-
-        if strategy is None:
-            raise ValueError(
-                f"Feature selection strategy not defined for model '{model_name}'."
-            )
-
         print(f"\n\n{'='*20} Processing model: {model_name} {'='*20}\n")
 
         # Call the featuring function with the DataFrame returned from preprocessing
-        X_train = apply_feature_selection(X_train, strategy=strategy, verbose=True)
-        X_val = apply_feature_selection(X_val, strategy=strategy, verbose=True)
+        X_train = apply_feature_selection(X_train, model_name=model_name, verbose=True)
+        X_val = apply_feature_selection(X_val, model_name=model_name, verbose=True)
 
         # Call the modeling function with the DataFrame returned from preprocessing
-        apply_modeling(model_name, X_train, Y_train, X_val, Y_validation)
+        apply_modeling(model_name, X_train, Y_train, X_val, Y_validation, verbose=True)
 
         # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
         #  df = tuning()

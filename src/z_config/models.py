@@ -41,17 +41,14 @@ MODELS_SELECTED = [
     # "LightGBM",
 ]
 
-# MODEL_PREPROCESSING = {
-#     "Baseline (base rate)": "none",
-#     "Logistic Regression": "full",
-#     "Decision Tree": "encoding",
-#     "Random Forest": "encoding",
-#     "HistGradientBoosting": "encoding",
-#     "K-Nearest Neighbors": "full",
-#     "XGBoost": "encoding",  # acrescentado posteriormente
-#     "CatBoost": "encoding",  # acrescentado posteriormente
-#     "LightGBM": "encoding",  # acrescentado posteriormente
-# }
+"""
+Model configurations for different machine learning models.
+
+    class: The class of the model (e.g., LogisticRegression, RandomForestClassifier).
+    params: A dictionary containing the hyperparameters for the model.
+    pipeline: A list of dictionaries representing the preprocessing steps for the model, defined in src/z_config/pipelines.py
+    feature_selection: ["All", "Keep", "Keep + Maybe"]
+"""
 
 # Define models hyperparameters
 MODEL_CONFIGS = {

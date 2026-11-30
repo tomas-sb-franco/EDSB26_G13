@@ -1,3 +1,4 @@
+import pandas as pd
 from pipeline.preprocessing import preprocessing
 from src.z_config.models import MODEL_CONFIGS
 from src.e_modeling.model_pipeline import fit_model_pipeline, apply_model_pipeline
@@ -6,7 +7,14 @@ from src.e_modeling.evaluate_model import evaluate_model
 from src.e_modeling.save_model import save_best_model
 
 
-def apply_modeling(model_name: str, X_train, y_train, X_val, y_val):
+def apply_modeling(
+    model_name: str,
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+    verbose: bool = False,
+) -> None:
     """
     Applies the modeling steps: fitting the model pipeline, applying it to validation data,
     fitting the model, making predictions, evaluating performance, and saving the best model.
@@ -22,20 +30,24 @@ def apply_modeling(model_name: str, X_train, y_train, X_val, y_val):
 
     # Retrieve model configuration
     model_config = MODEL_CONFIGS[model_name]
+    model_params = model_config.get("params", {})
 
     # Fit pipeline
     X_train_transformed, fitted_steps = fit_model_pipeline(
-        X_train, model_name, verbose=True
+        X_train, model_name, verbose=verbose
     )
 
     # Apply pipeline
-    X_val_transformed = apply_model_pipeline(X_val, fitted_steps, verbose=True)
+    X_val_transformed = apply_model_pipeline(X_val, fitted_steps, verbose=verbose)
 
-    # Fit model
+    # Fit/Train model
+    if verbose:
+        print(f"Fitting the {model_name} model with parameters: {model_params}")
     fitted_model = fit_model(model_name, X_train_transformed, y_train, verbose=True)
 
-    # Predict
-    y_val_pred = apply_model(X_val_transformed, fitted_model, verbose=True)
+    if verbose:
+        print(f"Applying the {model_name} model to validation data...")
+    y_val_pred = apply_model(X_val_transformed, fitted_model, verbose=verbose)
 
     # Evaluate model performance
     results = evaluate_model(
@@ -54,7 +66,7 @@ def apply_modeling(model_name: str, X_train, y_train, X_val, y_val):
         fitted_steps,
         results,
         X_train_transformed,
-        model_config.get("hyperparameters", {}),
+        model_params,
     )
 
 

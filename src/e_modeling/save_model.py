@@ -17,42 +17,50 @@ def save_best_model(
     model_params: dict,
 ) -> None:
     """
-    If the current model's performance is better than the previous best based on validation ROC AUC, save:
-        (i) the model (ii) the fitted preprocessing pipeline, and (iii) metadata to a JSON file
+    Save the best-performing version of a model based on validation ROC-AUC.
 
-    Args:
-        model_name (str): The name of the model to save.
-        results (pd.DataFrame): The evaluation results.
-        x_train (pd.DataFrame): The training data.
-        model_params (dict): The hyperparameters of the model.
-        feature_set (str): The set of features used.
+    Saves:
+        1. Model-specific fitted artifact.
+        2. Model-specific JSON metadata.
+        3. Global best artifact for deployment.
     """
 
+    # Create model-specific directory
     models_dir = MODELS_DIR / model_name.replace(" ", "_").lower()
     models_dir.mkdir(parents=True, exist_ok=True)
 
+    # Retrieve validation results
     validation_row = results.loc[results["dataset"] == "validation"].iloc[0]
 
+    # Retrieve and validate current ROC-AUC
     current_score = float(validation_row["roc_auc"])
 
+    # Define model-specific metadata path
     json_path = models_dir / f"{model_name}_best.json"
 
-    save_json = not json_path.exists()
+    # By default, save the current results.
+    should_save = True
 
-    if not save_json:
+    # If previous results exist, compare their ROC-AUC scores.
+    if json_path.exists():
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 previous_run = json.load(f)
 
             previous_score = previous_run.get("roc_auc", -np.inf)
-            save_json = current_score > previous_score
 
+            # Only save if the current model outperforms the previous one.
+            should_save = current_score > previous_score
+
+        # If the existing JSON is corrupted or unreadable, overwrite it.
         except (json.JSONDecodeError, OSError):
-            save_json = True
+            should_save = True
 
-    if not save_json:
+    # Stop if the current results should not replace the previous ones.
+    if not should_save:
         return
 
+    # Prepare metadata
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     threshold = MODEL_THRESHOLDS.get(model_name, 0.5)

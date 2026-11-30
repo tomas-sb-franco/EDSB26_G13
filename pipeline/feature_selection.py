@@ -5,6 +5,8 @@ import pandas as pd
 from typing import Literal
 from sklearn.model_selection import StratifiedKFold
 
+from src.z_config.models import MODEL_CONFIGS
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 if str(PROJECT_ROOT) not in sys.path:
@@ -341,7 +343,7 @@ def feature_selection(
 
 def apply_feature_selection(
     X: pd.DataFrame,
-    strategy: Literal["All", "Keep", "Keep + Maybe"] = "All",
+    model_name: str,
     verbose: bool = False,
 ) -> pd.DataFrame:
     """
@@ -352,17 +354,26 @@ def apply_feature_selection(
     X : pd.DataFrame
         Dataset to transform.
 
-    strategy : Literal["All", "Keep", "Keep + Maybe"]
-        Feature selection strategy:
-        - "All": Keep all original features.
-        - "Keep": Keep only recommended features.
-        - "Keep + Maybe": Keep recommended and optional features.
+    model_name : str
+        Name of the model to determine which feature selection strategy to apply.
+
+    verbose : bool, optional
+        If True, prints progress and results.
 
     Returns
     -------
     pd.DataFrame
         Dataset containing the selected features.
     """
+
+    # Get the model configuration
+    model_config = MODEL_CONFIGS.get(model_name, {})
+    if not model_config:
+        raise ValueError(
+            f"Model configuration for '{model_name}' not found in MODEL_CONFIGS."
+        )
+
+    strategy = model_config.get("feature_selection")
 
     if verbose:
         print(f"\nApplying feature selection strategy: {strategy}")
@@ -376,6 +387,11 @@ def apply_feature_selection(
 
     if strategy == "All":
         return X
+
+    if not FEATURE_SELECTION_ARTIFACTS_DIR.exists():
+        raise FileNotFoundError(
+            f"Feature selection artifacts directory not found: {FEATURE_SELECTION_ARTIFACTS_DIR}"
+        )
 
     # Load feature selection results
     with open(
