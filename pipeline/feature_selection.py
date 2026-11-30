@@ -340,39 +340,6 @@ def feature_selection(
 
 
 def apply_feature_selection(
-    X: pd.DataFrame, strategy: Literal["All", "Keep", "Keep + Maybe"] = "All"
-) -> pd.DataFrame:
-    """
-    Applies the selected features to the dataset based on the specified strategy.
-
-    Parameters
-    ----------
-    X : pd.DataFrame
-        Dataset to transform.
-    strategy : Literal["All", "Keep", "Keep + Maybe"]
-        The strategy to use for feature selection.
-
-    Returns
-    -------
-    pd.DataFrame
-        Transformed dataset with selected features.
-    """
-
-    X = X.copy()
-
-    if strategy not in ("All", "Keep", "Keep + Maybe"):
-        raise ValueError(
-            f"Invalid strategy: {strategy}. " "Choose 'All', 'Keep', or 'Keep + Maybe'."
-        )
-
-
-import json
-from typing import Literal
-
-import pandas as pd
-
-
-def apply_feature_selection(
     X: pd.DataFrame,
     strategy: Literal["All", "Keep", "Keep + Maybe"] = "All",
     verbose: bool = False,
