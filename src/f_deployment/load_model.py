@@ -1,0 +1,35 @@
+import joblib
+from pathlib import Path
+
+from src.z_config.dir import BEST_MODEL_ARTIFACTS_DIR
+
+MODEL_PATH = BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib"
+
+
+def load_model():
+    """
+    Load the trained model and its associated artifacts from the specified path.
+    artifact:
+        model: The trained machine learning model.
+        fitted_transformations: Any fitted transformations (e.g., scalers, encoders) used during preprocessing.
+        selected_features: The features selected during feature selection.
+        metadata: Additional metadata related to the model (e.g., training parameters, performance metrics).
+    """
+
+    artifact = joblib.load(MODEL_PATH)
+
+    model = artifact["model"]
+    pipeline = artifact["pipeline"]
+    selected_features = artifact["selected_features"]
+    metadata = artifact["metadata"]
+
+    print(f"Loaded model from {MODEL_PATH}")
+    print(f"\nPipeline: {pipeline}")
+    print(f"\nSelected features: {selected_features}")
+    print(f"\nMetadata: {metadata}")
+
+    return model, pipeline, selected_features, metadata
+
+
+if __name__ == "__main__":
+    load_model()

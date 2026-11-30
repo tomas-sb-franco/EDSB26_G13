@@ -88,9 +88,12 @@ def save_best_model(
         "features": x_train.columns.tolist(),
         "selected_features": selected_features,
         #        "feature_set": feature_set, # placeholder to include features selected in this trial
+        "pipeline": fitted_steps,
     }
 
     artifact = {
+        "model": model_name,
+        "threshold": threshold,
         "model": fitted_model,
         "pipeline": fitted_steps,
         "metadata": best_run,
