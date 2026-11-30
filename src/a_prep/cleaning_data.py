@@ -35,6 +35,7 @@ def clean_data(df_merged, verbose=False):
         "Churn Category",  # Leakage column
         "Churn Reason",  # Leakage column
         "Satisfaction Score",  # Leakage column
+        "CLTV",  # Leakage column
         "ID",  # 100% redundant with 'ZIP Code'
         "Lat Long",  # Redundant with 'Zip Code' and 'City'
         "Latitude",  # Redundant with 'Zip Code' and 'City'
@@ -47,8 +48,6 @@ def clean_data(df_merged, verbose=False):
     ]
 
     df_cleaned = df_cleaned.drop(columns=columns_to_drop)
-
-    # CLTV column is not dropped because it may be useful for analysis and modeling, but it can be dropped if needed.
 
     # Filter 'Customer Status' by 'Churned' and 'Stayed'
     df_cleaned = df_cleaned[df_cleaned["Customer Status"].isin(["Churned", "Stayed"])]
