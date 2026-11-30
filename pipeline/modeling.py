@@ -13,6 +13,7 @@ def apply_modeling(
     y_train: pd.Series,
     X_val: pd.DataFrame,
     y_val: pd.Series,
+    selected_features: list = None,
     verbose: bool = False,
 ) -> None:
     """
@@ -24,6 +25,7 @@ def apply_modeling(
         y_train (pd.Series): Training target variable.
         X_val (pd.DataFrame): Validation features.
         y_val (pd.Series): Validation target variable.
+        selected_features_train (list): List of selected features for training.
     Returns:
         None
     """
@@ -67,6 +69,7 @@ def apply_modeling(
         results,
         X_train_transformed,
         model_params,
+        selected_features,
     )
 
 

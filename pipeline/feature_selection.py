@@ -425,7 +425,9 @@ def apply_feature_selection(
     if verbose:
         print(f"Selected features ({len(selected_features)}): {selected_features}")
 
-    return X[selected_features].copy()
+    X_selected = X[selected_features].copy()
+
+    return X_selected, selected_features
 
 
 if __name__ == "__main__":

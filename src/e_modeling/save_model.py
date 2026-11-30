@@ -15,6 +15,7 @@ def save_best_model(
     results: pd.DataFrame,
     x_train: pd.DataFrame,
     model_params: dict,
+    selected_features: list,
 ) -> None:
     """
     Save the best-performing version of a model based on validation ROC-AUC.
@@ -85,6 +86,7 @@ def save_best_model(
         },
         "hyperparameters": model_params,
         "features": x_train.columns.tolist(),
+        "selected_features": selected_features,
         #        "feature_set": feature_set, # placeholder to include features selected in this trial
     }
 
@@ -92,6 +94,7 @@ def save_best_model(
         "model": fitted_model,
         "pipeline": fitted_steps,
         "metadata": best_run,
+        "selected_features": selected_features,
     }
 
     # Save fitted model and preprocessing pipeline

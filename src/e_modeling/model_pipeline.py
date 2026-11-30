@@ -32,6 +32,7 @@ def fit_model_pipeline(X, model_name, verbose=False):
 
 # Apply pipeline
 def apply_model_pipeline(X, fitted_steps, verbose=False):
+
     X = X.copy()
 
     for step in fitted_steps:
