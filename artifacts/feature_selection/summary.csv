@@ -1,0 +1,43 @@
+Predictor;Chi-Square;RFE;Lasso;Logistic L1;DT;What to do?;Notes
+Age;;0;5;;5;TRY WITH AND WITHOUT;---
+Married;;5;0;5;5;KEEP;---
+Dependents;;5;0;5;5;KEEP;---
+Number of Referrals;;5;5;;5;KEEP;---
+Tenure in Months;;5;5;;5;KEEP;---
+Offer;5;;;;;KEEP;---
+Phone Service;;0;0;1;4;REMOVE;---
+Avg Monthly Long Distance Charges;;4;5;;5;KEEP;---
+Multiple Lines;;0;0;4;5;TRY WITH AND WITHOUT;---
+Internet Service;;0;0;5;1;REMOVE;---
+Internet Type;5;;;;;KEEP;---
+Avg Monthly GB Download;;0;5;;5;TRY WITH AND WITHOUT;---
+Online Security;;5;0;5;5;KEEP;---
+Online Backup;;0;0;5;5;TRY WITH AND WITHOUT;---
+Device Protection Plan;;0;0;5;5;TRY WITH AND WITHOUT;---
+Premium Tech Support;;5;0;5;5;KEEP;---
+Streaming TV;;0;0;0;5;REMOVE;---
+Streaming Movies;;0;0;1;5;REMOVE;---
+Streaming Music;;0;0;1;5;REMOVE;---
+Unlimited Data;;0;0;0;5;REMOVE;---
+Contract;5;;;;;KEEP;---
+Paperless Billing;;0;0;5;5;TRY WITH AND WITHOUT;---
+Payment Method;5;;;;;KEEP;---
+Monthly Charge;;5;5;;5;KEEP;---
+Total Charges;;;;;;REMOVE;Highly correlated
+Total Refunds;;0;5;;5;TRY WITH AND WITHOUT;---
+Total Extra Data Charges;;0;3;;5;TRY WITH AND WITHOUT;---
+Total Long Distance Charges;;5;5;;5;KEEP;---
+Total Revenue;;;;;;REMOVE;Highly correlated
+CLTV;;0;5;;5;TRY WITH AND WITHOUT;---
+Population;;0;5;;5;TRY WITH AND WITHOUT;---
+Female;;0;0;2;5;REMOVE;---
+Core Services Score;;1;0;;2;REMOVE;---
+Add-on Services Score;;;;;;REMOVE;Highly correlated
+Revenue per Tenure;;;;;;REMOVE;Highly correlated
+Months Until Expiry;;5;5;;5;KEEP;---
+Zip Code Region;5;;;;;KEEP;---
+Age Category;5;;;;;REMOVE;Highly correlated
+Referral Category;5;;;;;REMOVE;Highly correlated
+Population Category;5;;;;;REMOVE;Highly correlated
+Tenure Category;5;;;;;REMOVE;Highly correlated
+Months Until Expiry Category;5;;;;;REMOVE;Highly correlated

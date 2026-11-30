@@ -2,7 +2,8 @@ from pipeline.preprocessing import preprocessing
 
 # from pipeline.featuring import featuring
 from src.b_eda.profiling_data import profile_data
-from pipeline.feature_selection import feature_selection
+from pipeline.feature_selection import apply_feature_selection
+from pipeline.modeling import apply_modeling
 
 # from pipeline.modeling import modeling
 # from pipeline.tuning import tuning
@@ -13,20 +14,20 @@ def main():
     """
     Main function to orchestrate pipeline steps: preprocessing, feature selection and modeling.
     """
+
     # Call the preprocessing function to load, clean, and apply feature engineering to the data
-    df = preprocessing()
+    X_train, X_validation, X_test, Y_train, Y_validation, Y_test = preprocessing(
+        verbose=True
+    )
 
     # # Call the eda function with the DataFrame returned from preprocessing (optional)
     # df = profile_data(df, "preprocessed")
 
-    # Call the featuring function with the DataFrame returned from profiling
-    # df = featuring()
-
     # Call the featuring function with the DataFrame returned from preprocessing
-    df = feature_selection()
+    X_train = apply_feature_selection(X_train, strategy="Keep", verbose=True)
 
     # Call the modeling function with the DataFrame returned from preprocessing
-    # df = modeling()
+    apply_modeling("Logistic Regression", X_train, Y_train, X_validation, Y_validation)
 
     # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
     #  df = tuning()

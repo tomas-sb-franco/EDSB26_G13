@@ -28,7 +28,7 @@ def split_data(df, target=None, random_state=42, verbose=False):
     """
 
     if verbose == True:
-        print("Splitting data into training, validation, and test sets...")
+        print("\nSplitting data into training, validation, and test sets...")
 
     # Define the path to the split data directory
     split_data_path = SPLIT_DATA_DIR

@@ -34,24 +34,24 @@ MODELS_SELECTED = [
     "Logistic Regression",
     "Decision Tree",
     "Random Forest",
-    "HistGradientBoosting",
     "K-Nearest Neighbors",
-    "XGBoost",  # acrescentado posteriormente
-    "CatBoost",  # acrescentado posteriormente
-    "LightGBM",  # acrescentado posteriormente
+    "HistGradientBoosting",
+    # "XGBoost",
+    # "CatBoost",
+    # "LightGBM"
 ]
 
-MODEL_PREPROCESSING = {
-    "Baseline (base rate)": "none",
-    "Logistic Regression": "full",
-    "Decision Tree": "encoding",
-    "Random Forest": "encoding",
-    "HistGradientBoosting": "encoding",
-    "K-Nearest Neighbors": "full",
-    "XGBoost": "encoding",  # acrescentado posteriormente
-    "CatBoost": "encoding",  # acrescentado posteriormente
-    "LightGBM": "encoding",  # acrescentado posteriormente
-}
+# MODEL_PREPROCESSING = {
+#     "Baseline (base rate)": "none",
+#     "Logistic Regression": "full",
+#     "Decision Tree": "encoding",
+#     "Random Forest": "encoding",
+#     "HistGradientBoosting": "encoding",
+#     "K-Nearest Neighbors": "full",
+#     "XGBoost": "encoding",  # acrescentado posteriormente
+#     "CatBoost": "encoding",  # acrescentado posteriormente
+#     "LightGBM": "encoding",  # acrescentado posteriormente
+# }
 
 # Define models hyperparameters
 MODEL_CONFIGS = {
@@ -71,6 +71,7 @@ MODEL_CONFIGS = {
             "C": 1,
         },
         "pipeline": PIPELINES["Logistic Regression"],
+        "feature_selection": "Keep",
     },
     "Decision Tree": {
         "class": DecisionTreeClassifier,
@@ -84,6 +85,7 @@ MODEL_CONFIGS = {
             "ccp_alpha": 0.0,
         },
         "pipeline": PIPELINES["Decision Tree"],
+        "feature_selection": "Keep",
     },
     "Random Forest": {
         "class": RandomForestClassifier,
@@ -99,6 +101,17 @@ MODEL_CONFIGS = {
             "class_weight": "balanced",
         },
         "pipeline": PIPELINES["Random Forest"],
+        "feature_selection": "Keep",
+    },
+    "K-Nearest Neighbors": {
+        "class": KNeighborsClassifier,
+        "params": {
+            "n_neighbors": 31,
+            "weights": "distance",
+            "p": 1,
+        },
+        "pipeline": PIPELINES["K-Nearest Neighbors"],
+        "feature_selection": "Keep",
     },
     "HistGradientBoosting": {
         "class": HistGradientBoostingClassifier,
@@ -112,17 +125,8 @@ MODEL_CONFIGS = {
             "l2_regularization": 0,
         },
         "pipeline": PIPELINES["HistGradientBoosting"],
+        "feature_selection": "All",
     },
-    "K-Nearest Neighbors": {
-        "class": KNeighborsClassifier,
-        "params": {
-            "n_neighbors": 31,
-            "weights": "distance",
-            "p": 1,
-        },
-        "pipeline": PIPELINES["K-Nearest Neighbors"],
-    },
-    # acrescentados posteriormente
     "XGBoost": {
         "class": XGBClassifier,
         "params": {
@@ -140,6 +144,7 @@ MODEL_CONFIGS = {
             "gamma": 0,
         },
         "pipeline": PIPELINES["XGBoost"],
+        "feature_selection": "All",
     },
     "CatBoost": {
         "class": CatBoostClassifier,
@@ -157,6 +162,7 @@ MODEL_CONFIGS = {
             "allow_writing_files": False,
         },
         "pipeline": PIPELINES["CatBoost"],
+        "feature_selection": "All",
     },
     "LightGBM": {
         "class": LGBMClassifier,
@@ -177,5 +183,6 @@ MODEL_CONFIGS = {
             "n_jobs": -1,
         },
         "pipeline": PIPELINES["LightGBM"],
+        "feature_selection": "All",
     },
 }

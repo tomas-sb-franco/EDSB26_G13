@@ -1,0 +1,50 @@
+{
+    "KEEP": [
+        "Married",
+        "Dependents",
+        "Number of Referrals",
+        "Tenure in Months",
+        "Offer",
+        "Avg Monthly Long Distance Charges",
+        "Internet Type",
+        "Online Security",
+        "Premium Tech Support",
+        "Contract",
+        "Payment Method",
+        "Monthly Charge",
+        "Total Long Distance Charges",
+        "Months Until Expiry",
+        "Zip Code Region"
+    ],
+    "TRY WITH AND WITHOUT": [
+        "Age",
+        "Multiple Lines",
+        "Avg Monthly GB Download",
+        "Online Backup",
+        "Device Protection Plan",
+        "Paperless Billing",
+        "Total Refunds",
+        "Total Extra Data Charges",
+        "CLTV",
+        "Population"
+    ],
+    "REMOVE": [
+        "Phone Service",
+        "Internet Service",
+        "Streaming TV",
+        "Streaming Movies",
+        "Streaming Music",
+        "Unlimited Data",
+        "Total Charges",
+        "Total Revenue",
+        "Female",
+        "Core Services Score",
+        "Add-on Services Score",
+        "Revenue per Tenure",
+        "Age Category",
+        "Referral Category",
+        "Population Category",
+        "Tenure Category",
+        "Months Until Expiry Category"
+    ]
+}

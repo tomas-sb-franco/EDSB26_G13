@@ -13,11 +13,16 @@ SPLIT_DATA_DIR = DATA_DIR / "split"
 PWTRANSFORMED_DATA_DIR = DATA_DIR / "power_transformed"
 ENCODED_DATA_DIR = DATA_DIR / "encoded"
 SCALED_DATA_DIR = DATA_DIR / "scaled"
-FEATURE_SELECTION_DIR = DATA_DIR / "feature_selection"
+
 
 # Other directories
 REPORTS_DIR = REPO_ROOT / "reports"
 MODELS_DIR = REPO_ROOT / "models"
+
+# Artifacts directories
+ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+FEATURE_SELECTION_ARTIFACTS_DIR = ARTIFACTS_DIR / "feature_selection"
+
 
 if __name__ == "__main__":
     print("Repository root directory:", REPO_ROOT)

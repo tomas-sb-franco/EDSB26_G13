@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 import json
 import pandas as pd
+from typing import Literal
 from sklearn.model_selection import StratifiedKFold
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -9,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.z_config.dir import SPLIT_DATA_DIR, FEATURE_SELECTION_DIR
+from src.z_config.dir import SPLIT_DATA_DIR, FEATURE_SELECTION_ARTIFACTS_DIR
 from src.z_config.feature_selection import (
     SKF_N_SPLITS,
     SKF_SHUFFLE,
@@ -54,7 +55,20 @@ from src.c_transformers.power_transformer import fit_skewness, apply_skewness
 from src.c_transformers.scaling import fit_scaling, apply_scaling
 
 
-def fit_feature_selection(X, y):
+def fit_feature_selection(X, y) -> tuple[pd.DataFrame, list[str], list[str], list[str]]:
+    """
+    Performs feature selection on the provided dataset using a combination of statistical tests and machine learning models.
+
+    Args:
+        X (pd.DataFrame): The input features dataset.
+        y (pd.Series): The target variable.
+    Returns:
+        tuple: A tuple containing:
+            - final_matrix (pd.DataFrame): The final feature selection matrix.
+            - keep_vars (list[str]): List of features to keep.
+            - maybe_vars (list[str]): List of features to consider keeping.
+            - drop_vars (list[str]): List of features to drop.
+    """
 
     X = X.copy()
     y = y.copy()
@@ -248,7 +262,21 @@ def fit_feature_selection(X, y):
     return final_matrix, keep_vars, maybe_vars, drop_vars
 
 
-def feature_selection(verbose=True):
+def feature_selection(
+    X: pd.DataFrame, verbose=True
+) -> tuple[pd.DataFrame, list[str], list[str], list[str]]:
+    """
+    Performs feature selection on the provided dataset using a combination of statistical tests and machine learning models.
+    Args:
+        X (pd.DataFrame): The input features dataset.
+        verbose (bool): If True, prints progress and results.
+    Returns:
+        tuple: A tuple containing:
+            - final_matrix (pd.DataFrame): The final feature selection matrix.
+            - keep_vars (list[str]): List of features to keep.
+            - maybe_vars (list[str]): List of features to consider keeping.
+            - drop_vars (list[str]): List of features to drop.
+    """
 
     #########################################
     # LOAD TRAINING DATA
@@ -272,10 +300,12 @@ def feature_selection(verbose=True):
     # SAVE RESULTS
     #########################################
 
-    FEATURE_SELECTION_DIR.mkdir(parents=True, exist_ok=True)
+    FEATURE_SELECTION_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # Save feature selection summary CSV
-    final_matrix.to_csv(FEATURE_SELECTION_DIR / "summary.csv", sep=";", index=False)
+    final_matrix.to_csv(
+        FEATURE_SELECTION_ARTIFACTS_DIR / "summary.csv", sep=";", index=False
+    )
 
     # Save feature selection summary JSON
     feature_selection_results = {
@@ -285,7 +315,7 @@ def feature_selection(verbose=True):
     }
 
     with open(
-        FEATURE_SELECTION_DIR / "selected_features.json",
+        FEATURE_SELECTION_ARTIFACTS_DIR / "selected_features.json",
         "w",
         encoding="utf-8",
     ) as file:
@@ -307,6 +337,112 @@ def feature_selection(verbose=True):
         print(final_matrix.to_string(index=False))
 
     return final_matrix, keep_vars, maybe_vars, drop_vars
+
+
+def apply_feature_selection(
+    X: pd.DataFrame, strategy: Literal["All", "Keep", "Keep + Maybe"] = "All"
+) -> pd.DataFrame:
+    """
+    Applies the selected features to the dataset based on the specified strategy.
+
+    Parameters
+    ----------
+    X : pd.DataFrame
+        Dataset to transform.
+    strategy : Literal["All", "Keep", "Keep + Maybe"]
+        The strategy to use for feature selection.
+
+    Returns
+    -------
+    pd.DataFrame
+        Transformed dataset with selected features.
+    """
+
+    X = X.copy()
+
+    if strategy not in ("All", "Keep", "Keep + Maybe"):
+        raise ValueError(
+            f"Invalid strategy: {strategy}. " "Choose 'All', 'Keep', or 'Keep + Maybe'."
+        )
+
+
+import json
+from typing import Literal
+
+import pandas as pd
+
+
+def apply_feature_selection(
+    X: pd.DataFrame,
+    strategy: Literal["All", "Keep", "Keep + Maybe"] = "All",
+    verbose: bool = False,
+) -> pd.DataFrame:
+    """
+    Applies previously saved feature selection results to a dataset.
+
+    Parameters
+    ----------
+    X : pd.DataFrame
+        Dataset to transform.
+
+    strategy : Literal["All", "Keep", "Keep + Maybe"]
+        Feature selection strategy:
+        - "All": Keep all original features.
+        - "Keep": Keep only recommended features.
+        - "Keep + Maybe": Keep recommended and optional features.
+
+    Returns
+    -------
+    pd.DataFrame
+        Dataset containing the selected features.
+    """
+
+    if verbose:
+        print(f"\nApplying feature selection strategy: {strategy}")
+
+    X = X.copy()
+
+    if strategy not in ("All", "Keep", "Keep + Maybe"):
+        raise ValueError(
+            f"Invalid strategy: {strategy}. " "Choose 'All', 'Keep', or 'Keep + Maybe'."
+        )
+
+    if strategy == "All":
+        return X
+
+    # Load feature selection results
+    with open(
+        FEATURE_SELECTION_ARTIFACTS_DIR / "selected_features.json",
+        "r",
+        encoding="utf-8",
+    ) as file:
+        feature_selection_results = json.load(file)
+
+    keep_vars = feature_selection_results.get("KEEP", [])
+    maybe_vars = feature_selection_results.get("TRY WITH AND WITHOUT", [])
+
+    if strategy == "Keep":
+        selected_features = keep_vars
+
+    if strategy == "Keep + Maybe":
+        selected_features = keep_vars + maybe_vars
+
+    # Remove duplicate feature names while preserving order
+    selected_features = list(dict.fromkeys(selected_features))
+
+    if not selected_features:
+        raise ValueError(f"No features found for strategy '{strategy}'.")
+
+    # Validate that all selected features exist
+    missing_features = set(selected_features) - set(X.columns)
+
+    if missing_features:
+        raise ValueError(f"Missing selected features: {sorted(missing_features)}")
+
+    if verbose:
+        print(f"Selected features ({len(selected_features)}): {selected_features}")
+
+    return X[selected_features].copy()
 
 
 if __name__ == "__main__":

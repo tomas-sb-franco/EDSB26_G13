@@ -15,7 +15,7 @@ from src.a_prep.feature_engineering import feature_engineering
 from src.a_prep.split_data import split_data
 
 
-def preprocessing():
+def preprocessing(verbose: bool = False):
     """
     Orchestrates the preprocessing steps: loading, cleaning, profiling, and feature engineering.
     """
@@ -23,14 +23,14 @@ def preprocessing():
     # Define target column name
     TARGET_COLUMN = "Customer Status"
 
-    df_merged = load_data(verbose=True)
+    df_merged = load_data(verbose=verbose)
 
-    df_cleaned = clean_data(df_merged, verbose=True)
+    df_cleaned = clean_data(df_merged, verbose=verbose)
 
-    df_engineered = feature_engineering(df_cleaned, verbose=True)
+    df_engineered = feature_engineering(df_cleaned, verbose=verbose)
 
     x_train, x_validation, x_test, y_train, y_validation, y_test = split_data(
-        df_engineered, target=TARGET_COLUMN, verbose=True
+        df_engineered, target=TARGET_COLUMN, verbose=verbose
     )
 
     return x_train, x_validation, x_test, y_train, y_validation, y_test

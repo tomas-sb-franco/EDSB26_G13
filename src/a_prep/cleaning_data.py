@@ -12,7 +12,7 @@ def clean_data(df_merged, verbose=False):
     - df_cleaned (pd.DataFrame): The cleaned DataFrame.
     """
     if verbose == True:
-        print("Cleaning data...")
+        print("\nCleaning data...")
 
     # Define the path to the cleaned data directory
     cleaned_data_path = CLEANED_DATA_DIR

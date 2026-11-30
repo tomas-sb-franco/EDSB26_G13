@@ -16,7 +16,7 @@ def load_data(data_dir=None, verbose=False):
     """
 
     if verbose == True:
-        print("Loading data from raw data directory...")
+        print("\nLoading data from raw data directory...")
 
     # Define the paths to the raw data directories
     if data_dir is None:
