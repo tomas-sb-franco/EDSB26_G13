@@ -22,6 +22,7 @@ MODELS_DIR = REPO_ROOT / "models"
 # Artifacts directories
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 FEATURE_SELECTION_ARTIFACTS_DIR = ARTIFACTS_DIR / "feature_selection"
+BEST_MODEL_ARTIFACTS_DIR = ARTIFACTS_DIR / "best_model"
 
 
 if __name__ == "__main__":

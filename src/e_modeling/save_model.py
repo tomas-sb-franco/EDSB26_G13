@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from datetime import datetime
 
-from src.z_config.dir import MODELS_DIR
+from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR
 from src.z_config.models import MODEL_THRESHOLDS
 
 
@@ -80,13 +80,15 @@ def save_best_model(
         #        "feature_set": feature_set, # placeholder to include features selected in this trial
     }
 
+    artifact = {
+        "model": fitted_model,
+        "pipeline": fitted_steps,
+        "metadata": best_run,
+    }
+
     # Save fitted model and preprocessing pipeline
     joblib.dump(
-        {
-            "model": fitted_model,
-            "pipeline": fitted_steps,
-            "metadata": best_run,
-        },
+        artifact,
         models_dir / f"{model_name}_best_model.joblib",
     )
 
@@ -99,3 +101,21 @@ def save_best_model(
             ensure_ascii=False,
             default=str,
         )
+
+    # Save global best model for deployment
+    BEST_MODEL_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    global_json = BEST_MODEL_ARTIFACTS_DIR / "metadata.json"
+
+    # 1. Load the current best model's score from the global metadata file
+    try:
+        with open(global_json, "r", encoding="utf-8") as f:
+            global_score = json.load(f).get("roc_auc", -np.inf)
+    except (FileNotFoundError, json.JSONDecodeError):
+        global_score = -np.inf
+
+    # 2. Save the current model as the best model if its score is better than the global best score
+    if current_score > global_score:
+        joblib.dump(artifact, BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib")
+
+        with open(global_json, "w", encoding="utf-8") as f:
+            json.dump(best_run, f, indent=4, ensure_ascii=False, default=str)
