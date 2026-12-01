@@ -132,6 +132,25 @@ def test_non_negative(raw_data):
     ]
 
     for column in non_negative_columns:
-        values = pd.to_numeric(raw_data[column], errors="coerce")
 
-        assert (values >= 0).all(), f"Column '{column}' contains negative values."
+        # Convert decimal commas to decimal points
+        values = (
+            raw_data[column]
+            .astype(str)
+            .str.replace(" ", "", regex=False)
+            .str.replace(",", ".", regex=False)
+        )
+
+        values = pd.to_numeric(values, errors="coerce")
+
+        # Check that all original non-missing values are numeric
+        original_not_missing = raw_data[column].notna()
+
+        assert (
+            values[original_not_missing].notna().all()
+        ), f"Column '{column}' contains non-numeric values."
+
+        # Check that all available numeric values are non-negative
+        assert (
+            values.dropna() >= 0
+        ).all(), f"Column '{column}' contains negative values."
