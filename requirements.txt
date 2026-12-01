@@ -14,3 +14,4 @@ lightgbm
 catboost
 shap
 gradio
+spaces # for huggingface spaces
