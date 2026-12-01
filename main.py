@@ -3,13 +3,9 @@ from pipeline.preprocessing import preprocessing
 # from pipeline.featuring import featuring
 from src.b_eda.profiling_data import profile_data
 from pipeline.feature_selection import apply_feature_selection
-from pipeline.modeling import apply_modeling
+from pipeline.modeling import run_development, run_final_model
 from src.z_config.models import MODELS_SELECTED
 from src.z_config.models import MODEL_CONFIGS
-
-# from pipeline.modeling import modeling
-# from pipeline.tuning import tuning
-# from pipeline.model_evaluation import model_evaluation
 
 
 def main():
@@ -17,11 +13,24 @@ def main():
     Main function to orchestrate pipeline steps: preprocessing, feature selection and modeling.
     """
 
-    # Call the preprocessing function to load, clean, and apply feature engineering to the data
-    X_train, X_val, X_test, Y_train, Y_validation, Y_test = preprocessing(verbose=True)
+    # ------------------------------------------------------------------------------------------
+    # 1. Load, clean, and apply feature engineering and split the data
+    # ------------------------------------------------------------------------------------------
+    X_train, X_val, X_test, y_train, y_val, y_test = preprocessing(verbose=True)
 
-    # # Call the eda function with the DataFrame returned from preprocessing (optional)
+    # CHECK THE NEED FOR THIS !!!
+    # # Keep original datasets unchanged throughout development
+    # X_train_raw = X_train.copy()
+    # X_val_raw = X_val.copy()
+
+    # ------------------------------------------------------------------------------------------
+    # 2. Call the eda function with the DataFrame returned from preprocessing (optional)
+    # ------------------------------------------------------------------------------------------
     # df = profile_data(df, "preprocessed")
+
+    # ------------------------------------------------------------------------------------------
+    # 3. For each selected model in config train, evaluate and save the best model
+    # ------------------------------------------------------------------------------------------
 
     for model_name in MODELS_SELECTED:
 
@@ -34,32 +43,47 @@ def main():
 
         print(f"\n\n{'='*20} Processing model: {model_name} {'='*20}\n")
 
-        # Call the featuring function with the DataFrame returned from preprocessing
+        # Apply model-specific feature selection
         X_train, selected_features = apply_feature_selection(
             X_train, model_name=model_name, verbose=True
         )
-        X_val, _ = apply_feature_selection(X_val, model_name=model_name, verbose=True)
+        X_val = X_val[selected_features]
 
-        # Call the modeling function with the DataFrame returned from preprocessing
-        apply_modeling(
+        # Fit model pipeline, train model, evaluate and save (train + validation)
+        fitted_model, fitted_steps, train_metrics, val_metrics = run_development(
             model_name,
             X_train,
-            Y_train,
+            y_train,
             X_val,
-            Y_validation,
+            y_val,
             selected_features,
             verbose=True,
         )
 
-        # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
-        #  df = tuning()
+    # ------------------------------------------------------------------------------------------
+    # 4. Train the final model using the best hyperparameters and selected features
+    # ------------------------------------------------------------------------------------------
+    run_final_model(
+        model_name,
+        X_train,
+        y_train,
+        X_val,
+        y_val,
+        X_test,
+        y_test,
+        selected_features,
+        verbose=True,
+    )
 
-        # Call the model_evaluation with the DataFrame returned from preprocessing and hyperparametrs optmized during tuning to
-        # optimze threshold and crate AUC/ROC figures.
-        # df = model_evaluation()
+    # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
+    #  df = tuning()
 
-        # Call the app function
-        #  ???
+    # Call the model_evaluation with the DataFrame returned from preprocessing and hyperparametrs optmized during tuning to
+    # optimze threshold and crate AUC/ROC figures.
+    # df = model_evaluation()
+
+    # Call the app function
+    #  ???
 
 
 if __name__ == "__main__":

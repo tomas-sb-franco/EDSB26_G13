@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR, REPORTS_DIR
 from src.z_config.models import MODEL_THRESHOLDS
+from src.z_config.model_stats import MODEL_STATS
 
 # We need two separate comparisons in this function:
 # 1. Best within the model: Save a model-specific artifact only when its validation ROC-AUC improves over the previous best run of that same model.
@@ -20,7 +21,7 @@ def save_best_model(
     fitted_model: object,
     fitted_steps: list[dict],
     results: pd.DataFrame,
-    x_train: pd.DataFrame,
+    features: pd.DataFrame,
     model_params: dict,
     selected_features: list,
 ) -> None:
@@ -84,7 +85,7 @@ def save_best_model(
         "roc_auc": current_score,
         "validation_metrics": metrics,
         "hyperparameters": model_params,
-        "features": x_train.columns.tolist(),
+        "features": features,
         "selected_features": selected_features,
     }
 
@@ -98,42 +99,49 @@ def save_best_model(
     }
 
     # ------------------------------------------------------------------
-    # 4. Log EVERY execution to CSV
+    # 4. Log EVERY execution to CSV (train + validation)
     # ------------------------------------------------------------------
 
     csv_path = REPORTS_DIR / "model_execution_history.csv"
 
-    execution_record = {
-        "date": now,
-        "model": model_name,
-        "roc_auc": current_score,
-        "accuracy": metrics["accuracy"],
-        "balanced_accuracy": metrics["balanced_accuracy"],
-        "precision": metrics["precision"],
-        "recall": metrics["recall"],
-        "f1": metrics["f1"],
-        "pr_auc": metrics["pr_auc"],
-        "log_loss": metrics["log_loss"],
-        "brier": metrics["brier"],
-        "matthews_corrcoef": metrics["matthews_corrcoef"],
-        "threshold": threshold,
-        "hyperparameters": json.dumps(model_params, default=str),
-        "features": json.dumps(x_train.columns.tolist()),
-        "selected_features": json.dumps(selected_features),
-    }
+    execution_records = []
+
+    for _, row in results.iterrows():
+
+        execution_record = {
+            "date": now,
+            "model": model_name,
+            "dataset": row["dataset"],
+            "roc_auc": row["roc_auc"],
+            "accuracy": row["accuracy"],
+            "balanced_accuracy": row["balanced_accuracy"],
+            "precision": row["precision"],
+            "recall": row["recall"],
+            "f1": row["f1"],
+            "pr_auc": row["pr_auc"],
+            "log_loss": row["log_loss"],
+            "brier": row["brier"],
+            "matthews_corrcoef": row["matthews_corrcoef"],
+            "threshold": threshold,
+            "hyperparameters": json.dumps(model_params, default=str),
+            "features": json.dumps(features, default=str),
+            "selected_features": json.dumps(selected_features, default=str),
+        }
+
+        execution_records.append(execution_record)
 
     write_header = not csv_path.exists() or csv_path.stat().st_size == 0
 
     with open(csv_path, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
             f,
-            fieldnames=execution_record.keys(),
+            fieldnames=execution_records[0].keys(),
         )
 
         if write_header:
             writer.writeheader()
 
-        writer.writerow(execution_record)
+        writer.writerows(execution_records)
 
     # ------------------------------------------------------------------
     # 5. Check whether this is the best version of this model
