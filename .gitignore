@@ -1,5 +1,7 @@
 # Folder with dataset
 data/
+!data/raw/
+!data/raw/**
 
 # VS Code Settings
 .vscode/

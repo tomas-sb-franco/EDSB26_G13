@@ -39,6 +39,7 @@ from src.f_inference.load_model import load_model
 import gradio as gr
 import joblib
 import pandas as pd
+import spaces
 
 # ============================================================
 # DEPENDENCY 1: DEPLOYED MODEL ARTIFACT
@@ -102,6 +103,8 @@ def validate_input(X: pd.DataFrame) -> pd.DataFrame:
 # ============================================================
 
 
+# ZeroGPU Spaces must have at least one function marked @spaces.GPU.
+@spaces.GPU
 def predict_churn(
     Married,
     Dependents,

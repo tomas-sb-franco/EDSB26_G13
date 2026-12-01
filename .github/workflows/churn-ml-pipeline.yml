@@ -1,0 +1,86 @@
+# The pipeline of the Telco Customer Churn project.
+#
+#   test  ->  run ML pipeline  ->  validate model
+#          ->  keep model  ->  release (tags only)
+#          ->  publish on Hugging Face and update Gradio app
+#
+# Any step that fails stops the pipeline.
+
+name: churn-ml-pipeline
+
+on:
+  push:
+      branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the libraries
+        run: |
+          pip install -r requirements.txt
+          pip install huggingface_hub
+
+      - name: Test the project
+        run: pytest -v tests/
+
+      - name: Run the ML pipeline
+        run: python main.py
+
+      - name: Validate the model
+        run: |
+          test -f artifacts/best_model/churn_model.joblib
+
+      - name: Keep the model of this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: churn-model
+          path: artifacts/best_model/churn_model.joblib
+
+      - name: Publish a release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            artifacts/best_model/churn_model.joblib \
+            --title "Telco Churn Model $GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Publish the model on Hugging Face (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          HF_TOKEN: ${{ secrets.TELCO_CHURN26_GR13 }}
+        run: |
+          hf upload USERNAME/telco-churn-model \
+            artifacts/best_model/churn_model.joblib \
+            model.joblib
+
+      - name: Update the Gradio app on Hugging Face (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          HF_TOKEN: ${{ secrets.TELCO_CHURN26_GR13 }}
+        run: |
+          echo "USERNAME/telco-churn-model" > space/model_repo.txt
+          echo "$GITHUB_REF_NAME" > space/model_version.txt
+
+          hf upload USERNAME/telco-churn-app \
+            space/ . \
+            --repo-type space
+
