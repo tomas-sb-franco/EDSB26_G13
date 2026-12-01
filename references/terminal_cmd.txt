@@ -20,5 +20,8 @@ Press [Ctrl] + C
 # Run specific py
 python -m scr.a_prep.loading_data
 
-# Run quality data tests
-(general) pytest -v tests/
+# Run quality data tests (general)
+pytest -v tests/
+
+#Run a specific quality tests
+pytest -v tests/test_loading.py
