@@ -4,14 +4,18 @@ import pandas as pd
 
 
 def fit_model(
-    model_name: str, x_train: pd.DataFrame, y_train: pd.Series, verbose: bool = False
+    model_name: str,
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    model_params: dict = None,
+    verbose: bool = False,
 ) -> dict:
     """
     Fit a model defined in MODEL_CONFIGS.
 
     Args:
         model_name (str): The name of the model to fit.
-        x_train (pd.DataFrame): The training data.
+        X_train (pd.DataFrame): The training data.
         y_train (pd.Series): The training labels.
 
     Returns:
@@ -26,7 +30,11 @@ def fit_model(
 
     # Retrieve model class and hyperparameters from configuration and instantiate the model
     model_class = MODEL_CONFIGS[model_name]["class"]
-    model_params = MODEL_CONFIGS[model_name]["params"]
+
+    # Use provided parameters or configuration defaults
+    if model_params is None:
+        model_params = MODEL_CONFIGS[model_name]["params"]
+
     model = model_class(**model_params)
 
     if verbose:
@@ -36,7 +44,7 @@ def fit_model(
     y_train = y_train.squeeze()
 
     # Train the model
-    model.fit(x_train, y_train)
+    model.fit(X_train, y_train)
 
     return model
 

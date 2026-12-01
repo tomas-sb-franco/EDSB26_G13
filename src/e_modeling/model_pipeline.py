@@ -2,6 +2,17 @@ from src.z_config.models import MODEL_CONFIGS
 
 
 def fit_model_pipeline(X, model_name, verbose=False):
+    """
+    Fit a model pipeline on the given data.
+
+    Args:
+        X (pd.DataFrame): The input data.
+        model_name (str): The name of the model.
+        verbose (bool): Whether to print verbose output.
+
+    Returns:
+        tuple: A tuple containing the transformed data and the fitted steps.
+    """
 
     if model_name not in MODEL_CONFIGS:
         raise ValueError(f"Model '{model_name}' not found in MODEL_CONFIGS.")
@@ -30,8 +41,18 @@ def fit_model_pipeline(X, model_name, verbose=False):
     return X, fitted_steps
 
 
-# Apply pipeline
 def apply_model_pipeline(X, fitted_steps, verbose=False):
+    """
+    Apply a fitted model pipeline to the given data.
+
+    Args:
+        X (pd.DataFrame): The input data.
+        fitted_steps (list): A list of fitted transformation steps.
+        verbose (bool): Whether to print verbose output.
+
+    Returns:
+        pd.DataFrame: The transformed data.
+    """
 
     X = X.copy()
 
