@@ -30,15 +30,15 @@ MODEL_THRESHOLDS = {
 
 # Selected models (for training, evaluation and save if best model)
 MODELS_SELECTED = [
-    # "Baseline (base rate)",
+    "Baseline (base rate)",
     "Logistic Regression",
-    # "Decision Tree",
-    # "Random Forest",
-    # "K-Nearest Neighbors",
-    # "HistGradientBoosting",
-    # "XGBoost",
-    # "CatBoost",
-    # "LightGBM",
+    "Decision Tree",
+    "Random Forest",
+    "K-Nearest Neighbors",
+    "HistGradientBoosting",
+    "XGBoost",
+    "CatBoost",
+    "LightGBM",
 ]
 
 """

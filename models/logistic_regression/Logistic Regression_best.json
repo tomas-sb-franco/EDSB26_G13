@@ -1,6 +1,6 @@
 {
     "model": "Logistic Regression",
-    "date": "2026-12-01 01:41:53",
+    "date": "2026-12-01T14:52:04+00:00",
     "threshold": 0.44,
     "metric": "roc_auc",
     "roc_auc": 0.923,
@@ -74,66 +74,5 @@
         "Total Long Distance Charges",
         "Months Until Expiry",
         "Zip Code Region"
-    ],
-    "pipeline": [
-        {
-            "name": "outliers",
-            "apply": "<function apply_outliers at 0x000001E0A63F47C0>",
-            "fitted_params": {
-                "outlier_bounds": {
-                    "Total Long Distance Charges": {
-                        "lower": -1606.3874999999998,
-                        "upper": 2963.5125
-                    }
-                }
-            }
-        },
-        {
-            "name": "power_transformer",
-            "apply": "<function apply_skewness at 0x000001E0A63F42C0>",
-            "fitted_params": {
-                "skew_params": {
-                    "Married": null,
-                    "Dependents": null,
-                    "Number of Referrals": null,
-                    "Tenure in Months": null,
-                    "Avg Monthly Long Distance Charges": null,
-                    "Online Security": null,
-                    "Premium Tech Support": null,
-                    "Monthly Charge": null,
-                    "Total Long Distance Charges": "PowerTransformer(standardize=False)",
-                    "Months Until Expiry": null
-                }
-            }
-        },
-        {
-            "name": "encoding",
-            "apply": "<function apply_encoding at 0x000001E0A63F4AE0>",
-            "fitted_params": {
-                "encoder": "OneHotEncoder(dtype=<class 'int'>, handle_unknown='infrequent_if_exist',\n              min_frequency=0.03, sparse_output=False)",
-                "encoded_cols": [
-                    "Offer",
-                    "Internet Type",
-                    "Contract",
-                    "Payment Method",
-                    "Zip Code Region"
-                ]
-            }
-        },
-        {
-            "name": "scaling",
-            "apply": "<function apply_scaling at 0x000001E0A63F4F40>",
-            "fitted_params": {
-                "scaler": "StandardScaler()",
-                "scaled_cols": [
-                    "Number of Referrals",
-                    "Tenure in Months",
-                    "Avg Monthly Long Distance Charges",
-                    "Monthly Charge",
-                    "Total Long Distance Charges",
-                    "Months Until Expiry"
-                ]
-            }
-        }
     ]
 }
