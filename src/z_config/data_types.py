@@ -7,7 +7,7 @@ NOMINAL_COLUMNS = [
     "Internet Type",
     "Contract",
     "Payment Method",
-    "Zip Code Region",
+    "Zip Code Region",  # Feature engineered from ZIP Code column
 ]
 
 ORDINAL_COLUMNS = [
