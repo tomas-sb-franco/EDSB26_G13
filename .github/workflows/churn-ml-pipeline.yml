@@ -55,7 +55,7 @@ jobs:
           name: churn-model
           path: artifacts/best_model/churn_model.joblib
 
-      - name: Publish a release (tags only)
+      - name: Publish a release (tags starting with v only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,24 +65,92 @@ jobs:
             --title "Telco Churn Model $GITHUB_REF_NAME" \
             --generate-notes
 
-      - name: Publish the model on Hugging Face (tags only)
+      - name: Publish the model on Hugging Face (tags starting with v only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           HF_TOKEN: ${{ secrets.TELCO_CHURN26_GR13 }}
         run: |
-          hf upload USERNAME/telco-churn-model \
+          # Installs the huggingface_hub library
+          pip install huggingface_hub==2.4.0
+
+          # Automatically get the username of the Hugging Face account
+          HF_USER=$(python -c "from huggingface_hub import whoami; print(whoami()['name'])")
+
+          echo "Publishing as $HF_USER"
+          echo "HF_USER=$HF_USER" >> "$GITHUB_ENV"
+
+          # Publish the model on Hugging Face
+          hf upload "$HF_USER/telco_churn_app" \
             artifacts/best_model/churn_model.joblib \
-            model.joblib
+            churn_model.joblib \
+            --repo-type space
 
-      - name: Update the Gradio app on Hugging Face (tags only)
+          # Publish the metadata on Hugging Face
+          hf upload "$HF_USER/telco_churn_app" \
+            artifacts/best_model/metadata.json \
+            metadata.json \
+            --repo-type space
+
+          # Create a tag in the Space repository
+            hf repos tag create "$HF_USER/telco_churn_app" "$GITHUB_REF_NAME" \
+            --repo-type space
+
+
+      - name: Prepare Gradio app for Hugging Face
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+
+          # 1. Create a folder for the Hugging Face Space
+          # Remove the folder if it already exists, to avoid conflicts
+          rm -rf hf_space
+          mkdir -p hf_space
+
+          # 2. Create a copy of the Gradio app in the Space folder
+          cp telco_churn_app.py hf_space/
+
+          # 3. Copy the dependencies
+          cp requirements.txt hf_space/
+
+          # 4. Copy the Python modules needed by the application
+          cp -r src hf_space/
+
+          # 5. Copy the trained model to the root of the Space
+          cp artifacts/best_model/churn_model.joblib hf_space/
+
+          # 6. Copy the metadata, if it exists
+          if [ -f artifacts/best_model/metadata.json ]; then
+            cp artifacts/best_model/metadata.json hf_space/
+          fi
+
+          # 7. Create the README with the Hugging Face Space configuration
+          cat > hf_space/README.md <<'EOF'
+          ---
+          title: Telco Customer Churn Prediction
+          colorFrom: blue
+          colorTo: indigo
+          sdk: gradio
+          app_file: telco_churn_app.py
+          python_version: "3.12"
+          ---
+
+          # Telco Customer Churn Prediction
+
+          Gradio application for predicting customer churn using a
+          machine learning model trained on the Telco Customer Churn dataset.
+          EOF
+
+          # 8. Display the files prepared for Hugging Face
+          echo "Files prepared for Hugging Face:"
+          find hf_space -maxdepth 3 -type f
+
+
+      - name: Update the Gradio app on Hugging Face (tags starting with v only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           HF_TOKEN: ${{ secrets.TELCO_CHURN26_GR13 }}
         run: |
-          echo "USERNAME/telco-churn-model" > space/model_repo.txt
-          echo "$GITHUB_REF_NAME" > space/model_version.txt
-
-          hf upload USERNAME/telco-churn-app \
-            space/ . \
+          # Publish the Gradio app on Hugging Face
+          hf upload "$HF_USER/telco_churn_app" \
+            hf_space/ . \
             --repo-type space
 
