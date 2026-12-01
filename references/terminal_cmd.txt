@@ -1,0 +1,24 @@
+# Release version
+git tag v1.0
+git push origin v1.0
+
+# Install requirements
+pip install -r requirements.txt
+
+# Clean terminal screen
+cls
+
+# Run main
+python -m main
+
+# Run app
+python telco_churn_app.py
+
+# Stop app
+Press [Ctrl] + C
+
+# Run specific py
+python -m scr.a_prep.loading_data
+
+# Run quality data tests
+(general) pytest -v tests/
