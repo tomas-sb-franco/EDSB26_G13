@@ -1,7 +1,8 @@
 import unittest
 import pandas as pd
 
-from src.c_transformers.encoding import fit_encoder, apply_encoder
+from src.c_transformers.encoding import fit_encoding, apply_encoding
+from src.z_config.transformers import CARDINALITY_THRESHOLD, MIN_FREQUENCY
 
 
 class TestEncoding(unittest.TestCase):
@@ -20,12 +21,14 @@ class TestEncoding(unittest.TestCase):
 
     def test_fit_returns_encoder_and_columns(self):
         """
-        fit_encoder should return:
+        fit_encoding should return:
         - a fitted encoder
         - a list of encoded columns
         """
 
-        encoder, encoded_cols = fit_encoder(self.df)
+        encoder, encoded_cols = fit_encoding(
+            self.df, max_cardinality=CARDINALITY_THRESHOLD, frequency=MIN_FREQUENCY
+        )
 
         self.assertIsNotNone(encoder)
 
@@ -44,9 +47,11 @@ class TestEncoding(unittest.TestCase):
         Encoding must not remove rows.
         """
 
-        encoder, encoded_cols = fit_encoder(self.df)
+        encoder, encoded_cols = fit_encoding(
+            self.df, max_cardinality=CARDINALITY_THRESHOLD, frequency=MIN_FREQUENCY
+        )
 
-        transformed = apply_encoder(
+        transformed = apply_encoding(
             self.df,
             encoder,
             encoded_cols,
@@ -63,9 +68,11 @@ class TestEncoding(unittest.TestCase):
         should be removed after One-Hot Encoding.
         """
 
-        encoder, encoded_cols = fit_encoder(self.df)
+        encoder, encoded_cols = fit_encoding(
+            self.df, max_cardinality=CARDINALITY_THRESHOLD, frequency=MIN_FREQUENCY
+        )
 
-        transformed = apply_encoder(
+        transformed = apply_encoding(
             self.df,
             encoder,
             encoded_cols,
@@ -82,9 +89,11 @@ class TestEncoding(unittest.TestCase):
         One-Hot Encoding should generate new columns.
         """
 
-        encoder, encoded_cols = fit_encoder(self.df)
+        encoder, encoded_cols = fit_encoding(
+            self.df, max_cardinality=CARDINALITY_THRESHOLD, frequency=MIN_FREQUENCY
+        )
 
-        transformed = apply_encoder(
+        transformed = apply_encoding(
             self.df,
             encoder,
             encoded_cols,
@@ -104,9 +113,11 @@ class TestEncoding(unittest.TestCase):
         encoded dataset should contain more columns.
         """
 
-        encoder, encoded_cols = fit_encoder(self.df)
+        encoder, encoded_cols = fit_encoding(
+            self.df, max_cardinality=CARDINALITY_THRESHOLD, frequency=MIN_FREQUENCY
+        )
 
-        transformed = apply_encoder(
+        transformed = apply_encoding(
             self.df,
             encoder,
             encoded_cols,
