@@ -1,11 +1,18 @@
+import csv
 import json
 import joblib
 import numpy as np
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timezone
 
-from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR
+from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR, REPORTS_DIR
 from src.z_config.models import MODEL_THRESHOLDS
+
+# We need two separate comparisons in this function:
+# 1. Best within the model: Save a model-specific artifact only when its validation ROC-AUC improves over the previous best run of that same model.
+# 2. Best overall: Compare the current run against the global best model, regardless of whether the current run became the best in its own model category.
+
+# We also need an execution history CSV that records every run, including runs that don't improve either best score.
 
 
 def save_best_model(
@@ -18,17 +25,26 @@ def save_best_model(
     selected_features: list,
 ) -> None:
     """
-    Save the best-performing version of a model based on validation ROC-AUC.
+    Log every model execution and save:
+        1. The best version of each model.
+        2. The best model across all model types.
 
-    Saves:
-        1. Model-specific fitted artifact.
-        2. Model-specific JSON metadata.
-        3. Global best artifact for deployment.
+    Model selection is based on validation ROC-AUC.
     """
 
-    # Create model-specific directory
+    # ------------------------------------------------------------------
+    # 1. Create directories
+    # ------------------------------------------------------------------
+
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
     models_dir = MODELS_DIR / model_name.replace(" ", "_").lower()
     models_dir.mkdir(parents=True, exist_ok=True)
+    BEST_MODEL_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # ------------------------------------------------------------------
+    # 2. Retrieve validation results
+    # ------------------------------------------------------------------
 
     # Retrieve validation results
     validation_row = results.loc[results["dataset"] == "validation"].iloc[0]
@@ -36,35 +52,29 @@ def save_best_model(
     # Retrieve and validate current ROC-AUC
     current_score = float(validation_row["roc_auc"])
 
-    # Define model-specific metadata path
-    json_path = models_dir / f"{model_name}_best.json"
+    # ------------------------------------------------------------------
+    # 3. Prepare metadata
+    # ------------------------------------------------------------------
 
-    # By default, save the current results.
-    should_save = True
-
-    # If previous results exist, compare their ROC-AUC scores.
-    if json_path.exists():
-        try:
-            with open(json_path, "r", encoding="utf-8") as f:
-                previous_run = json.load(f)
-
-            previous_score = previous_run.get("roc_auc", -np.inf)
-
-            # Only save if the current model outperforms the previous one.
-            should_save = current_score > previous_score
-
-        # If the existing JSON is corrupted or unreadable, overwrite it.
-        except (json.JSONDecodeError, OSError):
-            should_save = True
-
-    # Stop if the current results should not replace the previous ones.
-    if not should_save:
-        return
-
-    # Prepare metadata
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     threshold = MODEL_THRESHOLDS.get(model_name, 0.5)
+
+    metrics = {
+        metric: float(validation_row[metric])
+        for metric in [
+            "accuracy",
+            "balanced_accuracy",
+            "precision",
+            "recall",
+            "f1",
+            "roc_auc",
+            "pr_auc",
+            "log_loss",
+            "brier",
+            "matthews_corrcoef",
+        ]
+    }
 
     best_run = {
         "model": model_name,
@@ -72,64 +82,146 @@ def save_best_model(
         "threshold": threshold,
         "metric": "roc_auc",
         "roc_auc": current_score,
-        "validation_metrics": {
-            "accuracy": float(validation_row["accuracy"]),
-            "balanced_accuracy": float(validation_row["balanced_accuracy"]),
-            "precision": float(validation_row["precision"]),
-            "recall": float(validation_row["recall"]),
-            "f1": float(validation_row["f1"]),
-            "roc_auc": float(validation_row["roc_auc"]),
-            "pr_auc": float(validation_row["pr_auc"]),
-            "log_loss": float(validation_row["log_loss"]),
-            "brier": float(validation_row["brier"]),
-            "matthews_corrcoef": float(validation_row["matthews_corrcoef"]),
-        },
+        "validation_metrics": metrics,
         "hyperparameters": model_params,
         "features": x_train.columns.tolist(),
         "selected_features": selected_features,
-        #        "feature_set": feature_set, # placeholder to include features selected in this trial
-        "pipeline": fitted_steps,
     }
 
-    artifact = {
-        "model": model_name,
-        "threshold": threshold,
+    model_artifact = {
+        "model_name": model_name,
         "model": fitted_model,
+        "threshold": threshold,
         "pipeline": fitted_steps,
-        "metadata": best_run,
         "selected_features": selected_features,
+        "metadata": best_run,
     }
 
-    # Save fitted model and preprocessing pipeline
-    joblib.dump(
-        artifact,
-        models_dir / f"{model_name}_best_model.joblib",
-    )
+    # ------------------------------------------------------------------
+    # 4. Log EVERY execution to CSV
+    # ------------------------------------------------------------------
 
-    # Save metadata
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(
-            best_run,
+    csv_path = REPORTS_DIR / "model_execution_history.csv"
+
+    execution_record = {
+        "date": now,
+        "model": model_name,
+        "roc_auc": current_score,
+        "accuracy": metrics["accuracy"],
+        "balanced_accuracy": metrics["balanced_accuracy"],
+        "precision": metrics["precision"],
+        "recall": metrics["recall"],
+        "f1": metrics["f1"],
+        "pr_auc": metrics["pr_auc"],
+        "log_loss": metrics["log_loss"],
+        "brier": metrics["brier"],
+        "matthews_corrcoef": metrics["matthews_corrcoef"],
+        "threshold": threshold,
+        "hyperparameters": json.dumps(model_params, default=str),
+        "features": json.dumps(x_train.columns.tolist()),
+        "selected_features": json.dumps(selected_features),
+    }
+
+    write_header = not csv_path.exists() or csv_path.stat().st_size == 0
+
+    with open(csv_path, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
             f,
-            indent=4,
-            ensure_ascii=False,
-            default=str,
+            fieldnames=execution_record.keys(),
         )
+
+        if write_header:
+            writer.writeheader()
+
+        writer.writerow(execution_record)
+
+    # ------------------------------------------------------------------
+    # 5. Check whether this is the best version of this model
+    # ------------------------------------------------------------------
+
+    # Define model-specific metadata path
+    model_json = models_dir / f"{model_name}_best.json"
+
+    # By default, save the current results.
+    should_save_model = True
+
+    # If previous results exist, compare their ROC-AUC scores.
+    if model_json.exists():
+        try:
+            with open(model_json, "r", encoding="utf-8") as f:
+                previous_run = json.load(f)
+
+            previous_score = previous_run.get("roc_auc", -np.inf)
+
+            # Only save if the current model outperforms the previous one.
+            should_save_model = current_score > previous_score
+
+        # If the existing JSON is corrupted or unreadable, overwrite it.
+        except (json.JSONDecodeError, OSError):
+            should_save_model = True
+
+    # ------------------------------------------------------------------
+    # 6. Save model-specific best
+    # ------------------------------------------------------------------
+
+    if should_save_model:
+
+        joblib.dump(model_artifact, models_dir / f"{model_name}_best.joblib")
+
+        with open(model_json, "w", encoding="utf-8") as f:
+            json.dump(
+                best_run,
+                f,
+                indent=4,
+                ensure_ascii=False,
+                default=str,
+            )
+
+    # ------------------------------------------------------------------
+    # 7. Check whether this is the best model across ALL model types
+    # ------------------------------------------------------------------
 
     # Save global best model for deployment
     BEST_MODEL_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     global_json = BEST_MODEL_ARTIFACTS_DIR / "metadata.json"
+    global_artifact = BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib"
 
-    # 1. Load the current best model's score from the global metadata file
-    try:
-        with open(global_json, "r", encoding="utf-8") as f:
-            global_score = json.load(f).get("roc_auc", -np.inf)
-    except (FileNotFoundError, json.JSONDecodeError):
-        global_score = -np.inf
+    should_save_global = True
 
-    # 2. Save the current model as the best model if its score is better than the global best score
-    if current_score > global_score:
-        joblib.dump(artifact, BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib")
+    if global_json.exists():
+        try:
+            with open(global_json, "r", encoding="utf-8") as f:
+                global_run = json.load(f)
+
+            global_score = float(global_run.get("roc_auc", -np.inf))
+
+            should_save_global = current_score > global_score
+
+        except (json.JSONDecodeError, OSError, TypeError, ValueError):
+            should_save_global = True
+
+    # ------------------------------------------------------------------
+    # 8. Save global best (independent of model-specific best)
+    # ------------------------------------------------------------------
+
+    if should_save_global:
+
+        joblib.dump(model_artifact, global_artifact)
 
         with open(global_json, "w", encoding="utf-8") as f:
-            json.dump(best_run, f, indent=4, ensure_ascii=False, default=str)
+            json.dump(
+                best_run,
+                f,
+                indent=4,
+                ensure_ascii=False,
+                default=str,
+            )
+
+    # ------------------------------------------------------------------
+    # 9. Log summary
+    # ------------------------------------------------------------------
+
+    print(f"\nModel: {model_name}")
+    print(f"Validation ROC-AUC: {current_score:.4f}")
+    print(f"Best in its category: {should_save_model}")
+    print(f"Best across all models: {should_save_global}")

@@ -386,7 +386,8 @@ def apply_feature_selection(
         )
 
     if strategy == "All":
-        return X
+        selected_features = X.columns.tolist()
+        return X, selected_features
 
     if not FEATURE_SELECTION_ARTIFACTS_DIR.exists():
         raise FileNotFoundError(
