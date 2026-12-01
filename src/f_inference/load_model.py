@@ -24,14 +24,15 @@ def load_model():
     metadata = artifact["metadata"]
     threshold = artifact["threshold"]  # Default threshold if not present
 
+    return model, pipeline, selected_features, metadata, threshold
+
+
+if __name__ == "__main__":
+
+    model, pipeline, selected_features, metadata, threshold = load_model()
+
     print(f"Loaded model from {MODEL_PATH}")
     print(f"\nPipeline: {pipeline}")
     print(f"\nSelected features: {selected_features}")
     print(f"\nMetadata: {metadata}")
     print(f"\nThreshold: {threshold}")
-
-    return model, pipeline, selected_features, metadata
-
-
-if __name__ == "__main__":
-    load_model()
