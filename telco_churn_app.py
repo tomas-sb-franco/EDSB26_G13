@@ -183,154 +183,260 @@ def predict_churn(
 
         prediction = int(probability >= threshold)
 
-        prediction_label = "Likely to churn" if prediction == 1 else "Unlikely to churn"
+        prediction_label = "Churned" if prediction == 1 else "Unlikely to churn"
 
-        return {
-            "Churn probability": probability,
-            "Prediction": prediction_label,
-        }
+        # Threshold statement for display
+        threshold_statement = "Above" if prediction == 1 else "Below"
+
+        # Format probability as percentage
+        probability_pct = probability * 100
+
+        # Select card colour
+        if prediction == 1:
+            background_color = "#FDE8E7"
+            text_color = "#B42318"
+            risk_label = "Churned"
+        else:
+            background_color = "#E5F5E9"
+            text_color = "#067647"
+            risk_label = "Unlikely to churn"
+
+        return f"""
+        <div style="
+            background: {background_color} !important;
+            color: {text_color} !important;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid {text_color};
+        ">
+            <div style="
+                font-size: 42px;
+                font-weight: 700;
+                margin: 10px 0;
+                color: {text_color} !important;
+            ">
+                {probability_pct:.2f}%
+            </div>
+
+            <div style="
+                font-size: 22px;
+                font-weight: 700;
+                margin: 10px 0;
+                color: {text_color} !important;
+            ">
+                {prediction_label}
+            </div>
+
+            <div style="
+                font-size: 17px;
+                font-weight: normal;
+                color: {text_color} !important;
+            ">
+                {threshold_statement} classification threshold ({threshold*100:.0f}%)
+            </div>
+        </div>
+        """
 
     except Exception:
-        return {"error": traceback.format_exc()}
+        traceback.print_exc()
+
+        return """
+        <div style="
+            background-color: #FDE8E7;
+            color: #B42318;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        ">
+            <strong>Prediction error</strong>
+            <p>An error occurred while processing the prediction.</p>
+        </div>
+        """
 
 
 # ============================================================
 # 6. GRADIO INTERFACE
 # ============================================================
 
+# Customise the default Gradio theme.
+app_theme = gr.themes.Default().set(
+    slider_color="#9CA3AF",
+    slider_color_dark="#9CA3AF",
+)
+
 with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
 
-    gr.Markdown("""
+    gr.Markdown(
+        """
         # Telco Customer Churn Prediction
 
         Enter customer information to estimate the probability
         that the customer will churn.
-        """)
+        """,
+        elem_classes=["section-title"],
+    )
 
     with gr.Row():
 
-        with gr.Column():
+        # ----------------------------------------------
+        # LEFT SIDE: CUSTOMER INPUTS
+        # ----------------------------------------------
 
-            gr.Markdown("### Customer information")
+        with gr.Column(scale=3):
 
-            Married = gr.Dropdown(
-                [0, 1],
-                label="Married",
-                value=1,
+            # SECTION 1: DROPDOWN SELECTIONS
+
+            gr.Markdown(
+                "### Customer profile and services", elem_classes=["section-title"]
             )
 
-            Dependents = gr.Dropdown(
-                [0, 1],
-                label="Dependents",
-                value=0,
+            with gr.Row():
+
+                with gr.Column():
+
+                    Married = gr.Dropdown(
+                        [0, 1],
+                        label="Married",
+                        value=1,
+                    )
+
+                    Dependents = gr.Dropdown(
+                        [0, 1],
+                        label="Dependents",
+                        value=0,
+                    )
+
+                    Number_of_Referrals = gr.Dropdown(
+                        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+                        label="Number of Referrals",
+                        value=0,
+                    )
+
+                    Offer = gr.Dropdown(
+                        ["None", "Offer A", "Offer B", "Offer C", "Offer D", "Offer E"],
+                        label="Offer",
+                        value="None",
+                    )
+
+                with gr.Column():
+
+                    Internet_Type = gr.Dropdown(
+                        ["Cable", "DSL", "Fiber optic", "None"],
+                        label="Internet Type",
+                        value="Fiber optic",
+                    )
+
+                    Online_Security = gr.Dropdown(
+                        [1, 0],
+                        label="Online Security",
+                        value=0,
+                    )
+
+                    Premium_Tech_Support = gr.Dropdown(
+                        [1, 0],
+                        label="Premium Tech Support",
+                        value=0,
+                    )
+
+                with gr.Column():
+
+                    Contract = gr.Dropdown(
+                        ["Month-to-month", "One year", "Two year"],
+                        label="Contract",
+                        value="Month-to-month",
+                    )
+
+                    Payment_Method = gr.Dropdown(
+                        ["Bank Withdrawal", "Mailed check", "Credit card"],
+                        label="Payment Method",
+                        value="Bank Withdrawal",
+                    )
+
+                    Zip_Code_Region = gr.Dropdown(
+                        ["90", "91", "92", "93", "94", "95", "96"],
+                        label="Zip Code Region",
+                        value="92",
+                    )
+
+            # SECTION 2: NUMERIC INPUTS
+
+            gr.Markdown(
+                "### Customer financial and tenure information",
+                elem_classes=["section-title"],
             )
 
-            Number_of_Referrals = gr.Dropdown(
-                [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                label="Number of Referrals",
-                value=0,
-            )
+            with gr.Row():
 
-            Tenure_in_Months = gr.Slider(
-                minimum=1,
-                maximum=72,
-                value=12,
-                step=1,
-                label="Tenure (months)",
-            )
+                with gr.Column():
 
-            Offer = gr.Dropdown(
-                ["None", "Offer A", "Offer B", "Offer C", "Offer D", "Offer E"],
-                label="Offer",
-                value="None",
-            )
+                    Tenure_in_Months = gr.Slider(
+                        minimum=1,
+                        maximum=72,
+                        value=12,
+                        step=1,
+                        label="Tenure (months)",
+                    )
 
-            Avg_Monthly_Long_Distance_Charges = gr.Slider(
-                minimum=0,
-                maximum=50,
-                value=23,
-                step=1,
-                label="Average Monthly Long Distance Charges",
-            )
+                    Avg_Monthly_Long_Distance_Charges = gr.Slider(
+                        minimum=0,
+                        maximum=50,
+                        value=23,
+                        step=1,
+                        label="Average Monthly Long Distance Charges",
+                    )
 
-            Internet_Type = gr.Dropdown(
-                ["Cable", "DSL", "Fiber optic", "None"],
-                label="Internet Type",
-                value="Fiber optic",
-            )
+                    Monthly_Charge = gr.Slider(
+                        minimum=18,
+                        maximum=120,
+                        value=66,
+                        step=1,
+                        label="Monthly Charge",
+                    )
 
-            Online_Security = gr.Dropdown(
-                [1, 0],
-                label="Online Security",
-                value=0,
-            )
+                with gr.Column():
 
-            Premium_Tech_Support = gr.Dropdown(
-                [1, 0],
-                label="Premium Tech Support",
-                value=0,
-            )
+                    Total_Long_Distance_Charges = gr.Slider(
+                        minimum=0,
+                        maximum=3600,
+                        value=800,
+                        step=1,
+                        label="Total Long Distance Charges",
+                    )
 
-            Contract = gr.Dropdown(
-                ["Month-to-month", "One year", "Two year"],
-                label="Contract",
-                value="Month-to-month",
-            )
+                    Months_Until_Expiry = gr.Slider(
+                        minimum=0,
+                        maximum=72,
+                        value=12,
+                        step=1,
+                        label="Months Until Expiry",
+                    )
 
-            Payment_Method = gr.Dropdown(
-                ["Bank Withdrawal", "Mailed check", "Credit card"],
-                label="Payment Method",
-                value="Bank Withdrawal",
-            )
+        # ----------------------------------------------
+        # RIGHT SIDE: PREDICTION RESULTS
+        # ----------------------------------------------
 
-            Monthly_Charge = gr.Slider(
-                minimum=18,
-                maximum=120,
-                value=66,
-                step=1,
-                label="Monthly Charge",
-            )
+        with gr.Column(scale=1):
 
-            Total_Long_Distance_Charges = gr.Slider(
-                minimum=0,
-                maximum=3600,
-                value=800,
-                step=1,
-                label="Total Long Distance Charges",
-            )
-
-            Months_Until_Expiry = gr.Slider(
-                minimum=0,
-                maximum=72,
-                value=12,
-                step=1,
-                label="Months Until Expiry",
-            )
-
-            Zip_Code_Region = gr.Dropdown(
-                ["90", "91", "92", "93", "94", "95", "96"],
-                label="Zip Code Region",
-                value="92",
-            )
+            gr.Markdown("### Churn likelihood", elem_classes=["section-title"])
 
             predict_button = gr.Button(
                 "Predict churn",
-                variant="primary",
+                variant="secondary",
             )
 
-        with gr.Column():
-
-            gr.Markdown("### Prediction results")
-
-            output = gr.JSON(
-                label="Churn prediction",
-                value={},
-            )
+            output = gr.HTML()
 
             gr.Markdown("""
                 **Note:** The prediction is based on the trained model.
                 A probability is an estimate, not a guarantee of churn.
-                """)
+            """)
+
+    # ----------------------------------------------
+    # PREDICTION EVENT
+    # ----------------------------------------------
 
     predict_button.click(
         fn=predict_churn,
@@ -360,4 +466,21 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
 # ============================================================
 
 if __name__ == "__main__":
-    demo.launch()
+
+    demo.launch(
+        theme=app_theme,
+        css="""
+
+        /* =====================================
+           SECTION TITLES
+        ===================================== */
+
+        .section-title h1,
+        .section-title h2,
+        .section-title h3 {
+            color: #12345A !important;
+            font-weight: 700 !important;
+        }
+
+        """,
+    )
