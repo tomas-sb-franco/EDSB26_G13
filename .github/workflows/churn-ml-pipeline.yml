@@ -42,12 +42,13 @@ jobs:
       - name: Test the project
         run: pytest -v tests/
 
-      - name: Run the ML pipeline
+      - name: Run the ML pipeline and Quality Gate
         run: python main.py
 
-      - name: Validate the model
+      - name: Validate the final model artifact
         run: |
           test -f artifacts/final_model/final_model.joblib
+          test -f artifacts/final_model/metadata.json
 
       - name: Keep the model of this run
         uses: actions/upload-artifact@v4

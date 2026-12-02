@@ -14,16 +14,19 @@ PWTRANSFORMED_DATA_DIR = DATA_DIR / "power_transformed"
 ENCODED_DATA_DIR = DATA_DIR / "encoded"
 SCALED_DATA_DIR = DATA_DIR / "scaled"
 
-
-# Other directories
-REPORTS_DIR = REPO_ROOT / "reports"
-MODELS_DIR = REPO_ROOT / "models"
-
 # Artifacts directories
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 FEATURE_SELECTION_ARTIFACTS_DIR = ARTIFACTS_DIR / "feature_selection"
 BEST_MODEL_ARTIFACTS_DIR = ARTIFACTS_DIR / "best_model"
 FINAL_MODEL_ARTIFACTS_DIR = ARTIFACTS_DIR / "final_model"
+
+# Define the reports directory
+REPORTS_DIR = REPO_ROOT / "reports"
+REPORTS_OUTLIER_DIR = REPORTS_DIR / "outlier_summary"
+REPORTS_QUALITY_DIR = REPORTS_DIR / "quality_gate"
+
+# Other directories
+MODELS_DIR = REPO_ROOT / "models"
 
 if __name__ == "__main__":
     print("Repository root directory:", REPO_ROOT)

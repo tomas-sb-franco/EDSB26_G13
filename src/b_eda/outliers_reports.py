@@ -1,5 +1,5 @@
 from src.z_config.transformers import IQR_FACTOR
-from src.z_config.dir import REPORTS_DIR
+from src.z_config.dir import REPORTS_OUTLIER_DIR
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -26,7 +26,7 @@ def report_outliers(
     x = x.copy()
 
     # Define the path to the outlier summary data directory
-    reports_data_path = REPORTS_DIR / "outlier_summary"
+    reports_data_path = REPORTS_OUTLIER_DIR
 
     # Ensure the outlier summary data directory exists
     reports_data_path.mkdir(parents=True, exist_ok=True)

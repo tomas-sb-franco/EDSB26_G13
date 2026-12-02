@@ -4,8 +4,8 @@ from pipeline.preprocessing import preprocessing
 from src.b_eda.profiling_data import profile_data
 from pipeline.feature_selection import apply_feature_selection
 from pipeline.modeling import run_development, run_final_model
-from src.z_config.models import MODELS_SELECTED
-from src.z_config.models import MODEL_CONFIGS
+from src.z_config.models import MODELS_SELECTED, MODEL_CONFIGS
+from src.e_modeling.quality_gate import run_quality_gate
 
 
 def main():
@@ -74,6 +74,16 @@ def main():
         selected_features,
         verbose=True,
     )
+
+    # ------------------------------------------------------------------------------------------
+    # 5. Run the quality gate to evaluate the final model against predefined quality requirements
+    # ------------------------------------------------------------------------------------------
+    quality_gate_passed = run_quality_gate(y_test)
+
+    if not quality_gate_passed:
+        raise SystemExit(
+            "Final model did not meet the quality gate requirements. Please review the model performance."
+        )
 
     # Call the tuning function with the DataFrame returned from preprocessing to optimize models hyperparameters
     #  df = tuning()

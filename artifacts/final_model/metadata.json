@@ -1,6 +1,6 @@
 {
     "model": "HistGradientBoosting",
-    "date": "2026-12-02T00:30:35+00:00",
+    "date": "2026-12-02T12:16:53+00:00",
     "threshold": 0.3,
     "hyperparameters": {
         "random_state": 42,

@@ -110,11 +110,7 @@ def test_fit_model_invalid_name(training_data, monkeypatch):
         )
 
 
-# --------------------------------------------------
 # 2. Model application
-# --------------------------------------------------
-
-
 def test_apply_model_returns_valid_probabilities(training_data, fitted_model):
     """Test whether apply_model returns valid churn probabilities."""
 
@@ -130,11 +126,7 @@ def test_apply_model_returns_valid_probabilities(training_data, fitted_model):
     assert ((probabilities >= 0) & (probabilities <= 1)).all()
 
 
-# --------------------------------------------------
 # 3. Model pipeline
-# --------------------------------------------------
-
-
 def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
     """Test whether the model pipeline fits and applies transformations."""
 
@@ -157,7 +149,7 @@ def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
         },
     )
 
-    # Fit the transformation
+    # 3.1 Fit the transformation
     X_transformed, fitted_steps = model_pipeline_module.fit_model_pipeline(
         X,
         model_name="Test Model",
@@ -174,7 +166,7 @@ def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
         check_names=True,
     )
 
-    # Apply the already fitted transformation to new data
+    # 3.2 Apply the already fitted transformation to new data
     X_validation = X.iloc[:2].copy()
 
     X_validation_transformed = model_pipeline_module.apply_model_pipeline(
@@ -191,11 +183,7 @@ def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
     )
 
 
-# --------------------------------------------------
 # 4. Model evaluation
-# --------------------------------------------------
-
-
 def test_evaluate_model(training_data, fitted_model):
     """Test whether evaluate_model returns the expected metrics."""
 
@@ -220,11 +208,7 @@ def test_evaluate_model(training_data, fitted_model):
     assert results["accuracy"].notna().all()
 
 
-# --------------------------------------------------
 # 5. Churn inference
-# --------------------------------------------------
-
-
 def test_predict_churn_with_single_customer(training_data, fitted_model):
     """Test churn prediction for a single customer."""
 
@@ -344,11 +328,7 @@ def test_predict_churn_invalid_input(fitted_model):
         )
 
 
-# --------------------------------------------------
 # 6. Model loading
-# --------------------------------------------------
-
-
 def test_load_model_from_local_artifact(
     tmp_path,
     fitted_model,
