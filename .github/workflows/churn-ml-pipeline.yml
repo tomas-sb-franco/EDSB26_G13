@@ -47,13 +47,13 @@ jobs:
 
       - name: Validate the model
         run: |
-          test -f artifacts/best_model/churn_model.joblib
+          test -f artifacts/final_model/final_model.joblib
 
       - name: Keep the model of this run
         uses: actions/upload-artifact@v4
         with:
           name: churn-model
-          path: artifacts/best_model/churn_model.joblib
+          path: artifacts/final_model/final_model.joblib
 
       - name: Publish a release (tags starting with v only)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -61,7 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            artifacts/best_model/churn_model.joblib \
+            artifacts/final_model/final_model.joblib \
             --title "Telco Churn Model $GITHUB_REF_NAME" \
             --generate-notes
 
@@ -81,13 +81,13 @@ jobs:
 
           # Publish the model on Hugging Face
           hf upload "$HF_USER/telco_churn_app" \
-            artifacts/best_model/churn_model.joblib \
-            churn_model.joblib \
+            artifacts/final_model/final_model.joblib \
+            final_model.joblib \
             --repo-type space
 
           # Publish the metadata on Hugging Face
           hf upload "$HF_USER/telco_churn_app" \
-            artifacts/best_model/metadata.json \
+            artifacts/final_model/metadata.json \
             metadata.json \
             --repo-type space
 
@@ -115,11 +115,11 @@ jobs:
           cp -r src hf_space/
 
           # 5. Copy the trained model to the root of the Space
-          cp artifacts/best_model/churn_model.joblib hf_space/
+          cp artifacts/final_model/final_model.joblib hf_space/
 
           # 6. Copy the metadata, if it exists
-          if [ -f artifacts/best_model/metadata.json ]; then
-            cp artifacts/best_model/metadata.json hf_space/
+          if [ -f artifacts/final_model/metadata.json ]; then
+            cp artifacts/final_model/metadata.json hf_space/
           fi
 
           # 7. Create the README with the Hugging Face Space configuration
