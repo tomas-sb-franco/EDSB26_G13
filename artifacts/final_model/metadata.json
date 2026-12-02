@@ -1,7 +1,7 @@
 {
     "model": "HistGradientBoosting",
-    "date": "2026-12-02T13:11:27+00:00",
-    "threshold": 0.3,
+    "date": "2026-12-02T21:06:04+00:00",
+    "threshold": 0.4100000000000001,
     "hyperparameters": {
         "random_state": 42,
         "max_iter": 75,
@@ -46,27 +46,27 @@
         "Zip Code Region"
     ],
     "training_metrics": {
-        "accuracy": 0.858,
-        "balanced_accuracy": 0.862,
-        "precision": 0.699,
-        "recall": 0.873,
-        "f1": 0.777,
+        "accuracy": 0.872,
+        "balanced_accuracy": 0.85,
+        "precision": 0.761,
+        "recall": 0.798,
+        "f1": 0.779,
         "roc_auc": 0.943,
         "pr_auc": 0.885,
         "log_loss": 0.269,
         "brier": 0.085,
-        "matthews_corrcoef": 0.683
+        "matthews_corrcoef": 0.689
     },
     "test_metrics": {
-        "accuracy": 0.836,
-        "balanced_accuracy": 0.838,
-        "precision": 0.668,
-        "recall": 0.843,
-        "f1": 0.745,
+        "accuracy": 0.867,
+        "balanced_accuracy": 0.843,
+        "precision": 0.753,
+        "recall": 0.79,
+        "f1": 0.771,
         "roc_auc": 0.939,
         "pr_auc": 0.887,
         "log_loss": 0.269,
         "brier": 0.085,
-        "matthews_corrcoef": 0.636
+        "matthews_corrcoef": 0.677
     }
 }

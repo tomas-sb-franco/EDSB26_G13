@@ -1,7 +1,7 @@
 {
     "model": "Baseline (base rate)",
-    "date": "2026-12-01T14:52:04+00:00",
-    "threshold": 0.5,
+    "date": "2026-12-02T21:05:57+00:00",
+    "threshold": 0.05,
     "metric": "roc_auc",
     "roc_auc": 0.5,
     "validation_metrics": {
@@ -49,7 +49,6 @@
         "Total Extra Data Charges",
         "Total Long Distance Charges",
         "Total Revenue",
-        "CLTV",
         "Population",
         "Female",
         "Core Services Score",
@@ -93,7 +92,6 @@
         "Total Extra Data Charges",
         "Total Long Distance Charges",
         "Total Revenue",
-        "CLTV",
         "Population",
         "Female",
         "Core Services Score",

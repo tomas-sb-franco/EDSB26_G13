@@ -32,7 +32,7 @@ def load_model():
     pipeline = artifact["pipeline"]
     selected_features = artifact["selected_features"]
     metadata = artifact["metadata"]
-    threshold = artifact["threshold"]  # Default threshold if not present
+    threshold = artifact["threshold"]
 
     return model, pipeline, selected_features, metadata, threshold
 

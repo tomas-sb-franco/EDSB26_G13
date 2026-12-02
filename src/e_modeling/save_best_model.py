@@ -6,8 +6,6 @@ import pandas as pd
 from datetime import datetime, timezone
 
 from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR, REPORTS_DIR
-from src.z_config.models import MODEL_THRESHOLDS
-from src.z_config.model_stats import MODEL_STATS
 
 # We need two separate comparisons in this function:
 # 1. Best within the model: Save a model-specific artifact only when its validation ROC-AUC improves over the previous best run of that same model.
@@ -24,6 +22,8 @@ def save_best_model(
     features: pd.DataFrame,
     model_params: dict,
     selected_features: list,
+    threshold: float,
+    threshold_metrics: pd.DataFrame,
 ) -> None:
     """
     Log every model execution and save:
@@ -58,8 +58,6 @@ def save_best_model(
     # ------------------------------------------------------------------
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-    threshold = MODEL_THRESHOLDS.get(model_name, 0.5)
 
     metrics = {
         metric: float(validation_row[metric])
@@ -96,6 +94,14 @@ def save_best_model(
         "pipeline": fitted_steps,
         "selected_features": selected_features,
         "metadata": best_run,
+    }
+
+    threshold_artifact = {
+        "model": model_name,
+        "date": now,
+        "threshold": threshold,
+        "optimization_metric": "f1",
+        "threshold_metrics": threshold_metrics,
     }
 
     # ------------------------------------------------------------------
@@ -185,12 +191,19 @@ def save_best_model(
                 default=str,
             )
 
+        # Save threshold-performance data alongside the winning model
+        joblib.dump(
+            threshold_artifact,
+            models_dir / f"{model_name}_threshold_analysis.joblib",
+        )
+
     # ------------------------------------------------------------------
     # 7. Check whether this is the best model across ALL model types
     # ------------------------------------------------------------------
 
     # Save global best model for deployment
     BEST_MODEL_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+
     global_json = BEST_MODEL_ARTIFACTS_DIR / "metadata.json"
     global_artifact = BEST_MODEL_ARTIFACTS_DIR / "churn_model.joblib"
 
@@ -214,8 +227,10 @@ def save_best_model(
 
     if should_save_global:
 
+        # Save the model for deployment
         joblib.dump(model_artifact, global_artifact)
 
+        # Save the metadata
         with open(global_json, "w", encoding="utf-8") as f:
             json.dump(
                 best_run,
@@ -224,6 +239,12 @@ def save_best_model(
                 ensure_ascii=False,
                 default=str,
             )
+
+        # Save threshold-performance
+        joblib.dump(
+            threshold_artifact,
+            models_dir / f"{model_name}_threshold_analysis.joblib",
+        )
 
     # ------------------------------------------------------------------
     # 9. Log summary

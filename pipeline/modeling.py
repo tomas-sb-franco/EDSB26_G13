@@ -1,11 +1,12 @@
 import json
 import pandas as pd
 
-from pipeline.preprocessing import preprocessing
+
 from src.z_config.dir import BEST_MODEL_ARTIFACTS_DIR
 from src.z_config.models import MODEL_CONFIGS
 from src.e_modeling.model_pipeline import fit_model_pipeline, apply_model_pipeline
 from src.e_modeling.train_model import fit_model, apply_model
+from src.e_modeling.threshold import find_best_threshold
 from src.e_modeling.evaluate_model import evaluate_model
 from src.e_modeling.save_best_model import save_best_model
 from src.e_modeling.save_final_model import save_final_model
@@ -55,6 +56,21 @@ def run_development(
     # 3. Fit model
     fitted_model = fit_model(model_name, X_train_transformed, y_train, verbose=True)
 
+    # --------------------------------------------------
+    # New_Step: Find the best threshold using validation data
+    # --------------------------------------------------
+
+    # Get validation probabilities
+    y_val_proba = apply_model(X_val_transformed, fitted_model)
+
+    # Find the best threshold based on F1 score
+    best_threshold, best_score, threshold_metrics = find_best_threshold(
+        y_val,
+        y_val_proba,
+        verbose=verbose,
+    )
+    # --------------------------------------------------
+
     # 4. Evaluate training data
     train_metrics = evaluate_model(
         model_name, fitted_model, X_train_transformed, y_train, "train"
@@ -79,6 +95,8 @@ def run_development(
         features,
         model_params,
         selected_features,
+        best_threshold,
+        threshold_metrics,
     )
 
     return fitted_model, fitted_steps, train_metrics, val_metrics
