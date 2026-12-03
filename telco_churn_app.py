@@ -183,7 +183,7 @@ def predict_churn(
 
         prediction = int(probability >= threshold)
 
-        prediction_label = "Churned" if prediction == 1 else "Unlikely to churn"
+        prediction_label = "Likely to churn" if prediction == 1 else "Unlikely to churn"
 
         # Threshold statement for display
         threshold_statement = "Above" if prediction == 1 else "Below"
@@ -195,7 +195,7 @@ def predict_churn(
         if prediction == 1:
             background_color = "#FDE8E7"
             text_color = "#B42318"
-            risk_label = "Churned"
+            risk_label = "Likely to churn"
         else:
             background_color = "#E5F5E9"
             text_color = "#067647"
@@ -287,132 +287,152 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
 
         with gr.Column(scale=3):
 
-            # SECTION 1: DROPDOWN SELECTIONS
+            with gr.Row(equal_height=False):
 
-            gr.Markdown(
-                "### Customer profile and services", elem_classes=["section-title"]
-            )
+                # --------------------------------------
+                # CONTAINER 1: CUSTOMER PROFILE
+                # --------------------------------------
 
-            with gr.Row():
+                with gr.Column(scale=9):
 
-                with gr.Column():
-
-                    Married = gr.Dropdown(
-                        [0, 1],
-                        label="Married",
-                        value=1,
+                    gr.Markdown(
+                        "### Customer profile and services",
+                        elem_classes=["section-title"],
                     )
 
-                    Dependents = gr.Dropdown(
-                        [0, 1],
-                        label="Dependents",
-                        value=0,
+                    with gr.Group(elem_classes=["dropdown-panel"]):
+
+                        with gr.Row(elem_classes=["dropdown-grid"]):
+
+                            # LEFT DROPDOWN COLUMN
+                            with gr.Column(scale=1):
+
+                                Married = gr.Dropdown(
+                                    [0, 1],
+                                    label="Married",
+                                    value=1,
+                                )
+
+                                Dependents = gr.Dropdown(
+                                    [0, 1],
+                                    label="Dependents",
+                                    value=0,
+                                )
+
+                                Number_of_Referrals = gr.Dropdown(
+                                    list(range(12)),
+                                    label="Number of Referrals",
+                                    value=0,
+                                )
+
+                                Offer = gr.Dropdown(
+                                    [
+                                        "None",
+                                        "Offer A",
+                                        "Offer B",
+                                        "Offer C",
+                                        "Offer D",
+                                        "Offer E",
+                                    ],
+                                    label="Offer",
+                                    value="None",
+                                )
+
+                                Internet_Type = gr.Dropdown(
+                                    ["Cable", "DSL", "Fiber optic", "None"],
+                                    label="Internet Type",
+                                    value="Fiber optic",
+                                )
+
+                            # RIGHT DROPDOWN COLUMN
+                            with gr.Column(scale=1):
+
+                                Online_Security = gr.Dropdown(
+                                    [1, 0],
+                                    label="Online Security",
+                                    value=0,
+                                )
+
+                                Premium_Tech_Support = gr.Dropdown(
+                                    [1, 0],
+                                    label="Premium Tech Support",
+                                    value=0,
+                                )
+
+                                Contract = gr.Dropdown(
+                                    ["Month-to-month", "One year", "Two year"],
+                                    label="Contract",
+                                    value="Month-to-month",
+                                )
+
+                                Payment_Method = gr.Dropdown(
+                                    [
+                                        "Bank Withdrawal",
+                                        "Mailed check",
+                                        "Credit card",
+                                    ],
+                                    label="Payment Method",
+                                    value="Bank Withdrawal",
+                                )
+
+                                Zip_Code_Region = gr.Dropdown(
+                                    ["90", "91", "92", "93", "94", "95", "96"],
+                                    label="Zip Code Region",
+                                    value="92",
+                                )
+
+                # --------------------------------------
+                # CONTAINER 2: NUMERIC INPUTS
+                # --------------------------------------
+
+                with gr.Column(scale=11):
+
+                    gr.Markdown(
+                        "### Customer financial and tenure information",
+                        elem_classes=["section-title"],
                     )
 
-                    Number_of_Referrals = gr.Dropdown(
-                        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-                        label="Number of Referrals",
-                        value=0,
-                    )
+                    with gr.Group(elem_classes=["slider-panel"]):
 
-                    Offer = gr.Dropdown(
-                        ["None", "Offer A", "Offer B", "Offer C", "Offer D", "Offer E"],
-                        label="Offer",
-                        value="None",
-                    )
+                        Tenure_in_Months = gr.Slider(
+                            minimum=1,
+                            maximum=72,
+                            value=12,
+                            step=1,
+                            label="Tenure (months)",
+                        )
 
-                with gr.Column():
+                        Avg_Monthly_Long_Distance_Charges = gr.Slider(
+                            minimum=0,
+                            maximum=50,
+                            value=23,
+                            step=1,
+                            label="Average Monthly Long Distance Charges",
+                        )
 
-                    Internet_Type = gr.Dropdown(
-                        ["Cable", "DSL", "Fiber optic", "None"],
-                        label="Internet Type",
-                        value="Fiber optic",
-                    )
+                        Monthly_Charge = gr.Slider(
+                            minimum=18,
+                            maximum=120,
+                            value=66,
+                            step=1,
+                            label="Monthly Charge",
+                        )
 
-                    Online_Security = gr.Dropdown(
-                        [1, 0],
-                        label="Online Security",
-                        value=0,
-                    )
+                        Total_Long_Distance_Charges = gr.Slider(
+                            minimum=0,
+                            maximum=3600,
+                            value=800,
+                            step=1,
+                            label="Total Long Distance Charges",
+                        )
 
-                    Premium_Tech_Support = gr.Dropdown(
-                        [1, 0],
-                        label="Premium Tech Support",
-                        value=0,
-                    )
-
-                with gr.Column():
-
-                    Contract = gr.Dropdown(
-                        ["Month-to-month", "One year", "Two year"],
-                        label="Contract",
-                        value="Month-to-month",
-                    )
-
-                    Payment_Method = gr.Dropdown(
-                        ["Bank Withdrawal", "Mailed check", "Credit card"],
-                        label="Payment Method",
-                        value="Bank Withdrawal",
-                    )
-
-                    Zip_Code_Region = gr.Dropdown(
-                        ["90", "91", "92", "93", "94", "95", "96"],
-                        label="Zip Code Region",
-                        value="92",
-                    )
-
-            # SECTION 2: NUMERIC INPUTS
-
-            gr.Markdown(
-                "### Customer financial and tenure information",
-                elem_classes=["section-title"],
-            )
-
-            with gr.Row():
-
-                with gr.Column():
-
-                    Tenure_in_Months = gr.Slider(
-                        minimum=1,
-                        maximum=72,
-                        value=12,
-                        step=1,
-                        label="Tenure (months)",
-                    )
-
-                    Avg_Monthly_Long_Distance_Charges = gr.Slider(
-                        minimum=0,
-                        maximum=50,
-                        value=23,
-                        step=1,
-                        label="Average Monthly Long Distance Charges",
-                    )
-
-                    Monthly_Charge = gr.Slider(
-                        minimum=18,
-                        maximum=120,
-                        value=66,
-                        step=1,
-                        label="Monthly Charge",
-                    )
-
-                with gr.Column():
-
-                    Total_Long_Distance_Charges = gr.Slider(
-                        minimum=0,
-                        maximum=3600,
-                        value=800,
-                        step=1,
-                        label="Total Long Distance Charges",
-                    )
-
-                    Months_Until_Expiry = gr.Slider(
-                        minimum=0,
-                        maximum=72,
-                        value=12,
-                        step=1,
-                        label="Months Until Expiry",
-                    )
+                        Months_Until_Expiry = gr.Slider(
+                            minimum=0,
+                            maximum=72,
+                            value=12,
+                            step=1,
+                            label="Months Until Expiry",
+                        )
 
         # ----------------------------------------------
         # RIGHT SIDE: PREDICTION RESULTS
@@ -420,7 +440,10 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
 
         with gr.Column(scale=1):
 
-            gr.Markdown("### Churn likelihood", elem_classes=["section-title"])
+            gr.Markdown(
+                "### Churn likelihood",
+                elem_classes=["section-title"],
+            )
 
             predict_button = gr.Button(
                 "Predict churn",
@@ -432,7 +455,7 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
             gr.Markdown("""
                 **Note:** The prediction is based on the trained model.
                 A probability is an estimate, not a guarantee of churn.
-            """)
+                """)
 
     # ----------------------------------------------
     # PREDICTION EVENT
@@ -471,15 +494,83 @@ if __name__ == "__main__":
         theme=app_theme,
         css="""
 
-        /* =====================================
-           SECTION TITLES
-        ===================================== */
+        /* ----------------------------------------------
+        SECTION TITLES
+        ---------------------------------------------- */
 
         .section-title h1,
         .section-title h2,
         .section-title h3 {
             color: #12345A !important;
             font-weight: 700 !important;
+        }
+
+        /* ----------------------------------------------
+        DROPDOWN CONTAINER
+        ---------------------------------------------- */
+
+        .dropdown-panel {
+            border: 1px solid var(--border-color-primary) !important;
+            border-radius: 8px !important;
+            padding: 16px !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+        }
+
+        /* ----------------------------------------------
+        DROPDOWN GRID: TWO COLUMNS
+        ---------------------------------------------- */
+
+        .dropdown-grid {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 20px !important;
+            width: 100% !important;
+            align-items: flex-start !important;
+        }
+
+        .dropdown-grid > div {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: 50% !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+        .dropdown-grid .column {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+        /* ----------------------------------------------
+        SLIDER CONTAINER
+        ---------------------------------------------- */
+
+        .slider-panel {
+            border: 1px solid var(--border-color-primary) !important;
+            border-radius: 8px !important;
+            padding: 16px !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+        }
+
+        /* ----------------------------------------------
+        RESPONSIVE LAYOUT
+        ---------------------------------------------- */
+
+        @media (max-width: 900px) {
+
+            .dropdown-grid {
+                flex-direction: column !important;
+            }
+
+            .dropdown-grid > div {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+            }
         }
 
         """,
