@@ -20,15 +20,22 @@ def eda():
     Orchestrates the exploratory data analysis (EDA) step. Loads, cleans, and profiles the data.
     """
 
+    # Load data
+    print("Loading data...")
+    df_merged = load_data()
+
     # Clean data
-    print("Loading and cleaning data...")
-    df_cleaned = clean_data(load_data())
+    print("Cleaning data...")
+    df_cleaned = clean_data(df_merged)
 
     # Feature engineering
     print("Applying feature engineering...")
     df_engineered = feature_engineering(df_cleaned)
 
-    # Profile the cleaned and engineered data
+    # Profile the merged, cleaned and engineered data
+    profile_data(df_merged, "merged")
+    print("Profile generated for merged data.")
+
     profile_data(df_cleaned, "cleaned")
     print("Profile generated for cleaned data.")
 
