@@ -76,7 +76,7 @@ def save_best_model(
     }
 
     best_run = {
-        "model": model_name,
+        "model_name": model_name,
         "date": now,
         "threshold": threshold,
         "metric": "roc_auc",
@@ -97,7 +97,7 @@ def save_best_model(
     }
 
     threshold_artifact = {
-        "model": model_name,
+        "model_name": model_name,
         "date": now,
         "threshold": threshold,
         "optimization_metric": "f1",
@@ -116,7 +116,7 @@ def save_best_model(
 
         execution_record = {
             "date": now,
-            "model": model_name,
+            "model_name": model_name,
             "dataset": row["dataset"],
             "roc_auc": row["roc_auc"],
             "accuracy": row["accuracy"],

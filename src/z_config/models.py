@@ -11,7 +11,7 @@ from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
 
 from src.z_config.feature_selection import RANDOM_SEED
-from src.z_config.pipelines import PIPELINES
+from src.z_config.model_pipelines import PIPELINES
 
 # After model_evaluation
 MODEL_THRESHOLDS = {
@@ -57,6 +57,7 @@ MODEL_CONFIGS = {
         "params": {
             "strategy": "prior",  # Predicts the class that has the highest prior probability in the training set
         },
+        "pipeline": [],
         "feature_selection": "All",
     },
     "Logistic Regression": {

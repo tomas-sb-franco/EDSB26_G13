@@ -48,7 +48,7 @@ def evaluate_model(
         records.append(
             {
                 "date": now,
-                "model": model_name,
+                "model_name": model_name,
                 "dataset": dataset_name,
                 "accuracy": float(metrics.accuracy_score(y, flagged)),
                 "balanced_accuracy": float(metrics.balanced_accuracy_score(y, flagged)),

@@ -1,6 +1,5 @@
 import pandas as pd
 
-from src.z_config.models import MODEL_CONFIGS
 from src.e_modeling.model_pipeline import fit_model_pipeline, apply_model_pipeline
 from src.e_modeling.train_model import fit_model, apply_model
 from src.e_modeling.threshold import find_best_threshold
@@ -9,6 +8,9 @@ from src.e_modeling.evaluate_model import evaluate_model
 
 def run_development(
     model_name: str,
+    model_class: object,
+    model_params: dict,
+    model_pipeline: list,
     X_train: pd.DataFrame,
     y_train: pd.Series,
     X_val: pd.DataFrame,
@@ -30,10 +32,6 @@ def run_development(
         dict: A dictionary containing the fitted model, fitted steps, evaluation results, selected features, hyperparameters, best threshold, and threshold metrics.
     """
 
-    # Retrieve model configuration
-    model_config = MODEL_CONFIGS[model_name]
-    model_params = model_config.get("params", {})
-
     features = X_train.columns.tolist()
 
     # --------------------------------------------------
@@ -41,7 +39,7 @@ def run_development(
     # --------------------------------------------------
 
     X_train_transformed, fitted_steps = fit_model_pipeline(
-        X_train, model_name, verbose=verbose
+        X_train, model_pipeline, verbose=verbose
     )
 
     # --------------------------------------------------
@@ -52,7 +50,9 @@ def run_development(
     # --------------------------------------------------
     # 3. Fit the model on the transformed training data
     # --------------------------------------------------
-    fitted_model = fit_model(model_name, X_train_transformed, y_train, verbose=True)
+    fitted_model = fit_model(
+        model_class, model_params, X_train_transformed, y_train, verbose=True
+    )
 
     # --------------------------------------------------
     # 4. Find the best threshold based on F1 score
@@ -82,6 +82,7 @@ def run_development(
     )
 
     return {
+        "model_name": model_name,
         "model": fitted_model,
         "pipeline": fitted_steps,
         "results": results,
@@ -95,7 +96,9 @@ def run_development(
 
 def run_final_model(
     model_name: str,
+    model_class: object,
     model_params: dict,
+    model_pipeline: list,
     threshold: float,
     X_train: pd.DataFrame,
     y_train: pd.Series,
@@ -121,7 +124,7 @@ def run_final_model(
 
     X_final_transformed, fitted_steps = fit_model_pipeline(
         X_final,
-        model_name,
+        model_pipeline,
         verbose=verbose,
     )
 
@@ -136,10 +139,10 @@ def run_final_model(
     # --------------------------------------------------
 
     final_model = fit_model(
-        model_name,
+        model_class,
+        model_params,
         X_final_transformed,
         y_final,
-        model_params=model_params,
         verbose=verbose,
     )
 
