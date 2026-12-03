@@ -1,44 +1,21 @@
-from src.z_config.models import MODEL_CONFIGS
-
 import pandas as pd
 
 
 def fit_model(
-    model_name: str,
+    model_class: object,
+    model_params: dict,
     X_train: pd.DataFrame,
     y_train: pd.Series,
-    model_params: dict = None,
     verbose: bool = False,
 ) -> dict:
     """
-    Fit a model defined in MODEL_CONFIGS.
-
-    Args:
-        model_name (str): The name of the model to fit.
-        X_train (pd.DataFrame): The training data.
-        y_train (pd.Series): The training labels.
-
-    Returns:
-        dict: A dictionary containing the fitted model.
+    Fit a model using the supplied model class and hyperparameters.
     """
 
-    if model_name not in MODEL_CONFIGS:
-        raise ValueError(f"Model '{model_name}' not found in MODEL_CONFIGS.")
-
     if verbose:
-        print(f"\nFitting model '{model_name}'...")
-
-    # Retrieve model class and hyperparameters from configuration and instantiate the model
-    model_class = MODEL_CONFIGS[model_name]["class"]
-
-    # Use provided parameters or configuration defaults
-    if model_params is None:
-        model_params = MODEL_CONFIGS[model_name]["params"]
+        print(f"\nFitting model '{model_class.__name__}'...")
 
     model = model_class(**model_params)
-
-    if verbose:
-        print(f"Model parameters: {model_params}")
 
     # Squeeze the target variable to a 1D array required by Scikit-Learn
     y_train = y_train.squeeze()

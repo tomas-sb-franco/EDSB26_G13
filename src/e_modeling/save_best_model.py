@@ -19,7 +19,6 @@ def save_best_model(
     fitted_model: object,
     fitted_steps: list[dict],
     results: pd.DataFrame,
-    features: pd.DataFrame,
     model_params: dict,
     selected_features: list,
     threshold: float,
@@ -76,14 +75,13 @@ def save_best_model(
     }
 
     best_run = {
-        "model": model_name,
+        "model_name": model_name,
         "date": now,
         "threshold": threshold,
         "metric": "roc_auc",
         "roc_auc": current_score,
         "validation_metrics": metrics,
         "hyperparameters": model_params,
-        "features": features,
         "selected_features": selected_features,
     }
 
@@ -97,7 +95,7 @@ def save_best_model(
     }
 
     threshold_artifact = {
-        "model": model_name,
+        "model_name": model_name,
         "date": now,
         "threshold": threshold,
         "optimization_metric": "f1",
@@ -116,7 +114,7 @@ def save_best_model(
 
         execution_record = {
             "date": now,
-            "model": model_name,
+            "model_name": model_name,
             "dataset": row["dataset"],
             "roc_auc": row["roc_auc"],
             "accuracy": row["accuracy"],
@@ -130,7 +128,6 @@ def save_best_model(
             "matthews_corrcoef": row["matthews_corrcoef"],
             "threshold": threshold,
             "hyperparameters": json.dumps(model_params, default=str),
-            "features": json.dumps(features, default=str),
             "selected_features": json.dumps(selected_features, default=str),
         }
 

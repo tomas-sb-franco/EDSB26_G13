@@ -10,56 +10,62 @@ from src.e_modeling.train_model import apply_model
 def evaluate_model(
     model_name: str,
     fitted_model: object,
-    X: pd.DataFrame,
-    y: pd.Series,
-    dataset_name: str,
+    datasets: dict[str, tuple[pd.DataFrame, pd.Series]],
     threshold: float = None,
 ):
     """
-    Evaluate a fitted model on a given dataset.
+    Evaluate a fitted model on multiple datasets and return evaluation metrics.
 
     Args:
-        model_name (str): The name of the model to evaluate.
-        fitted_model (object): The fitted model.
-        X (pd.DataFrame): The data.
-        y (pd.Series): The labels.
-        dataset_name (str): The name of the dataset (e.g., 'train', 'validation', 'test').
+        model_name (str): The name of the model to be evaluated.
+        fitted_model (object): The fitted model to be evaluated.
+        datasets (dict): A dictionary containing dataset names as keys and tuples of (X, y) as values.
+        threshold (float, optional): The threshold for binary classification. If None, the default threshold from MODEL_THRESHOLDS will be used.
 
     Returns:
-        pd.DataFrame: A DataFrame containing the evaluation metrics for each dataset.
+        pd.DataFrame: A DataFrame containing evaluation metrics for each dataset.
     """
 
-    now = datetime.now(timezone.utc)
-
-    results = pd.DataFrame(columns=MODEL_STATS)
-
+    # threshold may be given as an argument (e.g. Final model evaluation)
+    # configured in the model config or it may be None (e.g. during development phase)
     if threshold is None:
         threshold = MODEL_THRESHOLDS.get(model_name, 0.5)
 
-    y = y.squeeze()
+    now = datetime.now(timezone.utc)
 
-    # Predicted probabilities
-    p = apply_model(X, fitted_model)
+    records = []
 
-    # Binary predictions
-    flagged = p >= threshold
+    for dataset_name, (X, y) in datasets.items():
 
-    # Compute and store evaluation metrics
-    results.loc[len(results)] = [
-        now,
-        model_name,
-        dataset_name,
-        float(metrics.accuracy_score(y, flagged)),
-        float(metrics.balanced_accuracy_score(y, flagged)),
-        float(metrics.precision_score(y, flagged, zero_division=0)),
-        float(metrics.recall_score(y, flagged)),
-        float(metrics.f1_score(y, flagged, zero_division=0)),
-        float(metrics.roc_auc_score(y, p)),
-        float(metrics.average_precision_score(y, p)),
-        float(metrics.log_loss(y, p)),
-        float(metrics.brier_score_loss(y, p)),
-        float(metrics.matthews_corrcoef(y, flagged)),  # test
-        "",
-    ]
+        y = y.squeeze()
 
-    return results.round(3)
+        # Predicted probabilities
+        p = apply_model(X, fitted_model)
+
+        # Binary predictions
+        flagged = p >= threshold
+
+        records.append(
+            {
+                "date": now,
+                "model_name": model_name,
+                "dataset": dataset_name,
+                "accuracy": float(metrics.accuracy_score(y, flagged)),
+                "balanced_accuracy": float(metrics.balanced_accuracy_score(y, flagged)),
+                "precision": float(
+                    metrics.precision_score(y, flagged, zero_division=0)
+                ),
+                "recall": float(metrics.recall_score(y, flagged)),
+                "f1": float(metrics.f1_score(y, flagged, zero_division=0)),
+                "roc_auc": float(metrics.roc_auc_score(y, p)),
+                "pr_auc": float(metrics.average_precision_score(y, p)),
+                "log_loss": float(metrics.log_loss(y, p)),
+                "brier": float(metrics.brier_score_loss(y, p)),
+                "matthews_corrcoef": float(metrics.matthews_corrcoef(y, flagged)),
+                "notes": "",
+            }
+        )
+
+    results = pd.DataFrame(records, columns=MODEL_STATS).round(3)
+
+    return results

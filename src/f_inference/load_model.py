@@ -41,7 +41,7 @@ if __name__ == "__main__":
 
     model, pipeline, selected_features, metadata, threshold = load_model()
 
-    print(f"Loaded model from {model_path}")
+    print(f"\nModel: {model}")
     print(f"\nPipeline: {pipeline}")
     print(f"\nSelected features: {selected_features}")
     print(f"\nMetadata: {metadata}")
