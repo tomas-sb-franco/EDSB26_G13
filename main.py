@@ -16,12 +16,9 @@ def main():
     # ------------------------------------------------------------------------------------------
     # 1. Load, clean, and apply feature engineering and split the data
     # ------------------------------------------------------------------------------------------
-    X_train, X_val, X_test, y_train, y_val, y_test = preprocessing(verbose=True)
-
-    # CHECK THE NEED FOR THIS !!!
-    # # Keep original datasets unchanged throughout development
-    # X_train_raw = X_train.copy()
-    # X_val_raw = X_val.copy()
+    X_train_t, X_val_t, X_test, y_train, y_val, y_test = preprocessing(
+        verbose=True
+    )  # we are using '_t' suffix to indicate temporary variables
 
     # ------------------------------------------------------------------------------------------
     # 2. Call the eda function with the DataFrame returned from preprocessing (optional)
@@ -33,6 +30,9 @@ def main():
     # ------------------------------------------------------------------------------------------
 
     for model_name in MODELS_SELECTED:
+
+        # Create copies of the training and validation sets to avoid modifying the original data
+        X_train, X_val = X_train_t.copy(), X_val_t.copy()
 
         # Get the model configuration
         model_config = MODEL_CONFIGS.get(model_name, {})
@@ -60,18 +60,19 @@ def main():
             verbose=True,
         )
 
+    # Create copies of the training, validation and test sets to avoid modifying the original data
+    X_train, X_val = X_train_t.copy(), X_val_t.copy()
+
     # ------------------------------------------------------------------------------------------
     # 4. Train the final model using the best hyperparameters and selected features
     # ------------------------------------------------------------------------------------------
     run_final_model(
-        model_name,
         X_train,
         y_train,
         X_val,
         y_val,
         X_test,
         y_test,
-        selected_features,
         verbose=True,
     )
 

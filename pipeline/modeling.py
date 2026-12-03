@@ -103,14 +103,12 @@ def run_development(
 
 
 def run_final_model(
-    model_name,
     X_train,
     y_train,
     X_val,
     y_val,
     X_test,
     y_test,
-    selected_features=None,
     verbose=False,
 ):
 
