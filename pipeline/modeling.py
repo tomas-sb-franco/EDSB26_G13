@@ -32,8 +32,6 @@ def run_development(
         dict: A dictionary containing the fitted model, fitted steps, evaluation results, selected features, hyperparameters, best threshold, and threshold metrics.
     """
 
-    features = X_train.columns.tolist()
-
     # --------------------------------------------------
     # 1. Fit model pipeline on training data
     # --------------------------------------------------
@@ -86,7 +84,6 @@ def run_development(
         "model": fitted_model,
         "pipeline": fitted_steps,
         "results": results,
-        "features": features,
         "hyperparameters": model_params,
         "threshold": best_threshold,
         "threshold_score": best_score,
@@ -115,8 +112,6 @@ def run_final_model(
 
     X_final = pd.concat([X_train, X_val], axis=0)
     y_final = pd.concat([y_train, y_val], axis=0)
-
-    features = X_final.columns.tolist()
 
     # --------------------------------------------------
     # 4. Refit model pipeline on train + validation
@@ -165,7 +160,6 @@ def run_final_model(
         "model": final_model,
         "pipeline": fitted_steps,
         "results": results,
-        "features": features,
         "hyperparameters": model_params,
         "threshold": threshold,
     }

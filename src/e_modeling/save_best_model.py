@@ -19,7 +19,6 @@ def save_best_model(
     fitted_model: object,
     fitted_steps: list[dict],
     results: pd.DataFrame,
-    features: pd.DataFrame,
     model_params: dict,
     selected_features: list,
     threshold: float,
@@ -83,7 +82,6 @@ def save_best_model(
         "roc_auc": current_score,
         "validation_metrics": metrics,
         "hyperparameters": model_params,
-        "features": features,
         "selected_features": selected_features,
     }
 
@@ -130,7 +128,6 @@ def save_best_model(
             "matthews_corrcoef": row["matthews_corrcoef"],
             "threshold": threshold,
             "hyperparameters": json.dumps(model_params, default=str),
-            "features": json.dumps(features, default=str),
             "selected_features": json.dumps(selected_features, default=str),
         }
 

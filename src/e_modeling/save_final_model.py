@@ -14,7 +14,6 @@ def save_final_model(
     fitted_model: object,
     fitted_steps: list,
     results: pd.DataFrame,
-    features: list,
     model_params: dict,
     selected_features: list,
     threshold: float,
@@ -76,7 +75,6 @@ def save_final_model(
         "date": now,
         "threshold": threshold,
         "hyperparameters": model_params,
-        "features": features,
         "selected_features": selected_features,
         "training_metrics": train_metrics,
         "test_metrics": test_metrics,
@@ -92,7 +90,6 @@ def save_final_model(
         "pipeline": fitted_steps,
         "threshold": threshold,
         "selected_features": selected_features,
-        "features": features,
         "hyperparameters": model_params,
         "metadata": metadata,
     }
@@ -151,10 +148,6 @@ def save_final_model(
             "threshold": threshold,
             "hyperparameters": json.dumps(
                 model_params,
-                default=str,
-            ),
-            "features": json.dumps(
-                features,
                 default=str,
             ),
             "selected_features": json.dumps(
