@@ -79,6 +79,7 @@ def test_fit_model(training_data, monkeypatch):
                 },
             }
         },
+        raising=False,
     )
 
     model = train_model_module.fit_model(
@@ -100,6 +101,7 @@ def test_fit_model_invalid_name(training_data, monkeypatch):
         train_model_module,
         "MODEL_CONFIGS",
         {},
+        raising=False,
     )
 
     with pytest.raises(ValueError, match="not found"):
@@ -147,6 +149,7 @@ def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
                 ]
             }
         },
+        raising=False,
     )
 
     # 3.1 Fit the transformation
