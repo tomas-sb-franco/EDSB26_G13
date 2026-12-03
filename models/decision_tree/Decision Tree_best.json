@@ -1,6 +1,6 @@
 {
     "model": "Decision Tree",
-    "date": "2026-12-02T21:05:58+00:00",
+    "date": "2026-12-03T17:15:28+00:00",
     "threshold": 0.7700000000000002,
     "metric": "roc_auc",
     "roc_auc": 0.902,
