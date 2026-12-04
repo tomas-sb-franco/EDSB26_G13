@@ -1,7 +1,7 @@
 # Define statistical fields for model evaluation
 MODEL_STATS = [
     "date",
-    "model",
+    "model_name",
     "dataset",
     "accuracy",
     "balanced_accuracy",
@@ -13,5 +13,5 @@ MODEL_STATS = [
     "log_loss",
     "brier",
     "matthews_corrcoef",
-    "note",
+    "notes",
 ]

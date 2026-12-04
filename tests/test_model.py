@@ -66,24 +66,12 @@ def test_fit_model(training_data, monkeypatch):
 
     X, y = training_data
 
-    # Use a simple model configuration for this test
-    monkeypatch.setattr(
-        train_model_module,
-        "MODEL_CONFIGS",
-        {
-            "Test Logistic Regression": {
-                "class": LogisticRegression,
-                "params": {
-                    "random_state": 42,
-                    "max_iter": 1000,
-                },
-            }
-        },
-        raising=False,
-    )
-
     model = train_model_module.fit_model(
-        model_name="Test Logistic Regression",
+        model_class=LogisticRegression,
+        model_params={
+            "random_state": 42,
+            "max_iter": 1000,
+        },
         X_train=X,
         y_train=y,
     )
@@ -97,16 +85,10 @@ def test_fit_model_invalid_name(training_data, monkeypatch):
 
     X, y = training_data
 
-    monkeypatch.setattr(
-        train_model_module,
-        "MODEL_CONFIGS",
-        {},
-        raising=False,
-    )
-
-    with pytest.raises(ValueError, match="not found"):
+    with pytest.raises((TypeError, ValueError)):
         train_model_module.fit_model(
-            model_name="Unknown Model",
+            model_class=None,
+            model_params={},
             X_train=X,
             y_train=y,
         )
@@ -134,28 +116,19 @@ def test_fit_and_apply_model_pipeline(training_data, monkeypatch):
 
     X, _ = training_data
 
-    monkeypatch.setattr(
-        model_pipeline_module,
-        "MODEL_CONFIGS",
+    pipeline = [
         {
-            "Test Model": {
-                "pipeline": [
-                    {
-                        "name": "add_constant",
-                        "fit": fit_add_constant,
-                        "apply": apply_add_constant,
-                        "params": {"value": 5},
-                    }
-                ]
-            }
-        },
-        raising=False,
-    )
+            "name": "add_constant",
+            "fit": fit_add_constant,
+            "apply": apply_add_constant,
+            "params": {"value": 5},
+        }
+    ]
 
     # 3.1 Fit the transformation
     X_transformed, fitted_steps = model_pipeline_module.fit_model_pipeline(
         X,
-        model_name="Test Model",
+        model_pipeline=pipeline,
     )
 
     assert isinstance(X_transformed, pd.DataFrame)
@@ -192,19 +165,26 @@ def test_evaluate_model(training_data, fitted_model):
 
     X, y = training_data
 
+    datasets = {"validation": (X, y)}
+
     results = evaluate_model_module.evaluate_model(
         model_name="Test Logistic Regression",
         fitted_model=fitted_model,
-        X=X,
-        y=y,
-        dataset_name="validation",
+        datasets=datasets,
         threshold=0.5,
     )
+
+    print("\nRESULTS:")
+    print(results)
+    print("\nCOLUMNS:")
+    print(results.columns.tolist())
+    print("\nINDEX:")
+    print(results.index.tolist())
 
     assert isinstance(results, pd.DataFrame)
     assert len(results) == 1
 
-    assert results.loc[0, "model"] == "Test Logistic Regression"
+    assert results.loc[0, "model_name"] == "Test Logistic Regression"
     assert results.loc[0, "dataset"] == "validation"
 
     assert results["roc_auc"].notna().all()
