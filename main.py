@@ -8,6 +8,8 @@ from src.e_modeling.save_final_model import save_final_model
 from src.e_modeling.save_best_model import save_best_model
 from src.e_modeling.load_best_model_metadata import load_best_model_metadata
 from pipeline.modeling import run_final_model
+from src.h_shap.save_shap_data import save_shap_data
+from src.h_shap.explain_model import run_shap_analysis
 from src.e_modeling.quality_gate import run_quality_gate
 
 
@@ -21,7 +23,8 @@ def main():
         5. Feature Selection for Final Model run (train + val -> test)
         6. Train the final model using the best hyperparameters
         7. Save the final model and its artifacts
-        8. Run the quality gate to evaluate the final model against predefined quality requirements
+        8. SHAP: Save data required for model explainability
+        9. Run the quality gate to evaluate the final model against predefined quality requirements
     """
 
     # ------------------------------------------------------------------------------------------
@@ -158,8 +161,23 @@ def main():
         y_test_proba=final_result["y_test_proba"],
     )
 
+    # ----------------------------------------------------------------
+    # 8. SHAP
+    # ----------------------------------------------------------------
+
+    # Save data required for model explainability
+    save_shap_data(
+        X_train=X_train,
+        X_val=X_val,
+        X_test=X_test,
+        selected_features=final_selected_features,
+    )
+
+    # Run SHAP analysis
+    run_shap_analysis(verbose=True)
+
     # ------------------------------------------------------------------------------------------
-    # 8. Run the quality gate to evaluate the final model against predefined quality requirements
+    # 9. Run the quality gate to evaluate the final model against predefined quality requirements
     # ------------------------------------------------------------------------------------------
     quality_gate_passed = run_quality_gate(y_test)
 

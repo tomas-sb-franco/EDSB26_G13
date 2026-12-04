@@ -1,6 +1,6 @@
 {
     "model_name": "K-Nearest Neighbors",
-    "date": "2026-12-04T01:46:24+00:00",
+    "date": "2026-12-04T06:01:40+00:00",
     "threshold": 0.49000000000000005,
     "metric": "roc_auc",
     "roc_auc": 0.898,

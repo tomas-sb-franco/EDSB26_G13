@@ -5,8 +5,7 @@ import pandas as pd
 
 from datetime import datetime, timezone
 
-from src.z_config.dir import FINAL_MODEL_ARTIFACTS_DIR
-from src.z_config.dir import REPORTS_DIR
+from src.z_config.dir import FINAL_MODEL_ARTIFACTS_DIR, REPORTS_MODEL_HISTORY_DIR
 from src.e_modeling.train_model import apply_model
 
 
@@ -149,10 +148,14 @@ def save_final_model(
     )
 
     # --------------------------------------------------
-    # 8. Log final execution to CSV
+    # 9. Log final execution to CSV
     # --------------------------------------------------
 
-    csv_path = REPORTS_DIR / "model_execution_history.csv"
+    csv_dir = REPORTS_MODEL_HISTORY_DIR
+
+    csv_dir.mkdir(parents=True, exist_ok=True)
+
+    csv_path = csv_dir / "model_execution_history.csv"
 
     execution_records = []
 
@@ -205,7 +208,7 @@ def save_final_model(
         writer.writerows(execution_records)
 
     # --------------------------------------------------
-    # 9. Log summary
+    # 10. Log summary
     # --------------------------------------------------
 
     print(f"\nFinal model saved successfully.")
