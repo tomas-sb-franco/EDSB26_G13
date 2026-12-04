@@ -1,6 +1,6 @@
 {
-    "model": "Random Forest",
-    "date": "2026-12-03T17:15:29+00:00",
+    "model_name": "Random Forest",
+    "date": "2026-12-04T01:27:21+00:00",
     "threshold": 0.6100000000000001,
     "metric": "roc_auc",
     "roc_auc": 0.923,
@@ -27,23 +27,6 @@
         "max_samples": null,
         "class_weight": "balanced"
     },
-    "features": [
-        "Married",
-        "Dependents",
-        "Number of Referrals",
-        "Tenure in Months",
-        "Offer",
-        "Avg Monthly Long Distance Charges",
-        "Internet Type",
-        "Online Security",
-        "Premium Tech Support",
-        "Contract",
-        "Payment Method",
-        "Monthly Charge",
-        "Total Long Distance Charges",
-        "Months Until Expiry",
-        "Zip Code Region"
-    ],
     "selected_features": [
         "Married",
         "Dependents",

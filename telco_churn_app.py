@@ -54,7 +54,7 @@ import spaces
 #   - The selected feature names
 #   - The prediction threshold and metadata
 
-model, fitted_steps, selected_features, metadata, threshold = load_model()
+model_name, model, fitted_steps, selected_features, metadata, threshold = load_model()
 
 # ============================================================
 # DEPENDENCY 2: PREPROCESSING INFERENCE CODE

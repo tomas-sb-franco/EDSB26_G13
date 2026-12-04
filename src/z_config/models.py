@@ -58,7 +58,7 @@ MODEL_CONFIGS = {
             "strategy": "prior",  # Predicts the class that has the highest prior probability in the training set
         },
         "pipeline": [],
-        "feature_selection": "All",
+        "feature_selection": "Keep",
     },
     "Logistic Regression": {
         "class": LogisticRegression,
@@ -124,7 +124,7 @@ MODEL_CONFIGS = {
             "l2_regularization": 0,
         },
         "pipeline": PIPELINES["HistGradientBoosting"],
-        "feature_selection": "All",
+        "feature_selection": "Keep",
     },
     "XGBoost": {
         "class": XGBClassifier,
@@ -143,7 +143,7 @@ MODEL_CONFIGS = {
             "gamma": 0,
         },
         "pipeline": PIPELINES["XGBoost"],
-        "feature_selection": "All",
+        "feature_selection": "Keep",
     },
     "CatBoost": {
         "class": CatBoostClassifier,
@@ -161,7 +161,7 @@ MODEL_CONFIGS = {
             "allow_writing_files": False,
         },
         "pipeline": PIPELINES["CatBoost"],
-        "feature_selection": "All",
+        "feature_selection": "Keep",
     },
     "LightGBM": {
         "class": LGBMClassifier,
@@ -182,6 +182,6 @@ MODEL_CONFIGS = {
             "n_jobs": -1,
         },
         "pipeline": PIPELINES["LightGBM"],
-        "feature_selection": "All",
+        "feature_selection": "Keep",
     },
 }

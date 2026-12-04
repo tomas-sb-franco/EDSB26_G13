@@ -1,6 +1,6 @@
 {
-    "model": "Decision Tree",
-    "date": "2026-12-03T17:15:28+00:00",
+    "model_name": "Decision Tree",
+    "date": "2026-12-04T01:27:20+00:00",
     "threshold": 0.7700000000000002,
     "metric": "roc_auc",
     "roc_auc": 0.902,
@@ -25,23 +25,6 @@
         "class_weight": "balanced",
         "ccp_alpha": 0.0
     },
-    "features": [
-        "Married",
-        "Dependents",
-        "Number of Referrals",
-        "Tenure in Months",
-        "Offer",
-        "Avg Monthly Long Distance Charges",
-        "Internet Type",
-        "Online Security",
-        "Premium Tech Support",
-        "Contract",
-        "Payment Method",
-        "Monthly Charge",
-        "Total Long Distance Charges",
-        "Months Until Expiry",
-        "Zip Code Region"
-    ],
     "selected_features": [
         "Married",
         "Dependents",
