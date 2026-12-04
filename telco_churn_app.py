@@ -293,7 +293,7 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
                 # CONTAINER 1: CUSTOMER PROFILE
                 # --------------------------------------
 
-                with gr.Column(scale=9):
+                with gr.Column(scale=11):
 
                     gr.Markdown(
                         "### Customer profile and services",
@@ -385,7 +385,7 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
                 # CONTAINER 2: NUMERIC INPUTS
                 # --------------------------------------
 
-                with gr.Column(scale=11):
+                with gr.Column(scale=9):
 
                     gr.Markdown(
                         "### Customer financial and tenure information",
@@ -495,7 +495,7 @@ if __name__ == "__main__":
         css="""
 
         /* ----------------------------------------------
-        SECTION TITLES
+           SECTION TITLES
         ---------------------------------------------- */
 
         .section-title h1,
@@ -506,7 +506,7 @@ if __name__ == "__main__":
         }
 
         /* ----------------------------------------------
-        DROPDOWN CONTAINER
+           DROPDOWN CONTAINER
         ---------------------------------------------- */
 
         .dropdown-panel {
@@ -518,7 +518,7 @@ if __name__ == "__main__":
         }
 
         /* ----------------------------------------------
-        DROPDOWN GRID: TWO COLUMNS
+           DROPDOWN GRID: TWO COLUMNS
         ---------------------------------------------- */
 
         .dropdown-grid {
@@ -546,7 +546,7 @@ if __name__ == "__main__":
         }
 
         /* ----------------------------------------------
-        SLIDER CONTAINER
+           SLIDER CONTAINER
         ---------------------------------------------- */
 
         .slider-panel {
@@ -558,7 +558,31 @@ if __name__ == "__main__":
         }
 
         /* ----------------------------------------------
-        RESPONSIVE LAYOUT
+           SLIDER ROW HEIGHT
+           Increased from 76px to 89px
+        ---------------------------------------------- */
+
+        .slider-panel .block {
+            min-height: 89px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+        }
+
+        .slider-panel input[type="range"] {
+            min-height: 12px !important;
+        }
+
+        .slider-panel .slider-container {
+            min-height: 28px !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+
+
+        /* ----------------------------------------------
+           RESPONSIVE LAYOUT
         ---------------------------------------------- */
 
         @media (max-width: 900px) {
