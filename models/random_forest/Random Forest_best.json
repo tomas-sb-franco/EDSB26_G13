@@ -1,6 +1,6 @@
 {
     "model_name": "Random Forest",
-    "date": "2026-12-04T06:01:37+00:00",
+    "date": "2026-12-04T15:36:10+00:00",
     "threshold": 0.6100000000000001,
     "metric": "roc_auc",
     "roc_auc": 0.923,
