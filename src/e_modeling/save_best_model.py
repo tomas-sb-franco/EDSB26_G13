@@ -105,7 +105,6 @@ def save_best_model(
         "y_train_proba": y_train_proba,
         "y_val": y_val,
         "y_val_proba": y_val_proba,
-        "selected_features": selected_features,
     }
 
     # ------------------------------------------------------------------
