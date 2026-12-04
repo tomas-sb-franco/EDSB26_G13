@@ -1,68 +1,105 @@
+# confusion_matrix_comparison.py
+
+from pathlib import Path
+
+import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from pathlib import Path
 from sklearn.metrics import confusion_matrix
 
 
-def plot_confusion_matrix(
-    y_true,
-    y_pred,
+def plot_confusion_matrix_comparison(
+    y_true_best,
+    y_pred_best,
+    y_true_final,
+    y_pred_final,
     output_path: Path,
 ):
     """
-    Plot a normalized confusion matrix with counts and percentages.
-
-    Positive class (Churn) is displayed first.
+    Plot side-by-side confusion matrices:
+    - Best Model (Train -> Validation)
+    - Final Model (Train + Validation -> Test)
     """
 
-    # Counts
-    cm = confusion_matrix(y_true, y_pred)
+    cm_best = confusion_matrix(y_true_best, y_pred_best)
+    cm_final = confusion_matrix(y_true_final, y_pred_final)
 
-    # Reorder so Churn (1) comes first
-    cm = cm[::-1, ::-1]
-
-    # Row-normalized percentages
-    cm_pct = cm / cm.sum(axis=1, keepdims=True)
-
-    # Cell labels: count + percentage
-    labels = [
-        [f"{cm[i, j]:,}\n({cm_pct[i, j]:.1%})" for j in range(cm.shape[1])]
-        for i in range(cm.shape[0])
-    ]
-
-    plt.figure(figsize=(8, 6))
-
-    sns.heatmap(
-        cm_pct,
-        annot=labels,
-        fmt="",
-        cmap="Blues",
-        cbar=True,
-        vmin=0,
-        vmax=1,
-        linewidths=0.5,
-        linecolor="white",
-        xticklabels=["Churn", "No Churn"],
-        yticklabels=["Churn", "No Churn"],
-        annot_kws={"size": 12},
+    fig, axes = plt.subplots(
+        nrows=1,
+        ncols=2,
+        figsize=(14, 6),
     )
 
-    plt.xlabel("Predicted Class", fontsize=12)
-    plt.ylabel("Actual Class", fontsize=12)
-    plt.title("Confusion Matrix (%)", fontsize=16, fontweight="bold")
+    models = [
+        (
+            cm_best,
+            "Best Model\n(Train → Validation)",
+            axes[0],
+        ),
+        (
+            cm_final,
+            "Final Model\n(Train + Validation → Test)",
+            axes[1],
+        ),
+    ]
 
-    plt.tight_layout()
+    for cm, title, ax in models:
+
+        # Row percentages
+        cm_pct = cm.astype(float) / cm.sum(axis=1, keepdims=True) * 100
+
+        annotations = np.array(
+            [
+                [f"{cm[i, j]}\n({cm_pct[i, j]:.1f}%)" for j in range(cm.shape[1])]
+                for i in range(cm.shape[0])
+            ]
+        )
+
+        sns.heatmap(
+            cm_pct,
+            annot=annotations,
+            fmt="",
+            cmap="Blues",
+            cbar=False,
+            square=True,
+            ax=ax,
+        )
+
+        ax.set_title(
+            title,
+            fontsize=16,
+            fontweight="bold",
+            pad=20,
+        )
+
+        ax.set_xlabel("Predicted Class")
+        ax.set_ylabel("Actual Class")
+
+        ax.set_xticklabels(["Churn", "No Churn"])
+
+        ax.set_yticklabels(
+            ["Churn", "No Churn"],
+            rotation=90,
+            va="center",
+        )
+
+    plt.suptitle(
+        "Confusion Matrix Comparison",
+        fontsize=18,
+        fontweight="bold",
+        y=1.02,
+    )
 
     output_path.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
 
+    plt.tight_layout()
     plt.savefig(
         output_path,
         dpi=300,
         bbox_inches="tight",
     )
-
     plt.close()

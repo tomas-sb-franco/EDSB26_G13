@@ -1,6 +1,6 @@
 {
     "model_name": "HistGradientBoosting",
-    "date": "2026-12-04T06:01:41+00:00",
+    "date": "2026-12-04T14:44:34+00:00",
     "threshold": 0.4100000000000001,
     "metric": "roc_auc",
     "roc_auc": 0.935,
