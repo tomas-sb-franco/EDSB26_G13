@@ -323,6 +323,7 @@ def test_load_model_from_local_artifact(
     space_path = tmp_path / "space_model.joblib"
 
     artifact = {
+        "model_name": "LogisticRegression",
         "model": fitted_model,
         "pipeline": [],
         "selected_features": [
@@ -347,8 +348,11 @@ def test_load_model_from_local_artifact(
         space_path,
     )
 
-    model, pipeline, features, metadata, threshold = load_model_module.load_model()
+    model_name, model, pipeline, features, metadata, threshold = (
+        load_model_module.load_model()
+    )
 
+    assert model_name == artifact["model_name"]
     assert isinstance(model, LogisticRegression)
     assert pipeline == []
     assert features == artifact["selected_features"]
@@ -367,6 +371,7 @@ def test_load_model_prefers_space_artifact(
     space_path = tmp_path / "space_model.joblib"
 
     local_artifact = {
+        "model_name": "LogisticRegression",
         "model": fitted_model,
         "pipeline": [],
         "selected_features": [],
@@ -375,6 +380,7 @@ def test_load_model_prefers_space_artifact(
     }
 
     space_artifact = {
+        "model_name": "LogisticRegression",
         "model": fitted_model,
         "pipeline": [],
         "selected_features": [],
@@ -397,7 +403,7 @@ def test_load_model_prefers_space_artifact(
         space_path,
     )
 
-    _, _, _, metadata, threshold = load_model_module.load_model()
+    _, _, _, _, metadata, threshold = load_model_module.load_model()
 
     assert metadata["source"] == "space"
     assert threshold == 0.6
