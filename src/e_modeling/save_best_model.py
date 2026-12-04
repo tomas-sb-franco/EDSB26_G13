@@ -5,7 +5,12 @@ import numpy as np
 import pandas as pd
 from datetime import datetime, timezone
 
-from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR, REPORTS_DIR
+from src.z_config.dir import (
+    MODELS_DIR,
+    BEST_MODEL_ARTIFACTS_DIR,
+    REPORTS_DIR,
+    REPORTS_MODEL_HISTORY_DIR,
+)
 from src.e_modeling.train_model import apply_model
 
 
@@ -40,6 +45,7 @@ def save_best_model(
     models_dir = MODELS_DIR / model_name.replace(" ", "_").lower()
     models_dir.mkdir(parents=True, exist_ok=True)
     BEST_MODEL_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    REPORTS_MODEL_HISTORY_DIR.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------
     # 2. Retrieve validation results
@@ -111,7 +117,7 @@ def save_best_model(
     # 4. Log EVERY execution to CSV (train + validation)
     # ------------------------------------------------------------------
 
-    csv_path = REPORTS_DIR / "model_execution_history.csv"
+    csv_path = REPORTS_MODEL_HISTORY_DIR / "model_execution_history.csv"
 
     execution_records = []
 

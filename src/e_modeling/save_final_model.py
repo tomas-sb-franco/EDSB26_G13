@@ -163,7 +163,7 @@ def save_final_model(
 
         execution_record = {
             "date": now,
-            "model": model_name,
+            "model_name": model_name,
             "dataset": row["dataset"],
             "roc_auc": row["roc_auc"],
             "accuracy": row["accuracy"],
