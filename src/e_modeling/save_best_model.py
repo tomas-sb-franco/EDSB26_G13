@@ -6,12 +6,7 @@ import pandas as pd
 from datetime import datetime, timezone
 
 from src.z_config.dir import MODELS_DIR, BEST_MODEL_ARTIFACTS_DIR, REPORTS_DIR
-
-# We need two separate comparisons in this function:
-# 1. Best within the model: Save a model-specific artifact only when its validation ROC-AUC improves over the previous best run of that same model.
-# 2. Best overall: Compare the current run against the global best model, regardless of whether the current run became the best in its own model category.
-
-# We also need an execution history CSV that records every run, including runs that don't improve either best score.
+from src.e_modeling.train_model import apply_model
 
 
 def save_best_model(
@@ -23,6 +18,10 @@ def save_best_model(
     selected_features: list,
     threshold: float,
     threshold_metrics: pd.DataFrame,
+    y_train: pd.Series,
+    y_val: pd.Series,
+    y_train_proba: pd.Series,
+    y_val_proba: pd.Series,
 ) -> None:
     """
     Log every model execution and save:
@@ -94,12 +93,19 @@ def save_best_model(
         "metadata": best_run,
     }
 
-    threshold_artifact = {
+    analytics_artifact = {
         "model_name": model_name,
         "date": now,
+        "hyperparameters": model_params,
+        "selected_features": selected_features,
         "threshold": threshold,
-        "optimization_metric": "f1",
         "threshold_metrics": threshold_metrics,
+        "results": results,
+        "y_train": y_train,
+        "y_train_proba": y_train_proba,
+        "y_val": y_val,
+        "y_val_proba": y_val_proba,
+        "selected_features": selected_features,
     }
 
     # ------------------------------------------------------------------
@@ -165,7 +171,7 @@ def save_best_model(
             previous_score = previous_run.get("roc_auc", -np.inf)
 
             # Only save if the current model outperforms the previous one.
-            should_save_model = current_score > previous_score
+            should_save_model = current_score >= previous_score
 
         # If the existing JSON is corrupted or unreadable, overwrite it.
         except (json.JSONDecodeError, OSError):
@@ -190,8 +196,8 @@ def save_best_model(
 
         # Save threshold-performance data alongside the winning model
         joblib.dump(
-            threshold_artifact,
-            models_dir / f"{model_name}_threshold_analysis.joblib",
+            analytics_artifact,
+            models_dir / f"{model_name}_analytics.joblib",
         )
 
     # ------------------------------------------------------------------
@@ -213,7 +219,7 @@ def save_best_model(
 
             global_score = float(global_run.get("roc_auc", -np.inf))
 
-            should_save_global = current_score > global_score
+            should_save_global = current_score >= global_score
 
         except (json.JSONDecodeError, OSError, TypeError, ValueError):
             should_save_global = True
@@ -239,8 +245,8 @@ def save_best_model(
 
         # Save threshold-performance
         joblib.dump(
-            threshold_artifact,
-            models_dir / f"{model_name}_threshold_analysis.joblib",
+            analytics_artifact,
+            BEST_MODEL_ARTIFACTS_DIR / "analytics.joblib",
         )
 
     # ------------------------------------------------------------------

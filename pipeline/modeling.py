@@ -52,12 +52,13 @@ def run_development(
         model_class, model_params, X_train_transformed, y_train, verbose=True
     )
 
+    # Get train and validation probabilities
+    y_train_proba = apply_model(X_train_transformed, fitted_model)
+    y_val_proba = apply_model(X_val_transformed, fitted_model)
+
     # --------------------------------------------------
     # 4. Find the best threshold based on F1 score
     # --------------------------------------------------
-
-    # Get validation probabilities
-    y_val_proba = apply_model(X_val_transformed, fitted_model)
 
     # Find the best threshold based on F1 score
     best_threshold, best_score, threshold_metrics = find_best_threshold(
@@ -88,6 +89,10 @@ def run_development(
         "threshold": best_threshold,
         "threshold_score": best_score,
         "threshold_metrics": threshold_metrics,
+        "y_train": y_train,
+        "y_train_proba": y_train_proba,
+        "y_val": y_val,
+        "y_val_proba": y_val_proba,
     }
 
 
@@ -141,6 +146,10 @@ def run_final_model(
         verbose=verbose,
     )
 
+    # Get final and test probabilities
+    y_final_proba = apply_model(X_final_transformed, final_model)
+    y_test_proba = apply_model(X_test_transformed, final_model)
+
     # --------------------------------------------------
     # 6. Final evaluation
     # --------------------------------------------------
@@ -162,4 +171,8 @@ def run_final_model(
         "results": results,
         "hyperparameters": model_params,
         "threshold": threshold,
+        "y_final": y_final,
+        "y_test": y_test,
+        "y_final_proba": y_final_proba,
+        "y_test_proba": y_test_proba,
     }

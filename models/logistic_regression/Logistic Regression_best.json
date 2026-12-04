@@ -1,6 +1,6 @@
 {
-    "model": "Logistic Regression",
-    "date": "2026-12-03T17:15:28+00:00",
+    "model_name": "Logistic Regression",
+    "date": "2026-12-04T01:27:20+00:00",
     "threshold": 0.38000000000000006,
     "metric": "roc_auc",
     "roc_auc": 0.923,
@@ -23,23 +23,6 @@
         "class_weight": null,
         "C": 1
     },
-    "features": [
-        "Married",
-        "Dependents",
-        "Number of Referrals",
-        "Tenure in Months",
-        "Offer",
-        "Avg Monthly Long Distance Charges",
-        "Internet Type",
-        "Online Security",
-        "Premium Tech Support",
-        "Contract",
-        "Payment Method",
-        "Monthly Charge",
-        "Total Long Distance Charges",
-        "Months Until Expiry",
-        "Zip Code Region"
-    ],
     "selected_features": [
         "Married",
         "Dependents",

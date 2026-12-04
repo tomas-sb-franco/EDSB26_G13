@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from src.z_config.dir import FINAL_MODEL_ARTIFACTS_DIR
 from src.z_config.dir import REPORTS_DIR
+from src.e_modeling.train_model import apply_model
 
 
 def save_final_model(
@@ -17,6 +18,10 @@ def save_final_model(
     model_params: dict,
     selected_features: list,
     threshold: float,
+    y_final: pd.Series,
+    y_test: pd.Series,
+    y_final_proba: pd.Series,
+    y_test_proba: pd.Series,
 ) -> None:
     """
     Save the final fitted model and record final training and test metrics.
@@ -120,6 +125,28 @@ def save_final_model(
             ensure_ascii=False,
             default=str,
         )
+
+    # --------------------------------------------------
+    # 8. Save analytics artifact
+    # --------------------------------------------------
+
+    final_analytics_artifact = {
+        "model_name": model_name,
+        "date": now,
+        "hyperparameters": model_params,
+        "selected_features": selected_features,
+        "threshold": threshold,
+        "results": results,
+        "y_final": y_final,
+        "y_final_proba": y_final_proba,
+        "y_test": y_test,
+        "y_test_proba": y_test_proba,
+    }
+
+    joblib.dump(
+        final_analytics_artifact,
+        FINAL_MODEL_ARTIFACTS_DIR / "analytics.joblib",
+    )
 
     # --------------------------------------------------
     # 8. Log final execution to CSV

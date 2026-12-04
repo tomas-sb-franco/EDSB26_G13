@@ -1,4 +1,5 @@
 from pipeline.preprocessing import preprocessing
+
 # from src.b_eda.profiling_data import profile_data
 from src.z_config.models import MODELS_SELECTED, MODEL_CONFIGS
 from pipeline.feature_selection import apply_feature_selection
@@ -6,8 +7,9 @@ from pipeline.modeling import run_development
 from src.e_modeling.save_final_model import save_final_model
 from src.e_modeling.save_best_model import save_best_model
 from src.e_modeling.load_best_model_metadata import load_best_model_metadata
-from pipeline.modeling import run_final_model 
+from pipeline.modeling import run_final_model
 from src.e_modeling.quality_gate import run_quality_gate
+
 
 def main():
     """
@@ -25,7 +27,9 @@ def main():
     # ------------------------------------------------------------------------------------------
     # 1. Load, clean, and apply feature engineering and split the data
     # ------------------------------------------------------------------------------------------
-    X_train_base, X_val_base, X_test, y_train, y_val, y_test = preprocessing(verbose=True)
+    X_train_base, X_val_base, X_test, y_train, y_val, y_test = preprocessing(
+        verbose=True
+    )
 
     # ------------------------------------------------------------------------------------------
     # 2. Call the eda function with the DataFrame returned from preprocessing (optional)
@@ -40,7 +44,6 @@ def main():
 
         # Create copies of the training and validation sets to avoid modifying the original data
         X_train, X_val = X_train_base.copy(), X_val_base.copy()
-
 
         model_config = MODEL_CONFIGS.get(model_name, {})
         if not model_config:
@@ -89,6 +92,10 @@ def main():
             selected_features=selected_features,
             threshold=development_result["threshold"],
             threshold_metrics=development_result["threshold_metrics"],
+            y_train=development_result["y_train"],
+            y_val=development_result["y_val"],
+            y_train_proba=development_result["y_train_proba"],
+            y_val_proba=development_result["y_val_proba"],
         )
 
     # Create copies of the training, validation and test sets to avoid modifying the original data
@@ -109,13 +116,12 @@ def main():
     final_model_pipeline = final_model_config["pipeline"]
 
     # ----------------------------------------------------------------
-    # 5. Feature Selection for Final Model run (train + val -> test)
+    # 5. Apply features selected for Final Model run (train + val -> test)
     # ---------------------------------------------------------------
 
     X_train = X_train[final_selected_features]
     X_val = X_val[final_selected_features]
     X_test = X_test[final_selected_features]
-
 
     # ------------------------------------------------------------------------------------------
     # 6. Train the final model using the best hyperparameters
@@ -146,6 +152,10 @@ def main():
         model_params=final_result["hyperparameters"],
         selected_features=final_selected_features,
         threshold=final_result["threshold"],
+        y_final=final_result["y_final"],
+        y_test=final_result["y_test"],
+        y_final_proba=final_result["y_final_proba"],
+        y_test_proba=final_result["y_test_proba"],
     )
 
     # ------------------------------------------------------------------------------------------
@@ -158,10 +168,10 @@ def main():
             "Final model did not meet the quality gate requirements. Please review the model performance."
         )
 
-    # Next improvements: 
-    #   Plots: ROC/AUC, PR Curve, Confusion Matrix, Metrics, Feature Importance, ... 
-    #   Hyperparameter tuning: Grid Search, Random Search, Bayesian Optimization, ... 
-    #   Model explainability: SHAP, LIME, ... 
+    # Next improvements:
+    #   Plots: ROC/AUC, PR Curve, Confusion Matrix, Metrics, Feature Importance, ...
+    #   Hyperparameter tuning: Grid Search, Random Search, Bayesian Optimization, ...
+    #   Model explainability: SHAP, LIME, ...
 
 
 if __name__ == "__main__":
