@@ -1,6 +1,6 @@
 from pipeline.preprocessing import preprocessing
 
-# from src.b_eda.profiling_data import profile_data
+from src.b_eda.profiling_data import profile_data
 from src.z_config.models import MODELS_SELECTED, MODEL_CONFIGS
 from pipeline.feature_selection import apply_feature_selection
 from pipeline.modeling import run_development
@@ -10,6 +10,7 @@ from src.e_modeling.load_best_model_metadata import load_best_model_metadata
 from pipeline.modeling import run_final_model
 from src.h_shap.save_shap_data import save_shap_data
 from src.h_shap.explain_model import run_shap_analysis
+from src.g_analytics.run_analytics import run_analytics
 from src.e_modeling.quality_gate import run_quality_gate
 
 
@@ -25,6 +26,7 @@ def main():
         7. Save the final model and its artifacts
         8. SHAP: Save data required for model explainability
         9. Run the quality gate to evaluate the final model against predefined quality requirements
+        10. Run Analytics and generate reports (optional)
     """
 
     # ------------------------------------------------------------------------------------------
@@ -185,6 +187,11 @@ def main():
         raise SystemExit(
             "Final model did not meet the quality gate requirements. Please review the model performance."
         )
+
+    # ------------------------------------------------------------------------------------------
+    # 10. Run Analytics and generate reports (optional)
+    # ------------------------------------------------------------------------------------------
+    # run_analytics()
 
     # Next improvements:
     #   Plots: ROC/AUC, PR Curve, Confusion Matrix, Metrics, Feature Importance, ...
