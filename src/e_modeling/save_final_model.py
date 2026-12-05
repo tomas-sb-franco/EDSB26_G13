@@ -21,6 +21,7 @@ def save_final_model(
     y_test: pd.Series,
     y_final_proba: pd.Series,
     y_test_proba: pd.Series,
+    X_test: pd.DataFrame,
 ) -> None:
     """
     Save the final fitted model and record final training and test metrics.
@@ -140,6 +141,7 @@ def save_final_model(
         "y_final_proba": y_final_proba,
         "y_test": y_test,
         "y_test_proba": y_test_proba,
+        "X_test": X_test,
     }
 
     joblib.dump(

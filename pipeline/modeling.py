@@ -175,4 +175,5 @@ def run_final_model(
         "y_test": y_test,
         "y_final_proba": y_final_proba,
         "y_test_proba": y_test_proba,
+        "X_test": X_test,
     }

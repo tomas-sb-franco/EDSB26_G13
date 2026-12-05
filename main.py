@@ -161,6 +161,7 @@ def main():
         y_test=final_result["y_test"],
         y_final_proba=final_result["y_final_proba"],
         y_test_proba=final_result["y_test_proba"],
+        X_test=final_result["X_test"],
     )
 
     # ----------------------------------------------------------------

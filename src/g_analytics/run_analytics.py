@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from src.g_analytics.business_quadrants import plot_business_quadrants
 from src.g_analytics.confusion_matrix import plot_confusion_matrix_comparison
 from src.g_analytics.model_comparison_dashboard import plot_model_comparison_dashboard
 from src.g_analytics.threshold_analysis import plot_threshold_analysis
@@ -67,6 +68,8 @@ def run_analytics():
 
     y_pred_final = (y_proba_final >= threshold_final).astype(int)
 
+    X_test = analytics_final["X_test"]
+
     # --------------------------------------------------
     # Confusion Matrix
     # --------------------------------------------------
@@ -124,3 +127,19 @@ def run_analytics():
         csv_path=csv_path,
         output_path=output_path,
     )
+
+    # --------------------------------------------------
+    ## Business Quadrants Analysis
+    # --------------------------------------------------
+    plot_business_quadrants(
+        X_test=X_test,
+        y_test_proba=y_proba_final,
+        threshold=threshold_final,
+        value_column="Monthly Charge",
+        output_path=REPORTS_MODEL_ANALYTICS_DIR
+        / "business_quadrants_monthly_charge.png",
+    )
+
+
+if __name__ == "__main__":
+    run_analytics()
