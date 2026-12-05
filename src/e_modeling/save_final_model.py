@@ -76,7 +76,7 @@ def save_final_model(
     # --------------------------------------------------
 
     metadata = {
-        "model": model_name,
+        "model_name": model_name,
         "date": now,
         "threshold": threshold,
         "hyperparameters": model_params,
@@ -214,7 +214,7 @@ def save_final_model(
     # --------------------------------------------------
 
     print(f"\nFinal model saved successfully.")
-    print(f"Model: {model_name}")
+    print(f"Model Name: {model_name}")
     print(f"Training ROC-AUC: {train_metrics['roc_auc']:.4f}")
     print(f"Test ROC-AUC: {test_metrics['roc_auc']:.4f}")
     print(f"Threshold: {threshold}")

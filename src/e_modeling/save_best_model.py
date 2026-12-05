@@ -258,7 +258,7 @@ def save_best_model(
     # 9. Log summary
     # ------------------------------------------------------------------
 
-    print(f"\nModel: {model_name}")
+    print(f"\nModel Name: {model_name}")
     print(f"Validation ROC-AUC: {current_score:.4f}")
     print(f"Best in its category: {should_save_model}")
     print(f"Best across all models: {should_save_global}")

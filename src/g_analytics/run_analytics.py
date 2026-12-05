@@ -1,4 +1,5 @@
 from pathlib import Path
+import joblib
 
 from src.g_analytics.business_quadrants import plot_business_quadrants
 from src.g_analytics.confusion_matrix import plot_confusion_matrix_comparison
@@ -7,13 +8,41 @@ from src.g_analytics.threshold_analysis import plot_threshold_analysis
 from src.g_analytics.roc_curve import plot_roc_curve_comparison
 from src.g_analytics.pr_curve import plot_pr_curve_comparison
 from src.g_analytics.load_model_analytics import load_model_analytics
+from src.g_analytics.roc_all_best_models import roc_all_best_models
 from src.z_config.dir import (
     FINAL_MODEL_ARTIFACTS_DIR,
     BEST_MODEL_ARTIFACTS_DIR,
+    MODELS_DIR,
     REPORTS_MODEL_ANALYTICS_DIR,
     REPORTS_MODEL_HISTORY_DIR,
     REPORTS_MODEL_ANALYTICS_DIR,
 )
+
+
+def load_all_best_model_analytics(
+    models_dir: Path,
+):
+    """
+    Load analytics.joblib from every model folder.
+    """
+
+    analytics = {}
+
+    for model_folder in models_dir.iterdir():
+
+        if not model_folder.is_dir():
+            continue
+
+        joblib_files = list(model_folder.glob("*_analytics.joblib"))
+
+        if not joblib_files:
+            continue
+
+        analytics_artifact = joblib.load(joblib_files[0])
+
+        analytics[analytics_artifact["model_name"]] = analytics_artifact
+
+    return analytics
 
 
 def run_analytics():
@@ -69,6 +98,12 @@ def run_analytics():
     y_pred_final = (y_proba_final >= threshold_final).astype(int)
 
     X_test = analytics_final["X_test"]
+
+    # --------------------------------------------------
+    # All Models Analytics
+    # --------------------------------------------------
+
+    all_best_models = load_all_best_model_analytics(MODELS_DIR)
 
     # --------------------------------------------------
     # Confusion Matrix
@@ -138,6 +173,21 @@ def run_analytics():
         value_column="Monthly Charge",
         output_path=REPORTS_MODEL_ANALYTICS_DIR
         / "business_quadrants_monthly_charge.png",
+    )
+
+    # --------------------------------------------------
+    # ROC All Best Models
+    # --------------------------------------------------
+
+    roc_all_best_models(
+        model_analytics={
+            model_name: {
+                "y_true": analytics["y_val"],
+                "y_proba": analytics["y_val_proba"],
+            }
+            for model_name, analytics in all_best_models.items()
+        },
+        output_path=(all_model_classes_dir / "roc_all_best_models.png"),
     )
 
 

@@ -194,11 +194,6 @@ def main():
     # ------------------------------------------------------------------------------------------
     # run_analytics()
 
-    # Next improvements:
-    #   Plots: ROC/AUC, PR Curve, Confusion Matrix, Metrics, Feature Importance, ...
-    #   Hyperparameter tuning: Grid Search, Random Search, Bayesian Optimization, ...
-    #   Model explainability: SHAP, LIME, ...
-
 
 if __name__ == "__main__":
     main()

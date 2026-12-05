@@ -20,10 +20,26 @@ def plot_confusion_matrix_comparison(
     Plot side-by-side confusion matrices:
     - Best Model (Train -> Validation)
     - Final Model (Train + Validation -> Test)
+
+    Class encoding:
+    - 1 = Churn
+    - 0 = No Churn
     """
 
-    cm_best = confusion_matrix(y_true_best, y_pred_best)
-    cm_final = confusion_matrix(y_true_final, y_pred_final)
+    class_order = [1, 0]
+    class_names = ["Churn", "No Churn"]
+
+    cm_best = confusion_matrix(
+        y_true_best,
+        y_pred_best,
+        labels=class_order,
+    )
+
+    cm_final = confusion_matrix(
+        y_true_final,
+        y_pred_final,
+        labels=class_order,
+    )
 
     fig, axes = plt.subplots(
         nrows=1,
@@ -46,8 +62,18 @@ def plot_confusion_matrix_comparison(
 
     for cm, title, ax in models:
 
-        # Row percentages
-        cm_pct = cm.astype(float) / cm.sum(axis=1, keepdims=True) * 100
+        # Calculate row percentages safely
+        row_totals = cm.sum(axis=1, keepdims=True)
+
+        cm_pct = (
+            np.divide(
+                cm.astype(float),
+                row_totals,
+                out=np.zeros_like(cm, dtype=float),
+                where=row_totals != 0,
+            )
+            * 100
+        )
 
         annotations = np.array(
             [
@@ -76,15 +102,14 @@ def plot_confusion_matrix_comparison(
         ax.set_xlabel("Predicted Class")
         ax.set_ylabel("Actual Class")
 
-        ax.set_xticklabels(["Churn", "No Churn"])
-
+        ax.set_xticklabels(class_names)
         ax.set_yticklabels(
-            ["Churn", "No Churn"],
+            class_names,
             rotation=90,
             va="center",
         )
 
-    plt.suptitle(
+    fig.suptitle(
         "Confusion Matrix Comparison",
         fontsize=18,
         fontweight="bold",
@@ -96,10 +121,12 @@ def plot_confusion_matrix_comparison(
         exist_ok=True,
     )
 
-    plt.tight_layout()
-    plt.savefig(
+    fig.tight_layout()
+
+    fig.savefig(
         output_path,
         dpi=300,
         bbox_inches="tight",
     )
-    plt.close()
+
+    plt.close(fig)

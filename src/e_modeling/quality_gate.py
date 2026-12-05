@@ -59,7 +59,7 @@ def run_quality_gate(y_test) -> bool:
     with open(metadata_path, "r", encoding="utf-8") as file:
         metadata = json.load(file)
 
-    model_name = metadata["model"]
+    model_name = metadata["model_name"]
     test_metrics = metadata["test_metrics"]
 
     # 3. Retrieve test metrics
