@@ -17,7 +17,7 @@ from src.z_config.dir import FINAL_MODEL_ARTIFACTS_DIR, REPORTS_QUALITY_DIR
 # --------------------------------------------------
 
 MIN_ROC_AUC = 0.70
-MIN_RECALL = 0.50
+MIN_F1 = 0.50
 
 
 # --------------------------------------------------
@@ -63,7 +63,7 @@ def run_quality_gate(y_test) -> bool:
     test_metrics = metadata["test_metrics"]
 
     # 3. Retrieve test metrics
-    required_metrics = ["roc_auc", "recall", "pr_auc", "f1"]
+    required_metrics = ["roc_auc", "pr_auc", "f1"]
 
     missing_metrics = [
         metric for metric in required_metrics if metric not in test_metrics
@@ -73,15 +73,13 @@ def run_quality_gate(y_test) -> bool:
         raise KeyError(f"Missing metrics in final model metadata: {missing_metrics}")
 
     roc_auc = float(test_metrics["roc_auc"])
-    recall = float(test_metrics["recall"])
     pr_auc = float(test_metrics["pr_auc"])
     f1 = float(test_metrics["f1"])
 
     metric_values = {
-        "ROC-AUC": roc_auc,
-        "Recall": recall,
-        "PR-AUC": pr_auc,
         "F1-score": f1,
+        "ROC-AUC": roc_auc,
+        "PR-AUC": pr_auc,
     }
 
     for metric, value in metric_values.items():
@@ -93,15 +91,15 @@ def run_quality_gate(y_test) -> bool:
 
     # 5. Evaluate quality requirements
     checks = {
+        "F1-score": {
+            "value": f1,
+            "requirement": f">= {MIN_F1}",
+            "passed": f1 >= MIN_F1,
+        },
         "ROC-AUC": {
             "value": roc_auc,
             "requirement": f">= {MIN_ROC_AUC}",
             "passed": roc_auc >= MIN_ROC_AUC,
-        },
-        "Recall": {
-            "value": recall,
-            "requirement": f">= {MIN_RECALL}",
-            "passed": recall >= MIN_RECALL,
         },
         "PR-AUC": {
             "value": pr_auc,
@@ -124,7 +122,7 @@ def run_quality_gate(y_test) -> bool:
         "passed": passed,
         "requirements": {
             "minimum_roc_auc": MIN_ROC_AUC,
-            "minimum_recall": MIN_RECALL,
+            "minimum_f1": MIN_F1,
             "pr_auc_baseline": baseline_pr_auc,
         },
         "metrics": metric_values,
@@ -163,10 +161,6 @@ def run_quality_gate(y_test) -> bool:
 
     markdown_lines.extend(
         [
-            "",
-            "## Additional metrics",
-            "",
-            f"- F1-score: {f1:.3f}",
             "",
             "## Final verdict",
             "",
