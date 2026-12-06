@@ -1,0 +1,52 @@
+{
+    "model_name": "LightGBM",
+    "date": "2026-12-05T15:53:13+00:00",
+    "threshold": 0.44000000000000006,
+    "metric": "roc_auc",
+    "roc_auc": 0.933,
+    "validation_metrics": {
+        "accuracy": 0.871,
+        "balanced_accuracy": 0.823,
+        "precision": 0.812,
+        "recall": 0.711,
+        "f1": 0.758,
+        "roc_auc": 0.933,
+        "pr_auc": 0.865,
+        "log_loss": 0.287,
+        "brier": 0.092,
+        "matthews_corrcoef": 0.674
+    },
+    "hyperparameters": {
+        "random_state": 42,
+        "n_estimators": 100,
+        "max_depth": 3,
+        "num_leaves": 7,
+        "learning_rate": 0.1,
+        "min_child_samples": 100,
+        "min_split_gain": 1,
+        "subsample": 1.0,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.6,
+        "reg_lambda": 1,
+        "reg_alpha": 0.5,
+        "verbosity": -1,
+        "n_jobs": -1
+    },
+    "selected_features": [
+        "Married",
+        "Dependents",
+        "Number of Referrals",
+        "Tenure in Months",
+        "Offer",
+        "Avg Monthly Long Distance Charges",
+        "Internet Type",
+        "Online Security",
+        "Premium Tech Support",
+        "Contract",
+        "Payment Method",
+        "Monthly Charge",
+        "Total Long Distance Charges",
+        "Months Until Expiry",
+        "Zip Code Region"
+    ]
+}

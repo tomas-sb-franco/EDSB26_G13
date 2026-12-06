@@ -8,3 +8,11 @@ jupyter
 ipykernel 
 jupytext 
 black
+pathlib
+xgboost
+lightgbm
+catboost
+shap
+gradio
+spaces # for huggingface spaces
+pytest # for testing

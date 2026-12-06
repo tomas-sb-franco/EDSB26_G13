@@ -1,0 +1,45 @@
+{
+    "model_name": "Decision Tree",
+    "date": "2026-12-05T15:53:09+00:00",
+    "threshold": 0.7700000000000002,
+    "metric": "roc_auc",
+    "roc_auc": 0.902,
+    "validation_metrics": {
+        "accuracy": 0.787,
+        "balanced_accuracy": 0.804,
+        "precision": 0.587,
+        "recall": 0.843,
+        "f1": 0.692,
+        "roc_auc": 0.902,
+        "pr_auc": 0.768,
+        "log_loss": 0.406,
+        "brier": 0.125,
+        "matthews_corrcoef": 0.558
+    },
+    "hyperparameters": {
+        "random_state": 42,
+        "max_depth": 5,
+        "max_features": null,
+        "min_samples_split": 2,
+        "min_samples_leaf": 5,
+        "class_weight": "balanced",
+        "ccp_alpha": 0.0
+    },
+    "selected_features": [
+        "Married",
+        "Dependents",
+        "Number of Referrals",
+        "Tenure in Months",
+        "Offer",
+        "Avg Monthly Long Distance Charges",
+        "Internet Type",
+        "Online Security",
+        "Premium Tech Support",
+        "Contract",
+        "Payment Method",
+        "Monthly Charge",
+        "Total Long Distance Charges",
+        "Months Until Expiry",
+        "Zip Code Region"
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "model_name": "HistGradientBoosting",
+    "date": "2026-12-05T15:53:14+00:00",
+    "threshold": 0.4100000000000001,
+    "hyperparameters": {
+        "random_state": 42,
+        "max_iter": 75,
+        "learning_rate": 0.1,
+        "min_samples_leaf": 40,
+        "max_leaf_nodes": 15,
+        "max_depth": 3,
+        "l2_regularization": 0
+    },
+    "selected_features": [
+        "Married",
+        "Dependents",
+        "Number of Referrals",
+        "Tenure in Months",
+        "Offer",
+        "Avg Monthly Long Distance Charges",
+        "Internet Type",
+        "Online Security",
+        "Premium Tech Support",
+        "Contract",
+        "Payment Method",
+        "Monthly Charge",
+        "Total Long Distance Charges",
+        "Months Until Expiry",
+        "Zip Code Region"
+    ],
+    "training_metrics": {
+        "accuracy": 0.872,
+        "balanced_accuracy": 0.85,
+        "precision": 0.761,
+        "recall": 0.798,
+        "f1": 0.779,
+        "roc_auc": 0.943,
+        "pr_auc": 0.885,
+        "log_loss": 0.269,
+        "brier": 0.085,
+        "matthews_corrcoef": 0.689
+    },
+    "test_metrics": {
+        "accuracy": 0.867,
+        "balanced_accuracy": 0.843,
+        "precision": 0.753,
+        "recall": 0.79,
+        "f1": 0.771,
+        "roc_auc": 0.939,
+        "pr_auc": 0.887,
+        "log_loss": 0.269,
+        "brier": 0.085,
+        "matthews_corrcoef": 0.677
+    }
+}

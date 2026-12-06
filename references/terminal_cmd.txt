@@ -1,0 +1,52 @@
+######################
+# Release version
+######################
+git tag v1.0
+git push origin v1.0
+
+######################
+# Rollback
+######################
+# Shared branch (main or develop)
+1.  git revert HEAD             # Revert the most recent commit
+
+2.  git log --oneline           # Check commits to copy the hash of the unwanted commit
+    git revert <commit-hash>    # Revert the commit
+
+# Local (only for local commits that have not been pushed yet or on private branches)
+1.  Revert to changes staged
+    git reset --soft HEAD~1
+
+2.  Discard commits and local changes (caution)
+    git reset --hard <commit-hash>
+
+######################
+# Install requirements
+######################
+pip install -r requirements.txt
+
+######################
+# Clean terminal screen
+######################
+cls
+
+######################
+# Run py
+######################
+# Main
+python -m main
+
+# Run app
+python telco_churn_app.py
+
+# Stop app
+Press [Ctrl] + C
+
+# Run specific py
+python -m scr.a_prep.loading_data
+
+# Run quality data tests (general)
+pytest -v tests/
+
+#Run a specific quality tests
+pytest -v tests/test_loading.py

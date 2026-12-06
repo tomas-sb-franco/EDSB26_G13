@@ -1,0 +1,41 @@
+{
+    "model_name": "K-Nearest Neighbors",
+    "date": "2026-12-05T15:53:10+00:00",
+    "threshold": 0.49000000000000005,
+    "metric": "roc_auc",
+    "roc_auc": 0.898,
+    "validation_metrics": {
+        "accuracy": 0.843,
+        "balanced_accuracy": 0.812,
+        "precision": 0.716,
+        "recall": 0.739,
+        "f1": 0.728,
+        "roc_auc": 0.898,
+        "pr_auc": 0.798,
+        "log_loss": 0.359,
+        "brier": 0.115,
+        "matthews_corrcoef": 0.618
+    },
+    "hyperparameters": {
+        "n_neighbors": 31,
+        "weights": "distance",
+        "p": 1
+    },
+    "selected_features": [
+        "Married",
+        "Dependents",
+        "Number of Referrals",
+        "Tenure in Months",
+        "Offer",
+        "Avg Monthly Long Distance Charges",
+        "Internet Type",
+        "Online Security",
+        "Premium Tech Support",
+        "Contract",
+        "Payment Method",
+        "Monthly Charge",
+        "Total Long Distance Charges",
+        "Months Until Expiry",
+        "Zip Code Region"
+    ]
+}
