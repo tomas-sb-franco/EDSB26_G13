@@ -13,6 +13,6 @@ xgboost<=3.4.1
 lightgbm<=4.7.0
 catboost<=1.2.10
 shap<=0.54.1
-gradio<=6.32.0
+gradio<=6.33.0
 spaces<=0.53.0 # for huggingface spaces
 pytest<=9.2.0 # for testing
