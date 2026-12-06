@@ -1,5 +1,3 @@
-# We unfreezed our requirements because it was causing issues with dependencies within the Github Actions CI/CD pipeline.
-#We will be using the latest versions of the packages to avoid any conflicts.
 pandas<=2.3.3
 numpy<=2.3.5
 scikit-learn<=1.9.1
