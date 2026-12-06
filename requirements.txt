@@ -107,7 +107,6 @@ packaging==26.3
 pandas==2.3.3
 pandocfilters==1.5.1
 parso==0.8.7
-pathlib==1.0.1
 pathspec==1.1.1
 patsy==1.0.3
 phik==0.12.5
@@ -133,7 +132,7 @@ python-multipart==0.0.34
 pytokens==0.4.1
 pytz==2026.4
 PyWavelets==1.10.0
-pywinpty==3.0.5
+pywinpty==3.0.5; sys_platform == "win32"
 PyYAML==6.0.3
 pyzmq==27.2.0
 referencing==0.37.0
