@@ -52,13 +52,10 @@ EDSB26_G13/
 │   └── xgboost/                     # XGBoost classifier
 ├── pipeline/                        # Intermediate workflows combining reusable functions from src/
 │   ├── eda.py                       # Exploratory data analysis and profiling
-│   ├── feature_importance.py        # Predictor importance analysis
 │   ├── feature_selection.py         # Feature selection and subset application
 │   ├── featuring.py                 # Feature transformation workflows
-│   ├── model_evaluation.py          # Performance and threshold evaluation
 │   ├── modeling.py                  # Development and final model training
 │   ├── preprocessing.py             # Data preparation, engineering and splitting
-│   └── tuning.py                    # Hyperparameter optimisation
 ├── references/                      # Supporting documentation and reference material
 ├── reports/                         # Model analytics, execution history, SHAP and quality reports [generated]
 ├── src/                             # Python functions and configuration
@@ -148,8 +145,8 @@ This stage can be executed independently using `pipeline/feature_selection.py`.
 ### 3.5. Model Development
 
 Each selected model is trained on the training dataset (70%) and evaluated on
-the validation dataset (15%), using model-specific transformations,
-selected features and tuning hyperparameters.
+the validation dataset (15%), using model-specific transformations and
+selected features.
 
 Models are evaluated using classification and probability-based metrics,
 including ROC-AUC, PR-AUC, F1-score, Precision, Recall, Accuracy,
@@ -176,6 +173,9 @@ The final model and its artifacts are saved for deployment and reporting.
 
 These procedures are implemented in `pipeline/modeling.py`
 and `src/e_modeling/`, and orchestrated by `main.py`.
+
+The model hyperparameters were optimized during an earlier phase of the project.
+Hyperparameter tuning is therefore not included in the main pipeline.
 
 ### 3.6. Model Explainability (SHAP)
 
@@ -295,10 +295,9 @@ Open the local URL displayed in the terminal. The application is intended to use
 
 ### 5.3. Optional workflows
 
-Hyperparameter tuning, exploratory data analysis and model analytics
+Exploratory data analysis and model analytics
 are maintained as separate workflows:
 
-- `pipeline/tuning.py`
 - `pipeline/eda.py`
 - `src/g_analytics/run_analytics.py`
 

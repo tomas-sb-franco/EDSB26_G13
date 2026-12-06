@@ -26,6 +26,11 @@ git push origin v1.0
 pip install -r requirements.txt
 
 ######################
+# Pip freeze
+######################
+pip freeze > requirements.txt
+
+######################
 # Clean terminal screen
 ######################
 cls
