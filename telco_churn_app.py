@@ -339,9 +339,9 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
                                 )
 
                                 Internet_Type = gr.Dropdown(
-                                    ["Cable", "DSL", "Fiber optic", "None"],
+                                    ["Cable", "DSL", "Fiber Optic", "None"],
                                     label="Internet Type",
-                                    value="Fiber optic",
+                                    value="Fiber Optic",
                                 )
 
                             # RIGHT DROPDOWN COLUMN
@@ -360,16 +360,16 @@ with gr.Blocks(title="Telco Customer Churn Prediction") as demo:
                                 )
 
                                 Contract = gr.Dropdown(
-                                    ["Month-to-month", "One year", "Two year"],
+                                    ["Month-to-Month", "One Year", "Two Year"],
                                     label="Contract",
-                                    value="Month-to-month",
+                                    value="Month-to-Month",
                                 )
 
                                 Payment_Method = gr.Dropdown(
                                     [
                                         "Bank Withdrawal",
-                                        "Mailed check",
-                                        "Credit card",
+                                        "Mailed Check",
+                                        "Credit Card",
                                     ],
                                     label="Payment Method",
                                     value="Bank Withdrawal",
